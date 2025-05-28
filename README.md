@@ -33,6 +33,12 @@ The project is divided into four specialized teams:
 - [Team 3 PRD - Knowledge Hub](https://docs.google.com/document/d/1X4j_xsHTuImdViu1pWx9oUGv_OAKBB27Hv6AQqC2obM/edit?usp=drive_link) - Content management system requirements
 - [Team 4 PRD - Infrastructure](https://docs.google.com/document/d/1nrCc-a6uBmXMuB-UQcfE7N8ndC-lidHc86ilJ2_VJUg/edit?usp=drive_link) - Website and infrastructure requirements
 
+### Wireframes from customer
+- [The homepage](https://gemini.google.com/share/f53615bbeab5)
+- [The Profile signup flow](https://gemini.google.com/share/000556b71ac0)
+- [The Accelerator page](https://gemini.google.com/share/42991b7640ba)
+
+
 ### API Documentation
 The API documentation is generated from the TypeScript definitions. Core endpoints include authentication, profiles, accelerator applications, content management, and admin functions.
 
