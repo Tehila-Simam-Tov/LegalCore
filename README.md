@@ -25,8 +25,7 @@ The project is divided into four specialized teams:
 ## Documentation
 
 ### Project Documentation
-- [High-Level Design (HLD)](https://docs.google.com/document/d/HLD_DOCUMENT_ID) - System architecture, user roles, technical overview, and wireframes
-- [Project Gantt Chart](https://docs.google.com/document/d/GANTT_CHART_ID) - 8-week development timeline with API-first approach
+- [High-Level Design (HLD)](https://docs.google.com/document/d/1bV6V7-efPyCAex9npd1aAYTCMa3IzPlI0L45b3wE644)) - System architecture, user roles, technical overview, and wireframes
 
 ### Team-Specific PRDs
 - [Team 1 PRD - Profile Management](https://docs.google.com/document/d/TEAM1_PRD_ID) - Detailed requirements for profile system
