@@ -28,10 +28,10 @@ The project is divided into four specialized teams:
 - [High-Level Design](https://docs.google.com/document/d/1bV6V7-efPyCAex9npd1aAYTCMa3IzPlI0L45b3wE644) - System architecture, user roles, technical overview, and wireframes
 
 ### Team-Specific PRDs
-- [Team 1 PRD - Profile Management](https://docs.google.com/document/d/TEAM1_PRD_ID) - Detailed requirements for profile system
-- [Team 2 PRD - Accelerator Program](https://docs.google.com/document/d/TEAM2_PRD_ID) - Accelerator workflow and integration requirements  
-- [Team 3 PRD - Knowledge Hub](https://docs.google.com/document/d/TEAM3_PRD_ID) - Content management system requirements
-- [Team 4 PRD - Infrastructure](https://docs.google.com/document/d/TEAM4_PRD_ID) - Website and infrastructure requirements
+- [Team 1 PRD - Profile Management](https://docs.google.com/document/d/1NfXSIZE3NO8D20S_LycUBcWG8o0wnLgWnTAKHdaqvrc/edit?usp=drive_link) - Detailed requirements for profile system
+- [Team 2 PRD - Accelerator Program](https://docs.google.com/document/d/1_m01D7azWbCjkrzhanu1s9l50FF8LvaCdbBMkExso9M/edit?usp=drive_link) - Accelerator workflow and integration requirements  
+- [Team 3 PRD - Knowledge Hub](https://docs.google.com/document/d/1X4j_xsHTuImdViu1pWx9oUGv_OAKBB27Hv6AQqC2obM/edit?usp=drive_link) - Content management system requirements
+- [Team 4 PRD - Infrastructure](https://docs.google.com/document/d/1nrCc-a6uBmXMuB-UQcfE7N8ndC-lidHc86ilJ2_VJUg/edit?usp=drive_link) - Website and infrastructure requirements
 
 ### API Documentation
 The API documentation is generated from the TypeScript definitions. Core endpoints include authentication, profiles, accelerator applications, content management, and admin functions.
