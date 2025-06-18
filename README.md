@@ -15,23 +15,37 @@ JustLaw Israel facilitates community building in the justicetech space by provid
 
 ## Team Structure
 
-The project is divided into four specialized teams:
+The project is developed collaboratively by two companies, each handling specialized feature sets:
+
+### Company A: User-Facing Platform
+_Focus: External user experience and public-facing features_
 
 1. **Profile Management Team:** User registration, profiles, search, and LinkedIn integration
-2. **Accelerator Program Team:** Application workflow, Google Calendar, events, and Zoom integration
-3. **Knowledge Hub Team:** Content management, categorization, search, and publishing workflow
+2. **Knowledge Hub Team:** Content management, categorization, search, and publishing workflow
+
+### Company B: Program Management & Infrastructure
+_Focus:  Administrative systems and core infrastructure_
+
+3. **Accelerator Program Team:** Application workflow, Google Calendar, events, and Zoom integration
 4. **Infrastructure Team:** Main website, admin dashboard, donation system, and shared components
 
 ## Documentation
 
 ### Project Documentation
-- [High-Level Design](https://docs.google.com/document/d/1bV6V7-efPyCAex9npd1aAYTCMa3IzPlI0L45b3wE644) - System architecture, user roles, technical overview, and wireframes
+- [Main Project Document](https://docs.google.com/document/d/1bV6V7-efPyCAex9npd1aAYTCMa3IzPlI0L45b3wE644) - System architecture, user roles, technical overview, and wireframes
+- [Company Structure Document](https://docs.google.com/document/d/1seSjbt-BaCaLOpVburyOmsHdWuOB7xtLOrqcLA_H9dY/edit) - Detailed breakdown of company responsibilities
 
 ### Team-Specific PRDs
-- [Team 1 PRD - Profile Management](https://docs.google.com/document/d/1NfXSIZE3NO8D20S_LycUBcWG8o0wnLgWnTAKHdaqvrc/edit?usp=drive_link) - Detailed requirements for profile system
-- [Team 2 PRD - Accelerator Program](https://docs.google.com/document/d/1_m01D7azWbCjkrzhanu1s9l50FF8LvaCdbBMkExso9M/edit?usp=drive_link) - Accelerator workflow and integration requirements  
-- [Team 3 PRD - Knowledge Hub](https://docs.google.com/document/d/1X4j_xsHTuImdViu1pWx9oUGv_OAKBB27Hv6AQqC2obM/edit?usp=drive_link) - Content management system requirements
-- [Team 4 PRD - Infrastructure](https://docs.google.com/document/d/1nrCc-a6uBmXMuB-UQcfE7N8ndC-lidHc86ilJ2_VJUg/edit?usp=drive_link) - Website and infrastructure requirements
+- [Profile Management PRD](https://docs.google.com/document/d/1NfXSIZE3NO8D20S_LycUBcWG8o0wnLgWnTAKHdaqvrc/edit) - Detailed requirements for profile system
+- [Knowledge Hub PRD](https://docs.google.com/document/d/1X4j_xsHTuImdViu1pWx9oUGv_OAKBB27Hv6AQqC2obM/edit) - Content management system requirements
+- [Accelerator Program PRD](https://docs.google.com/document/d/1_m01D7azWbCjkrzhanu1s9l50FF8LvaCdbBMkExso9M/edit) - Accelerator workflow and integration requirements  
+- [Infrastructure PRD](https://docs.google.com/document/d/1nrCc-a6uBmXMuB-UQcfE7N8ndC-lidHc86ilJ2_VJUg/edit) - Website and infrastructure requirements
+
+### Wireframes from customer
+- [The homepage](https://gemini.google.com/share/f53615bbeab5)
+- [The Profile signup flow](https://gemini.google.com/share/000556b71ac0)
+- [The Accelerator page](https://gemini.google.com/share/42991b7640ba)
+
 
 ### API Documentation
 The API documentation is generated from the TypeScript definitions. Core endpoints include authentication, profiles, accelerator applications, content management, and admin functions.
@@ -111,6 +125,7 @@ npm run dev:frontend
 
 ### Development Workflow
 - **API-First Approach:** Week 1 focuses on API contracts and mock implementations
+- **Cross-Company Collaboration:** Both companies work on the same unified system
 - **Branch Naming:** `feature/team-X-feature-name`, `bugfix/team-X-issue-description`
 - **Commit Format:** `[TEAM-X] Type: Brief description`
 
