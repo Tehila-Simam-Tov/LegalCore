@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
+
 import { Item } from '@base-project/shared';
 import { apiService } from './services/api';
 import ItemCard from './components/ItemCard';
 import './App.css';
+// import UserList from './components/UserList';
+
 
 function App() {
   const [items, setItems] = useState<Item[]>([]);
@@ -60,7 +63,9 @@ function App() {
             color: healthStatus === 'healthy' ? 'lightgreen' : 'salmon',
             fontWeight: 'bold'
           }}>{healthStatus}</span>
+        =
         </div>
+     
       </header>
 
       <main style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
@@ -82,7 +87,9 @@ function App() {
             </button>
             <h2>Item Details</h2>
             <ItemCard item={selectedItem} />
+                {/* <div style={{ marginTop: '20px', borderTop: '1px solid #ccc', paddingTop: '20px' }}><details/></div> */}
           </div>
+      
         ) : (
           <div>
             <div style={{ 
