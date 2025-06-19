@@ -4,6 +4,7 @@ import { Item } from '@base-project/shared';
 import { apiService } from './services/api';
 import ItemCard from './components/ItemCard';
 import './App.css';
+import Scroll from './components/UI/Scroll/Scroll'; 
 // import UserList from './components/UserList';
 
 
@@ -153,8 +154,10 @@ function App() {
             )}
           </div>
         )}
-      </main>
+      </main> 
+      <Scroll/>
     </div>
+   
   );
 }
 
