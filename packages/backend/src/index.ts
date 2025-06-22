@@ -7,7 +7,7 @@ import cors from 'cors';
 import healthRoutes from './routes/health';
 import itemsRoutes from './routes/items';
 import { databaseService } from './services/database';
-
+import contributionRoutes from './routes/Contribution'
 
 const app = express();
 const PORT = process.env.PORT;
@@ -23,7 +23,7 @@ app.use(express.json());
 // Routes
 app.use('/api/health', healthRoutes);
 app.use('/api/items', itemsRoutes);
-
+app.use('/api/contribution', contributionRoutes);
 
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);
