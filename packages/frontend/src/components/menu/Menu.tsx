@@ -1,7 +1,8 @@
 
-import './menu.css';
+import './Menu.css';
 import { NavLink } from "react-router-dom";
-import { House, PersonPlus, BoxArrowInRight } from 'react-bootstrap-icons'; 
+import { House, PersonPlus, BoxArrowInRight } from 'react-bootstrap-icons';
+import { DoorOpen } from 'react-bootstrap-icons'; // 👈 סמל יציאה
 
 export const Menu = () => {
   return (
@@ -22,6 +23,15 @@ export const Menu = () => {
             <BoxArrowInRight className="icon" /> Login
           </NavLink>
         </li>
+
+        {localStorage.getItem('jwtToken') && (
+          <li>
+            <NavLink className="nav-link" to="/logout">
+              <DoorOpen className="icon" /> Logout
+            </NavLink>
+          </li>
+        )}
+
       </ul>
     </nav>
   );

@@ -4,10 +4,18 @@ dotenv.config();
 
 import express from 'express';
 import cors from 'cors';
-import healthRoutes from './routes/health';
-import itemsRoutes from './routes/items';
+import healthRoutes from './routes/health.routes';
+import itemsRoutes from './routes/items.routes';
 import { databaseService } from './services/database';
-import usersRoutes from './routes/users';//בשביל הרשמה התחברות ואיפוס סיסמא
+import usersRoutes from './routes/user.routes';//בשביל הרשמה התחברות ואיפוס סיסמא
+
+
+
+//** */
+import authMiddleware from './middlewares/authMiddleware'; 
+
+import authRoutes from './routes/authRoutes'; // <--- ייבוא הראוטר החדש לאימות
+
 
 
 const app = express();
@@ -23,9 +31,15 @@ app.use(express.json());
 
 // Routes
 app.use('/api/health', healthRoutes);
-app.use('/api/items', itemsRoutes);
+app.use('/api/items',  itemsRoutes); 
+
 
 app.use('/api/users', usersRoutes);//בשביל הרשמה התחברות ואיפוס סיסמא
+
+//** */
+// חיבור הראוטים של האימות לנתיב /auth
+app.use('/auth',   authRoutes ); // <--- חיבור הראוטר החדש. כל בקשה ל-/auth/* תטופל על ידי authRoutes.
+
 
 
 

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-function SignupForm() {
+function RegisterPage() {
   const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -18,8 +19,8 @@ function SignupForm() {
     setMessage(null);
     setError(null);
 
-    if (!username || !password) {
-      setError('יש למלא שם משתמש וסיסמה');
+    if (!username ||!email || !password) {
+      setError('יש למלא שם מתמש מייל וסיסמה');
       return;
     }
 
@@ -28,7 +29,7 @@ function SignupForm() {
       const response = await fetch('http://localhost:3001/api/users/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username,email, password }),
       });
 
       const data = await response.json();
@@ -38,6 +39,7 @@ function SignupForm() {
       } else {
         setMessage('נרשמת בהצלחה!');
         setUsername('');
+        setEmail('')
         setPassword('');
 
         setTimeout(() => {
@@ -62,6 +64,15 @@ function SignupForm() {
             type="text"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
+            style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc' }}
+          />
+        </div>
+         <div style={{ marginBottom: '10px' }}>
+          <label>מייל:</label>
+          <input
+            type="text"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc' }}
           />
         </div>
@@ -108,4 +119,4 @@ function SignupForm() {
   );
 }
 
-export default SignupForm;
+export default RegisterPage;

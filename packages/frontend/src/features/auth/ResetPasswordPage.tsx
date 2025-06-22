@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-function ResetPasswordForm() {
-  const [username, setUsername] = useState('');
+function ResetPasswordPage() {
+  const [email, setEmail] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -15,8 +15,8 @@ function ResetPasswordForm() {
     setError(null);
     setMessage(null);
 
-    if (!username || !newPassword) {
-      setError('יש למלא שם משתמש וסיסמה חדשה');
+    if (!email || !newPassword) {
+      setError('יש למלא מייל וסיסמא חדשה:');
       return;
     }
 
@@ -25,7 +25,7 @@ function ResetPasswordForm() {
       const response = await fetch('http://localhost:3001/api/users/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, newPassword }),
+        body: JSON.stringify({ email, newPassword }),
       });
 
       const data = await response.json();
@@ -34,7 +34,7 @@ function ResetPasswordForm() {
         setError(data.error || 'שגיאה כללית באיפוס');
       } else {
         setMessage('הסיסמה אופסה בהצלחה!');
-        setUsername('');
+        setEmail('');
         setNewPassword('');
         setTimeout(() => {
           navigate('/');
@@ -52,11 +52,11 @@ function ResetPasswordForm() {
       <h2 style={{ textAlign: 'center' }}>איפוס סיסמה</h2>
       <form onSubmit={handleReset}>
         <div style={{ marginBottom: '10px' }}>
-          <label>שם משתמש:</label>
+          <label>מייל:</label>
           <input
             type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc' }}
           />
         </div>
@@ -94,4 +94,4 @@ function ResetPasswordForm() {
   );
 }
 
-export default ResetPasswordForm;
+export default ResetPasswordPage;
