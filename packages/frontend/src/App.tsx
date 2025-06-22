@@ -4,6 +4,8 @@ import { Item } from '@base-project/shared';
 import { apiService } from './services/api';
 import ItemCard from './components/ItemCard';
 import './App.css';
+import UpdateProfileForm from './services/updateProfile'
+import DeleteProfileForm from './services/deleteProfile'
 // import UserList from './components/UserList';
 
 
@@ -65,7 +67,8 @@ function App() {
           }}>{healthStatus}</span>
         =
         </div>
-     
+     <UpdateProfileForm></UpdateProfileForm>
+     <DeleteProfileForm></DeleteProfileForm>
       </header>
 
       <main style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
