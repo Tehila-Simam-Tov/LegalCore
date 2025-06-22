@@ -13,7 +13,8 @@ const DeleteProfileForm: React.FC = () => {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const res = await axios.get<UserProfile>("/api/user-profile/550e8400-e29b-41d4-a716-446655440000"); // או /api/auth/me לפי השרת שלך
+         const res = await axios.get<UserProfile>(`/api/profiles/${user?.id}`);
+        // const res = await axios.get<UserProfile>("/api/user-profile/550e8400-e29b-41d4-a716-446655440000"); 
         setUser(res.data);
       } catch {
         setError("Error loading user profile");
@@ -30,8 +31,8 @@ const DeleteProfileForm: React.FC = () => {
     if (!user) return;
     setLoading(true);
     try {
-      // await axios.delete(`/api/profiles/${user.id}`);
-      await axios.delete(`/api/profiles/550e8400-e29b-41d4-a716-446655440000`);
+       await axios.delete(`/api/profiles/${user.id}`);
+      // await axios.delete(`/api/profiles/550e8400-e29b-41d4-a716-446655440000`);
       setSuccess("Profile deleted successfully ✅");
       setUser(null); // או לנווט החוצה
       setError("");

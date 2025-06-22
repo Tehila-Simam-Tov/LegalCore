@@ -75,8 +75,8 @@ const UpdateProfileForm: React.FC = () => {
     const fetchUser = async () => {
       try {
   
-        // const res = await axios.get<UserProfile>(`/api/profiles/${user?.id}`);
-        const res = await axios.get<UserProfile>(`/api/profiles/550e8400-e29b-41d4-a716-446655440000`);
+         const res = await axios.get<UserProfile>(`/api/profiles/${user?.id}`);
+        // const res = await axios.get<UserProfile>(`/api/profiles/550e8400-e29b-41d4-a716-446655440000`);
 
         const data = res.data;
         setUser(data);
