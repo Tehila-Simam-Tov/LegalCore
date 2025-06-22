@@ -11,6 +11,7 @@ import healthRoutes from './routes/health';
 import itemsRoutes from './routes/items';
 import scrollRoutes from './routes/scroll';
 import { databaseService } from './services/database';
+import contentRoutes from './routes/content';
 
 
 const app = express();
@@ -28,8 +29,7 @@ app.use(express.json());
 app.use('/api/health', healthRoutes);
 app.use('/api/items', itemsRoutes);
 app.use('/api/scroll', scrollRoutes);
-
-
+app.use('/api/content', contentRoutes);
 
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);
