@@ -1,6 +1,12 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { Item } from '@base-project/shared';
 
+
+const supabaseUrl = process.env.SUPABASE_URL!;// הוספה!!!!!!
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY!;//הוספה!!!!!
+
+export const supabase = createClient(supabaseUrl, supabaseKey);//הוספה!!!!!
+
 export class DatabaseService {
   private readonly tableName = 'items';
   private supabase: SupabaseClient | null = null;

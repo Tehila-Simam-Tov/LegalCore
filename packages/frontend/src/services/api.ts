@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { Item, ItemsResponse, ItemResponse } from '@base-project/shared';
+export { apiClient }; // הוספת שורת export
 
 const API_URL = process.env.REACT_APP_API_URL;
 
