@@ -5,11 +5,14 @@ import dotenv from 'dotenv';
 // Load environment variables
 dotenv.config();
 
+
+
 import express from 'express';
 import cors from 'cors';
 import healthRoutes from './routes/health';
 import itemsRoutes from './routes/items';
 import scrollRoutes from './routes/scroll';
+import profileRouter from './routes/profileRouter'
 import { databaseService } from './services/database';
 import contentRoutes from './routes/content';
 
@@ -30,6 +33,7 @@ app.use('/api/health', healthRoutes);
 app.use('/api/items', itemsRoutes);
 app.use('/api/scroll', scrollRoutes);
 app.use('/api/content', contentRoutes);
+app.use('/api/profile', profileRouter);
 
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);
