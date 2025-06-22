@@ -4,6 +4,7 @@ import { Item } from '@base-project/shared';
 import { apiService } from './services/api';
 import ItemCard from './components/ItemCard';
 import './App.css';
+import Scroll from './components/UI/Scroll/Scroll'; 
 import UpdateProfileForm from './services/updateProfile'
 import DeleteProfileForm from './services/deleteProfile'
 // import UserList from './components/UserList';
@@ -156,8 +157,10 @@ function App() {
             )}
           </div>
         )}
-      </main>
+      </main> 
+      <Scroll/>
     </div>
+   
   );
 }
 
