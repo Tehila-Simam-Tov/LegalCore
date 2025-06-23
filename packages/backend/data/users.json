@@ -76,5 +76,11 @@
     "username": "שרה",
     "email": "1234",
     "passwordHash": "1234"
+  },
+  {
+    "id": "1750674821574",
+    "username": "פיגי",
+    "email": "12345",
+    "passwordHash": "12345"
   }
 ]
