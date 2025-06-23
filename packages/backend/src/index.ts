@@ -16,15 +16,13 @@ import profileRouter from './routes/profileRouter'
 import healthRoutes from './routes/health.routes';
 //import itemsRoutes from './routes/items.routes';
 import { databaseService } from './services/database';
+import contentRoutes from './routes/content';
+
 import usersRoutes from './routes/user.routes';//בשביל הרשמה התחברות ואיפוס סיסמא
 
-
-
-//** */
 import authMiddleware from './middlewares/authMiddleware'; 
 
 import authRoutes from './routes/authRoutes'; // <--- ייבוא הראוטר החדש לאימות
-
 
 
 const app = express();
@@ -52,9 +50,8 @@ app.use('/auth',   authRoutes ); // <--- חיבור הראוטר החדש. כל 
 
 //app.use('/api/items', itemsRoutes);
 app.use('/api/scroll', scrollRoutes);
-
-
-app.use('/api/profiles',profileRouter)
+app.use('/api/content', contentRoutes);
+app.use('/api/profile', profileRouter);
 
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);

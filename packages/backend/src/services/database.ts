@@ -128,6 +128,12 @@ export interface Item {
   amount: number;
 }
 
+
+const supabaseUrl = process.env.SUPABASE_URL!;// הוספה!!!!!!
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY!;//הוספה!!!!!
+
+export const supabase = createClient(supabaseUrl, supabaseKey);//הוספה!!!!!
+
 export class DatabaseService {
   private sampleItems: Item[] = [
     { id: '1', name: 'Laptop', type: 'Electronics', amount: 1200 },
