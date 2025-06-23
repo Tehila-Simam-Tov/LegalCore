@@ -280,4 +280,3 @@ const res = await axios.put(`/api/api/profiles/${updatedUser.id}`, updatedUser);
 };
 
 export default UpdateProfileForm;
-

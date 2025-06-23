@@ -15,6 +15,7 @@ import scrollRoutes from './routes/scroll';
 import profileRouter from './routes/profileRouter'
 import { databaseService } from './services/database';
 import contributionRoutes from './routes/Contribution'
+import pillarsRoutes from './routes/pillar';
 
 const app = express();
 const PORT = process.env.PORT;
@@ -33,6 +34,7 @@ app.use('/api/items', itemsRoutes);
 app.use('/api/contribution', contributionRoutes);
 app.use('/api/scroll', scrollRoutes);
 app.use('/api/profiles',profileRouter)
+app.use('/api/pillars', pillarsRoutes);
 
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);
