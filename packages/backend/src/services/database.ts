@@ -1,6 +1,8 @@
 // import { createClient, SupabaseClient } from '@supabase/supabase-js';
 // import { Item } from '@base-project/shared';
 
+import { createClient } from "@supabase/supabase-js";
+
 // export class DatabaseService {
 //   private readonly tableName = 'items';
 //   private supabase: SupabaseClient | null = null;
