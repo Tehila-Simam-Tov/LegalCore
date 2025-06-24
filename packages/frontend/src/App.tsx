@@ -5,8 +5,7 @@ import { apiService } from './services/api';
 import ItemCard from './components/ItemCard';
 import './App.css';
 import Scroll from './components/UI/Scroll/Scroll'; 
-import ContributionSection from './components/ContributionSection';
-import PillarSection from './components/PillarSection';
+import Home from './pages/Home';
 
 // import UpdateProfileForm from './services/updateProfile'
 // import DeleteProfileForm from './services/deleteProfile'
@@ -161,9 +160,8 @@ function App() {
           </div>
         )}
       </main>  */}
-      <ContributionSection/>
       {/* <Scroll/> */}
-      <PillarSection/>
+      <Home />
     </div>
    
   );
