@@ -5,6 +5,9 @@ import { apiService } from './services/api';
 import ItemCard from './components/ItemCard';
 import './App.css';
 import Scroll from './components/UI/Scroll/Scroll'; 
+import ContributionSection from './components/ContributionSection';
+import PillarSection from './components/PillarSection';
+
 // import UpdateProfileForm from './services/updateProfile'
 // import DeleteProfileForm from './services/deleteProfile'
 // import UserList from './components/UserList';
@@ -59,7 +62,7 @@ function App() {
 
   return (
     <div className="App">
-      <header className="App-header">
+      {/* <header className="App-header">
         <h1>Base Project</h1>
         <div style={{ fontSize: '14px', opacity: 0.8 }}>
           Backend Status: <span style={{ 
@@ -70,9 +73,9 @@ function App() {
         </div>
      {/* <UpdateProfileForm></UpdateProfileForm>
      <DeleteProfileForm></DeleteProfileForm> */}
-      </header>
+      {/* </header> } */}
 
-      <main style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
+      {/* <main style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
         {selectedItem ? (
           <div>
             <button 
@@ -91,7 +94,7 @@ function App() {
             </button>
             <h2>Item Details</h2>
             <ItemCard item={selectedItem} />
-                {/* <div style={{ marginTop: '20px', borderTop: '1px solid #ccc', paddingTop: '20px' }}><details/></div> */}
+                {/* <div style={{ marginTop: '20px', borderTop: '1px solid #ccc', paddingTop: '20px' }}><details/></div> }
           </div>
       
         ) : (
@@ -157,8 +160,10 @@ function App() {
             )}
           </div>
         )}
-      </main> 
-      <Scroll/>
+      </main>  */}
+      <ContributionSection/>
+      {/* <Scroll/> */}
+      <PillarSection/>
     </div>
    
   );
