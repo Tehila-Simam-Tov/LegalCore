@@ -9,18 +9,29 @@ function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-
   const navigate = useNavigate();
-
-
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setMessage(null);
     setError(null);
 
-    if (!username ||!email || !password) {
-      setError('יש למלא שם מתמש מייל וסיסמה');
+    // Check if all fields are filled
+    if (!username || !email || !password) {
+      setError('Please fill in username, email, and password.');
+      return;
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setError('Invalid email address');
+      return;
+    }
+
+    // Validate password length
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters long');
       return;
     }
 
@@ -29,37 +40,39 @@ function RegisterPage() {
       const response = await fetch('http://localhost:3001/api/users/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username,email, password }),
+        body: JSON.stringify({ username, email, password }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        setError(data.error || 'שגיאה כללית בהרשמה');
+        setError(data.error || 'General registration error');
       } else {
-        setMessage('נרשמת בהצלחה!');
+        setMessage('Registration successful!');
         setUsername('');
-        setEmail('')
+        setEmail('');
         setPassword('');
 
         setTimeout(() => {
-         navigate('/');
-        }, 2000); // 3000 מילישניות = 3 שניות
-      
+          navigate('/');
+        }, 2000); // 2000 milliseconds = 2 seconds
+
       }
     } catch (err) {
-      setError('שגיאה בחיבור לשרת');
+      setError('Server connection error');
     } finally {
       setLoading(false);
     }
   };
 
+  const isFormValid = username && email && password;
+
   return (
     <div style={{ maxWidth: '400px', margin: '40px auto', padding: '20px', border: '1px solid #ddd', borderRadius: '8px' }}>
-      <h2 style={{ textAlign: 'center' }}>הרשמה</h2>
+      <h2 style={{ textAlign: 'center' }}>Register</h2>
       <form onSubmit={handleSubmit}>
         <div style={{ marginBottom: '10px' }}>
-          <label>שם משתמש:</label>
+          <label>Username:</label>
           <input
             type="text"
             value={username}
@@ -67,8 +80,8 @@ function RegisterPage() {
             style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc' }}
           />
         </div>
-         <div style={{ marginBottom: '10px' }}>
-          <label>מייל:</label>
+        <div style={{ marginBottom: '10px' }}>
+          <label>Email:</label>
           <input
             type="text"
             value={email}
@@ -77,7 +90,7 @@ function RegisterPage() {
           />
         </div>
         <div style={{ marginBottom: '10px' }}>
-          <label>סיסמה:</label>
+          <label>Password:</label>
           <input
             type="password"
             value={password}
@@ -85,23 +98,24 @@ function RegisterPage() {
             style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc' }}
           />
         </div>
+
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || !isFormValid}
           style={{
             width: '100%',
             padding: '10px',
-            // backgroundColor: loading ? '#ccc' : '#28a745',
-            backgroundColor: loading ? '#ccc' : '#007bff',
+            backgroundColor: !isFormValid ? '#ccc' : (loading ? '#aaa' : '#007bff'),
             color: 'white',
             border: 'none',
             borderRadius: '4px',
-            cursor: loading ? 'not-allowed' : 'pointer',
+            cursor: !isFormValid || loading ? 'not-allowed' : 'pointer',
             fontWeight: 'bold',
           }}
         >
-          {loading ? 'טוען...' : 'הירשם'}
+          {loading ? 'Loading...' : 'Register'}
         </button>
+
       </form>
 
       {message && (
