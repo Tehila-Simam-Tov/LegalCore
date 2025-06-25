@@ -22,7 +22,7 @@ import contentRoutes from './routes/content';
 import usersRoutes from './routes/user.routes';//בשביל הרשמה התחברות ואיפוס סיסמא
 import authMiddleware from './middlewares/authMiddleware'; 
 import authRoutes from './routes/authRoutes'; // <--- ייבוא הראוטר החדש לאימות
-
+import OurTeamRoutes from './routes/teamRoutes'; // Import the team routes
 
 
 const app = express();
@@ -55,6 +55,8 @@ app.use('/api/scroll', scrollRoutes);
 app.use('/api/content', contentRoutes);
 app.use('/api/profile', profileRouter);
 app.use('/api/pillars', pillarsRoutes);
+app.use('/api/our-team', OurTeamRoutes);
+
 
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);
