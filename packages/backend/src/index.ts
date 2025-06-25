@@ -7,6 +7,9 @@ import cors from 'cors';
 import healthRoutes from './routes/health';
 import itemsRoutes from './routes/items';
 import { databaseService } from './services/database';
+import uploadRoute from './routes/upload';
+import path from 'path';
+
 
 
 const app = express();
@@ -23,6 +26,9 @@ app.use(express.json());
 // Routes
 app.use('/api/health', healthRoutes);
 app.use('/api/items', itemsRoutes);
+app.use('/api/upload', uploadRoute);
+app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
+
 
 
 app.listen(PORT, async () => {
