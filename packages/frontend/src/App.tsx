@@ -4,7 +4,7 @@ import { apiService } from './services/api';
 import ItemCard from './components/ItemCard';
 // import Header from './components/Header';
 import './App.css';
-// import Scroll from './components/UI/Scroll/Scroll';
+import Scroll from './components/UI/Scroll/Scroll'; 
 import Home from './pages/Home';
 
 // import UpdateProfileForm from './services/updateProfile'
@@ -53,12 +53,6 @@ function App() {
   };
   return (
     <div className="App">
-      {/* <UserList /> */}
-      {/* <div className="container mx-auto p-4">
-        <h1 className="text-2xl font-bold mb-4">Base Project</h1>
-        <p className="text-gray-600 mb-4">
-          Backend Status: <span className={`font-bold ${healthStatus === 'healthy' ? 'text-green-500' : 'text-red-500'}`}>{healthStatus}</span>
-        </p>
       {/* <header className="App-header">
         <h1>Base Project</h1>
         <div style={{ fontSize: '14px', opacity: 0.8 }}>
@@ -71,6 +65,7 @@ function App() {
      {/* <UpdateProfileForm></UpdateProfileForm>
      <DeleteProfileForm></DeleteProfileForm> */}
       {/* </header> } */}
+
       {/* <main style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
         {selectedItem ? (
           <div>
@@ -157,6 +152,7 @@ function App() {
       {/* <Scroll/> */}
       <Home />
     </div>
+   
   );
 }
 export default App;
