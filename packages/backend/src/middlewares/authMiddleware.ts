@@ -1,29 +1,25 @@
-// backend/src/middleware/authMiddleware.ts
-
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-import dotenv from 'dotenv'; // <--- הוסף/הוסיפי שורה זו אם לא קיימת
+import dotenv from 'dotenv';
 
-dotenv.config(); // <--- הוסף/הוסיפי שורה זו אם לא קיימת. טוען משתני סביבה.
+dotenv.config();
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
-// בדיקה חיונית לוודא ש-JWT_SECRET מוגדר.
 if (!JWT_SECRET) {
     console.error('ERROR: JWT_SECRET is not defined in .env file for authMiddleware!');
-    process.exit(1); // יציאה מהתהליך אם המשתנה הקריטי חסר
+    process.exit(1);
 }
 
-// הגדרת ממשק (Interface) למבנה של ה-payload בתוך ה-JWT שלנו.
 interface DecodedToken {
-    id: string; // ה-ID של המשתמש (בדוגמה שלנו, googleId)
+    id: string;
     email: string;
     name?: string;
-    iat: number; // Issued At (זמן יצירת הטוקן)
-    exp: number; // Expiration Time (זמן תפוגת הטוקן)
+    iat: number;
+    exp: number;
 }
 
-const authMiddleware = (req: Request, res: Response, next: NextFunction) => {
+const authMiddleware = (req: Request, res: Response, next: NextFunction): Response | void => {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
 
