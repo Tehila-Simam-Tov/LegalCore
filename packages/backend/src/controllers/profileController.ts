@@ -10,6 +10,7 @@ export const update = async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, message: "Missing userId" });
     }
 
+    
     const updateData: Partial<UserProfile> = req.body;
     const accessToken = req.headers.authorization?.split(' ')[1];
 

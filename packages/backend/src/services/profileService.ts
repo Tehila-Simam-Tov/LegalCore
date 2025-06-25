@@ -25,6 +25,7 @@ const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 // 👑 ADMIN (ללא טוקן) - לשימוש בשרת בלבד
 // ------------------------------------------------------------------
 
+
 export async function updateProfileAdmin(userId: string, data: Partial<UserProfile>) {
   const { error } = await supabaseAdmin
     .from(TABLE_NAME)
