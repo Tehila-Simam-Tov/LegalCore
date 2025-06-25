@@ -4,8 +4,8 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. */
 
+/* משתנים גלובליים */
 @layer base {
   :root {
     --background: 211.4 67.8% 18%;
@@ -47,14 +47,49 @@
     --sidebar-border: 217.2 32.6% 17.5%;
     --sidebar-ring: 333 100% 60%;
   }
-}
 
-@layer base {
-  * {
-    @apply border-border;
-  }
 
   body {
-    @apply bg-background text-foreground font-oswald;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: 'Oswald', sans-serif;
   }
+}
+
+/* מחלקות מותאמות אישית של Tailwind */
+@layer utilities {
+  .bg-background {
+    background-color: hsl(var(--background));
+  }
+
+  .text-foreground {
+    color: hsl(var(--foreground));
+  }
+
+  .border-border {
+    border-color: hsl(var(--border));
+  }
+
+  .text-muted-foreground {
+    color: hsl(var(--muted-foreground));
+  }
+
+  .bg-card {
+    background-color: hsl(var(--card));
+  }
+
+  .text-primary {
+    color: hsl(var(--primary));
+  }
+
+  .bg-primary {
+    background-color: hsl(var(--primary));
+  }
+
+  .hover\:bg-primary\/90:hover {
+    background-color: hsl(var(--primary) / 0.9);
+  }
+
+  /* אפשר להמשיך להוסיף מחלקות אם תצטרכי */
+
 }
