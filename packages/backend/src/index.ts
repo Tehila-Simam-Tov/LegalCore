@@ -23,6 +23,8 @@ import usersRoutes from './routes/user.routes';//בשביל הרשמה התחב�
 import authMiddleware from './middlewares/authMiddleware'; 
 import authRoutes from './routes/authRoutes'; // <--- ייבוא הראוטר החדש לאימות
 import OurTeamRoutes from './routes/teamRoutes'; // Import the team routes
+import uploadRoute from './routes/upload';
+import path from 'path';
 
 
 const app = express();
@@ -48,7 +50,8 @@ app.use('/api/contribution', contributionRoutes);
 // חיבור הראוטים של האימות לנתיב /auth
 app.use('/auth',   authRoutes ); // <--- חיבור הראוטר החדש. כל בקשה ל-/auth/* תטופל על ידי authRoutes.
 
-
+app.use('/api/upload', uploadRoute);
+app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 //app.use('/api/items', itemsRoutes);
 app.use('/api/scroll', scrollRoutes);
 
