@@ -1,3 +1,4 @@
+
 import About from "../components/AboutComponent";
 import ContributionSection from "../components/ContributionSection";
 import HeroSection from "../components/HeroSection";
@@ -11,6 +12,7 @@ const Home=()=>{
       <ContributionSection/>
       <About/>
       </>
+
     );
 }
 

@@ -4,6 +4,7 @@
 @tailwind components;
 @tailwind utilities;
 
+
 /* משתנים גלובליים */
 @layer base {
   :root {
@@ -47,6 +48,7 @@
     --sidebar-ring: 333 100% 60%;
   }
 
+
   body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
@@ -89,4 +91,5 @@
   }
 
   /* אפשר להמשיך להוסיף מחלקות אם תצטרכי */
+
 }
