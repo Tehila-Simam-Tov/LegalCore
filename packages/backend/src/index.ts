@@ -10,7 +10,9 @@ import cors from 'cors';
 import healthRoutes from './routes/health';
 import itemsRoutes from './routes/items';
 import scrollRoutes from './routes/scroll';
+import draftRoutes from './routes/draft';
 import { databaseService } from './services/database';
+
 
 
 const app = express();
@@ -28,6 +30,7 @@ app.use(express.json());
 app.use('/api/health', healthRoutes);
 app.use('/api/items', itemsRoutes);
 app.use('/api/scroll', scrollRoutes);
+app.use('/api/draft', draftRoutes);
 
 
 

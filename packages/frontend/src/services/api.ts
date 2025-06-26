@@ -44,4 +44,20 @@ export const apiService = {
     }
     throw new Error(response.data.error || 'Failed to fetch item');
   },
+
+
+  // Save draft with conflict resolution
+  saveDraft: async (
+    id: number,
+    content: string,
+    lastUpdated: string,
+    override = false
+  ): Promise<any> => {
+    const response = await apiClient.put(`/draft/${id}`, {
+      content,
+      lastUpdated,
+      override,
+    });
+    return response.data;
+  },
 };
