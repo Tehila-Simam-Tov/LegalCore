@@ -131,3 +131,7 @@ export type EventsResponse          = ApiResponse<PaginatedResponse<CohortEvent>
 // InterviewSlot
 export type InterviewSlotResponse   = ApiResponse<InterviewSlot>
 export type InterviewSlotsResponse  = ApiResponse<PaginatedResponse<InterviewSlot>>
+
+
+
+export{ContentAnalytics,ContentCategory,ContentItem,ContentMetadata,ContentSearchFilters,ContentSearchResult,ContentStatus,ContentType} from './models'
