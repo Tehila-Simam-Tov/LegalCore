@@ -18,6 +18,7 @@ import { supabase } from "../../services/client";
 import { useToast } from "../../components/UI/use-toast";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -102,7 +103,9 @@ const SignTreatyIndividual = () => {
                 )}
               />
               <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
-                {isSubmitting ? "Signing..." : "Sign the Treaty"}
+                <Link to="/coming-soon" className="w-full">
+                  {isSubmitting ? "Signing..." : "Sign the Treaty"}
+                </Link>
               </Button>
             </form>
           </Form>

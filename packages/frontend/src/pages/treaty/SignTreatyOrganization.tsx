@@ -18,6 +18,8 @@ import { supabase } from "../../services/client";
 import { useToast } from "../../components/UI/use-toast";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import ComingSoon from "../../components/ComingSoon";
 
 const formSchema = z.object({
   name: z.string().min(2, "Organization name must be at least 2 characters."),
@@ -133,7 +135,9 @@ const SignTreatyOrganization = () => {
                 )}
               />
               <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
-                {isSubmitting ? "Signing..." : "Sign the Treaty as an Organization"}
+                <Link to="/coming-soon" className="w-full">
+                  {isSubmitting ? "Signing..." : "Sign the Treaty as an Organization"}
+                </Link>
               </Button>
             </form>
           </Form>
