@@ -1,86 +1,32 @@
 [
   {
-    "id": "106857674389683989829",
-    "email": "m0533123308@gmail.com",
-    "username": "מרים אפשטיין",
-    "passwordHash": "m0533123308@gmail.com"
+    "id": "",
+    "username": "Nava Lederman",
+    "email": "led054847@gmail.com",
+    "passwordHash": "led054847@gmail.com",
+    "googleId": "115706051658927690416",
+    "role": "user",
+    "createdAt": "2025-06-25T09:14:03.937Z",
+    "updatedAt": "2025-06-25T09:24:18.393Z"
   },
   {
-    "id": "1750583781303",
-    "username": "חני",
-    "email": "4",
-    "passwordHash": "4"
+    "id": "",
+    "email": "nava.lederman11@gmail.com",
+    "username": "NAVA_ LEDERMAN_",
+    "passwordHash": "nava.lederman11@gmail.com",
+    "googleId": "110556625312709464038",
+    "role": "user",
+    "createdAt": "2025-06-25T09:26:25.452Z",
+    "updatedAt": "2025-06-25T09:26:25.452Z"
   },
   {
-    "id": "1750584548285",
-    "username": "נועה ",
-    "email": "1",
-    "passwordHash": "1"
-  },
-  {
-    "id": "109050467692036921836",
-    "email": "e0504174886@gmail.com",
-    "username": "א אפשטיין",
-    "passwordHash": "e0504174886@gmail.com"
-  },
-  {
-    "id": "1750585425548",
-    "username": "נאוה",
-    "email": "1111111111",
-    "passwordHash": "1"
-  },
-  {
-    "id": "1750585530967",
-    "username": "מלכי",
-    "email": "malki",
-    "passwordHash": "1"
-  },
-  {
-    "id": "1750586502266",
-    "username": "סבא",
-    "email": "333",
-    "passwordHash": "333"
-  },
-  {
-    "id": "1750586882983",
-    "username": "חיה",
-    "email": "55555",
-    "passwordHash": "55555"
-  },
-  {
-    "id": "1750587435760",
-    "username": "אבא",
-    "email": "22",
-    "passwordHash": "22"
-  },
-  {
-    "id": "1750587855788",
-    "username": "מרים",
-    "email": "1010",
-    "passwordHash": "1010"
-  },
-  {
-    "id": "1750593147506",
-    "username": "נאוה",
-    "email": "123",
-    "passwordHash": "123"
-  },
-  {
-    "id": "1750593470466",
-    "username": "חיים",
-    "email": "12",
-    "passwordHash": "12"
-  },
-  {
-    "id": "1750593930304",
-    "username": "שרה",
-    "email": "1234",
-    "passwordHash": "1234"
-  },
-  {
-    "id": "1750674821574",
-    "username": "פיגי",
-    "email": "12345",
-    "passwordHash": "12345"
+    "id": "",
+    "username": "יחיאל לדרמן",
+    "email": "yechiel2828@gmail.com",
+    "passwordHash": "123456",
+    "googleId": "114799112682660163830",
+    "role": "user",
+    "createdAt": "2025-06-25T11:41:06.567Z",
+    "updatedAt": "2025-06-25T11:41:39.388Z"
   }
 ]

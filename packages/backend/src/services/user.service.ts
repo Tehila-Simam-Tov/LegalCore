@@ -3,12 +3,29 @@ import fs from 'fs/promises';
 import path from 'path';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { UserRole } from '@base-project/shared/src/types';
+import { User } from '@base-project/shared/src/types';
+
+
+
+
+
+// export interface User {
+//   id: string;
+//   email: string;
+//   username: string;
+//   passwordHash: string;
+//   googleId: string;
+//   role: UserRole;
+//   createdAt: Date;
+//   updatedAt: Date;
+// }
 
 
 //אופציה לגשת לניתוב מכל מקום
 const USERS_FILE = path.join(__dirname, '../../data/users.json');
 
-//**//const USERS_FILE_PATH = path.join(__dirname, '..', '..', 'users.json');
+
 
 
 //אנחנו צריכות להבין מה קורה פה???
@@ -16,24 +33,13 @@ const USERS_FILE = path.join(__dirname, '../../data/users.json');
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
 
-//ממשק של משתמש
-export interface User {
-  id: string;
-  //**//name:
-  username: string;
-  email: string; // ✅ נוספה שורה זו - שדה אימייל אופציונלי למשתמ
-  //**passwor
-  passwordHash: string;
-
-}
-
 async function readUsers(): Promise<User[]> {
   try {
     const data = await fs.readFile(USERS_FILE, 'utf-8');
     return JSON.parse(data);
   } catch {
-     /**if (error.code === 'ENOENT' || error.name === 'SyntaxError') {
-      console.warn('users.json לא נמצא או ריק. מאותחל עם מערך ריק.');*/
+    /**if (error.code === 'ENOENT' || error.name === 'SyntaxError') {
+     console.warn('users.json לא נמצא או ריק. מאותחל עם מערך ריק.');*/
 
     return [];
   }
@@ -67,65 +73,86 @@ export const findUserByEmail = async (email: string): Promise<User | undefined> 
  * @param userData אובייקט המכיל את נתוני המשתמש (googleId, email, name, ולצורך זה גם password).
  * @returns Promise של אובייקט User (החדש או המעודכן).
  */
-export const upsertUser = async (userData: { googleId: string, email: string, name: string, password?: string }): Promise<User> => { // <--- טיפוס userData עודכן לקבל password אופציונלי
+
+
+
+export const upsertUser = async (userData: {
+  googleId: string;
+  email: string;
+  name: string;
+  password?: string;
+}): Promise<User> => {
   const users = await readUsers();
-  const existingUserIndex = users.findIndex(u => u.email.toLowerCase() === userData.email.toLowerCase());
+  const now = new Date();
+
+  const existingUserIndex = users.findIndex(
+    u => u.email.toLowerCase() === userData.email.toLowerCase()
+  );
 
   if (existingUserIndex !== -1) {
-    // *** מקרה 1: המשתמש כבר קיים (עדכון) ***
+    // === משתמש קיים ===
+    const existingUser = users[existingUserIndex];
+
     const updatedUser: User = {
-      id: users[existingUserIndex].id, // שומרים את ה-ID הקיים
-      email: userData.email,           // מעדכן אימייל
-      username: userData.name,              // מעדכן שם
-      passwordHash: users[existingUserIndex].passwordHash // <--- שומרים את הסיסמה הקיימת. לא מעדכנים אותה כאן אוטומטית.
+      ...existingUser,
+      id: "", // תמיד ריק
+      email: userData.email,
+      username: userData.name,
+      updatedAt: now,
+      googleId: existingUser.googleId || userData.googleId, // שמור את הקיים, או עדכן אם ריק
+      // שומר את הסיסמה הקיימת — לא משנה כלום!
+      passwordHash: existingUser.passwordHash,
     };
-    // אם userData מכיל סיסמה חדשה (מה שכרגע לא יקרה בתהליך ההתחברות מגוגל), אפשר לעדכן:
-    if (userData.password) {
-        updatedUser.passwordHash = userData.password;
-    }
 
     users[existingUserIndex] = updatedUser;
     await writeUsers(users);
-    console.log(`משתמש ${userData.email} עודכן ב-users.json`);
     return updatedUser;
   } else {
-    // *** מקרה 2: המשתמש אינו קיים (הוספה) ***
+    // === משתמש חדש (כלומר התחברות ראשונה דרך גוגל) ===
     const newUser: User = {
-      id: userData.googleId, // ה-googleId הנכנס נשמר בשדה 'id'
+      id: "", // ריק תמיד
       email: userData.email,
       username: userData.name,
-      passwordHash: userData.email // <--- שינוי כאן: הסיסמה היא האימייל שלו
+      passwordHash: userData.email, // רק במקרה הזה: סיסמה = אימייל
+      googleId: userData.googleId,
+      role: UserRole.USER,
+      createdAt: now,
+      updatedAt: now,
     };
+
     users.push(newUser);
     await writeUsers(users);
-    console.log(`משתמש חדש ${userData.email} נוסף ל-users.json`);
     return newUser;
   }
 };
+
+
 
 //*** */
 
 
 
-
-
-
-// שינוי רק את פונקצית הרשמה פונקצית הרשמה
-export async function registerUser(username: string,  email: string,  password: string,  ): Promise<User | null> {
+export async function registerUser(username: string, email: string, password: string): Promise<User | null> {
   const users = await readUsers();
-  if (users.find(u => u.email=== email)) {
-    return null; // משתמש כבר קיים
+
+  if (users.find(u => u.email === email)) {
+    return null; // המשתמש כבר קיים
   }
 
-  const passwordHash = await bcrypt.hash(password, 10);
+  const passwordHash = password; // אם תשתמשי ב־bcrypt עדכני גם כאן
+  const now = new Date();
 
   const newUser: User = {
-    id: Date.now().toString(),
+    id: "", // ✅ תמיד ריק
     username,
-    email ,
-    //passwordHash,
-    passwordHash: password, // שמירה של הסיסמה כטקסט רגיל
+    email,
+    passwordHash,
+    googleId: "", // ✅ אין גוגל ID
+    role: UserRole.USER,
+    createdAt: now,
+    updatedAt: now,
   };
+
   users.push(newUser);
   await writeUsers(users);
   return newUser;
@@ -133,22 +160,6 @@ export async function registerUser(username: string,  email: string,  password: 
 
 
 
-// //פונקצית התחברות 
-// export async function loginUser(email: string, password: string): Promise<string | null> {
-  
-//   const users = await readUsers();
-//   const user = users.find(u => u.email === email); // ✅ חיפוש לפי אימייל
-//   if (!user) return null;
-
-//   //const isValid = await bcrypt.compare(password, user.passwordHash);
-   
-//   const isValid = password === user.passwordHash;
-
-//   if (!isValid) return null;
-  
-//   const token = jwt.sign({ id: user.id, username: user.username, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
-//   return token;
-// }
 
 
 
@@ -199,8 +210,10 @@ export async function resetPassword(email: string, newPassword: string) {
   if (index === -1) return null;
 
   //const hashedPassword = await bcrypt.hash(newPassword, 10);
-   const hashedPassword = newPassword;
+  const hashedPassword = newPassword;
   users[index].passwordHash = hashedPassword;
+  users[index].updatedAt = new Date();
+
 
   await writeUsers(users);
 
@@ -208,8 +221,8 @@ export async function resetPassword(email: string, newPassword: string) {
   const token = jwt.sign(
     { id: users[index].id, username: users[index].username, email: users[index].email },
     JWT_SECRET,
-     { expiresIn: "1h" }
-   );
+    { expiresIn: "1h" }
+  );
 
   return { token };
 }
