@@ -1,0 +1,17 @@
+import { Route, Routes } from "react-router-dom";
+import SignTreatyOrganization from "../pages/treaty/SignTreatyOrganization";
+import MissionSection from "../components/MissionSection";
+import SignTreatyIndividual from "../pages/treaty/SignTreatyIndividual";
+
+export default function AppRoutes() {
+  return (
+    <>
+    <Routes>
+    
+         <Route path="/sign-treaty/organization"  element={<SignTreatyOrganization/>} />
+         <Route path="/sign-treaty/individual"  element={<SignTreatyIndividual/>} />
+    </Routes>
+
+    </>
+  );
+}

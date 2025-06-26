@@ -5,7 +5,7 @@ import {
   ConnectionType,
   EngagementType,
   ContactInfo
-} from "@base-project/shared/dist/models/Profile";
+} from "../../../shared/src/models/Profile";
 import {
   Box,
   Button,
@@ -280,4 +280,3 @@ const res = await axios.put(`/api/api/profiles/${updatedUser.id}`, updatedUser);
 };
 
 export default UpdateProfileForm;
-

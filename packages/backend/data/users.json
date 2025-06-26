@@ -1,0 +1,32 @@
+[
+  {
+    "id": "",
+    "username": "Nava Lederman",
+    "email": "led054847@gmail.com",
+    "passwordHash": "led054847@gmail.com",
+    "googleId": "115706051658927690416",
+    "role": "user",
+    "createdAt": "2025-06-25T09:14:03.937Z",
+    "updatedAt": "2025-06-25T09:24:18.393Z"
+  },
+  {
+    "id": "",
+    "email": "nava.lederman11@gmail.com",
+    "username": "NAVA_ LEDERMAN_",
+    "passwordHash": "nava.lederman11@gmail.com",
+    "googleId": "110556625312709464038",
+    "role": "user",
+    "createdAt": "2025-06-25T09:26:25.452Z",
+    "updatedAt": "2025-06-25T09:26:25.452Z"
+  },
+  {
+    "id": "",
+    "username": "יחיאל לדרמן",
+    "email": "yechiel2828@gmail.com",
+    "passwordHash": "123456",
+    "googleId": "114799112682660163830",
+    "role": "user",
+    "createdAt": "2025-06-25T11:41:06.567Z",
+    "updatedAt": "2025-06-25T11:41:39.388Z"
+  }
+]

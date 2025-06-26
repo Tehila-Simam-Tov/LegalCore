@@ -9,12 +9,23 @@ dotenv.config();
 
 import express from 'express';
 import cors from 'cors';
-import healthRoutes from './routes/health';
-import itemsRoutes from './routes/items';
+// import healthRoutes from './routes/health';
+// import itemsRoutes from './routes/items';
 import scrollRoutes from './routes/scroll';
 import profileRouter from './routes/profileRouter'
+import healthRoutes from './routes/health.routes';
+//import itemsRoutes from './routes/items.routes';
 import { databaseService } from './services/database';
-
+import contributionRoutes from './routes/Contribution'
+import pillarsRoutes from './routes/pillar';
+import contentRoutes from './routes/content';
+import usersRoutes from './routes/user.routes';//בשביל הרשמה התחברות ואיפוס סיסמא
+import authMiddleware from './middlewares/authMiddleware'; 
+import authRoutes from './routes/authRoutes'; // <--- ייבוא הראוטר החדש לאימות
+import OurTeamRoutes from './routes/teamRoutes'; // Import the team routes
+import uploadRoute from './routes/upload';
+import path from 'path';
+import uploadFileRoutes from './routes/uploadFile'; // Import the upload file routes
 
 const app = express();
 const PORT = process.env.PORT;
@@ -29,11 +40,26 @@ app.use(express.json());
 
 // Routes
 app.use('/api/health', healthRoutes);
-app.use('/api/items', itemsRoutes);
+//app.use('/api/items',  itemsRoutes); 
+
+app.use('/api/uploadFile', uploadFileRoutes); // חיבור הראוטים של העלאת קבצים לנתיב /api/uploadFile
+app.use('/api/users', usersRoutes);//בשביל הרשמה התחברות ואיפוס סיסמא
+app.use('/api/contribution', contributionRoutes);
+
+//** */
+// חיבור הראוטים של האימות לנתיב /auth
+app.use('/auth',   authRoutes ); // <--- חיבור הראוטר החדש. כל בקשה ל-/auth/* תטופל על ידי authRoutes.
+
+app.use('/api/upload', uploadRoute);
+app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
+//app.use('/api/items', itemsRoutes);
 app.use('/api/scroll', scrollRoutes);
 
+app.use('/api/content', contentRoutes);
+app.use('/api/profile', profileRouter);
+app.use('/api/pillars', pillarsRoutes);
+app.use('/api/our-team', OurTeamRoutes);
 
-app.use('/api/profiles',profileRouter)
 
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);
