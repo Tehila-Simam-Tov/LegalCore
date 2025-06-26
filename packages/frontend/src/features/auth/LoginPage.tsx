@@ -504,6 +504,8 @@ function LoginPage() {
             className="border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 w-full rounded-md text-white"
           >
             Back to Home
+
+            
           </button>
         </div>
       </div>
