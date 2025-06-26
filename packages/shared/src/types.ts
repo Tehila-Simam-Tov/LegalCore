@@ -25,9 +25,12 @@ export enum UserRole {
   USER = 'user'
 }
 
+
 export interface User {
   id: string;
   email: string;
+  username: string;//+
+  passwordHash: string;//+
   googleId: string;
   role: UserRole;
   createdAt: Date;

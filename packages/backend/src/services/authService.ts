@@ -70,7 +70,7 @@ export const verifyGoogleTokenAndCreateJwt = async (googleIdToken: string) => {
             {
                 id: userRecord.id,
                 email: userRecord.email,
-                name: userRecord.username
+                username: userRecord.username
             },
             JWT_SECRET,
             {
@@ -85,7 +85,7 @@ export const verifyGoogleTokenAndCreateJwt = async (googleIdToken: string) => {
                 email: userRecord.email,
                 //name: userRecord.username,
                 username: userRecord.username, // ← משנה מ-name ל-username
-                password: userRecord.passwordHash, // <--- שינוי כאן: החזרת שדה הסיסמה
+                // password: userRecord.passwordHash, // <--- שינוי כאן: החזרת שדה הסיסמה
                 emailVerified: emailVerified,
             },
             token: jwtToken

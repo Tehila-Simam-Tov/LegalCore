@@ -45,6 +45,7 @@ const GoogleSignInButton = ({ onLoginSuccess }) => {
                             // localStorage.setItem('userGoogleId', data.user.googleId);
                             localStorage.setItem('userId', data.user.id); // <--- זה השינוי!
                             localStorage.setItem('userEmail', data.user.email);
+                            // localStorage.setItem('userName', data.user.name);
                             localStorage.setItem('userName', data.user.username);
                      
                         }
