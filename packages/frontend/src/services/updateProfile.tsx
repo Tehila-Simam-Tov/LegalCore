@@ -5,7 +5,7 @@ import {
   ConnectionType,
   EngagementType,
   ContactInfo
-} from "@base-project/shared/dist/models/Profile";
+} from "../../../shared/src/models/Profile";
 import {
   Box,
   Button,
