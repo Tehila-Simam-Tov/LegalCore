@@ -1,3 +1,4 @@
+
 export class ContactInfo {
     constructor(
       public user_id: string,
