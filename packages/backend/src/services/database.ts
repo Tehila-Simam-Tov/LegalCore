@@ -1,6 +1,7 @@
 
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { ContentItem, ContentMetadata, ContentAnalytics, ContentType, ContentStatus, ContentCategory } from '../../../../types/content.type';
+// import { ContentItem, ContentMetadata, ContentAnalytics, ContentType, ContentStatus, ContentCategory } from '../../../../types/content.type';
+import {ContentItem, ContentMetadata, ContentAnalytics, ContentType, ContentStatus, ContentCategory }from '@base-project/shared'
 
 export class DatabaseService {
   private readonly contentTableName = 'content';
@@ -31,7 +32,7 @@ export class DatabaseService {
       const { data, error } = await this.getClient()
         .from(this.contentTableName)
         .select('*')
-        .order('createdat', { ascending: true });
+        .order('createdAt', { ascending: true });
 
       if (error) {
         console.error('Database error fetching content items:', error);
@@ -107,35 +108,35 @@ export class DatabaseService {
 
   async initializeSampleData(): Promise<void> {
     try {
-      const items = await this.getAllContentItems();
+      // const items = await this.getAllContentItems();
       
-      if (items.length === 0) {
-        console.log('Initializing database with sample content data...');
+      // if (items.length === 0) {
+      //   console.log('Initializing database with sample content data...');
         
-        const sampleItems: Omit<ContentItem, 'id'>[] = [
-          {
-            title: 'Sample Article 1',
-            description: 'Description for Sample Article 1',
-            categoryId:1,
-            typeId: 1,
-            statusId: 1,
-            authorId: 'author-1',
-            createdAt: new Date(),
-            updatedAt: new Date(),
-            tags: [],
-            metadata: {
-              contentid:"",
-              language: 'english'
-            }
-          },
-        ];
+      //   const sampleItems: Omit<ContentItem, 'id'>[] = [
+      //     {
+      //       title: 'Sample Article 1',
+      //       description: 'Description for Sample Article 1',
+      //       categoryId:1,
+      //       typeId: 1,
+      //       statusId: 1,
+      //       authorId: 'author-1',
+      //       createdAt: new Date(),
+      //       updatedAt: new Date(),
+      //       tags: [],
+      //       metadata: {
+      //         contentid:"",
+      //         language: 'english'
+      //       }
+      //     },
+      //   ];
 
-        for (const item of sampleItems) {
-          await this.createContentItem(item);
-        }
+      //   for (const item of sampleItems) {
+      //     await this.createContentItem(item);
+      //   }
         
-        console.log('Sample content data initialized successfully');
-      }
+      //   console.log('Sample content data initialized successfully');
+      // }
     } catch (error) {
       console.error('Failed to initialize sample data:', error);
     }

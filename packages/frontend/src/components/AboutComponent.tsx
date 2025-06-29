@@ -68,11 +68,11 @@ const About = () => {
         {/* Team Section */}
         <section className="my-16">
           <h2 className="text-3xl font-bold text-primary text-center mb-12">Our Team</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {/* <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {teamMembers.map((member, index) => (
               <TeamMemberCard key={index} member={member} />
             ))}
-          </div>
+          </div> */}
         </section>
 
         {/* Barriers Section */}

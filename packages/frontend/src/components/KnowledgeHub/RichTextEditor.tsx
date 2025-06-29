@@ -68,65 +68,65 @@ const RichTextEditor = () => {
             'align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat | code'
           ],
 
-          images_upload_handler: (
-            blobInfo: BlobInfo,
-            success: (url: string) => void,
-            failure: (error: string) => void
-          ) => {
-            try {
-              const reader = new FileReader();
-              reader.onload = () => {
-                const base64 = reader.result as string;
-                success(base64);
-              };
-              reader.onerror = () => failure('Error reading image file');
-              reader.readAsDataURL(blobInfo.blob());
-            } catch (err) {
-              console.error('Image upload failed:', err);
-              failure('Unexpected error');
-            }
-          },
+          // images_upload_handler: (
+          //   blobInfo: BlobInfo,
+          //   success: (url: string) => void,
+          //   failure: (error: string) => void
+          // ) => {
+          //   try {
+          //     const reader = new FileReader();
+          //     reader.onload = () => {
+          //       const base64 = reader.result as string;
+          //       success(base64);
+          //     };
+          //     reader.onerror = () => failure('Error reading image file');
+          //     reader.readAsDataURL(blobInfo.blob());
+          //   } catch (err) {
+          //     console.error('Image upload failed:', err);
+          //     failure('Unexpected error');
+          //   }
+          // },
 
           file_picker_types: 'file image media',
-          file_picker_callback: (
-            callback: (url: string, meta?: { title?: string }) => void,
-            value: string,
-            meta: FilePickerMeta
-          ) => {
-            const input = document.createElement('input');
-            input.setAttribute('type', 'file');
+          // file_picker_callback: (
+          //   callback: (url: string, meta?: { title?: string }) => void,
+          //   value: string,
+          //   meta: FilePickerMeta
+          // ) => {
+          //   const input = document.createElement('input');
+          //   input.setAttribute('type', 'file');
 
-            if (meta.filetype === 'image') {
-              input.setAttribute('accept', 'image/*');
-            } else if (meta.filetype === 'media') {
-              input.setAttribute('accept', 'video/*');
-            }
+          //   if (meta.filetype === 'image') {
+          //     input.setAttribute('accept', 'image/*');
+          //   } else if (meta.filetype === 'media') {
+          //     input.setAttribute('accept', 'video/*');
+          //   }
 
-            input.onchange = () => {
-              const file = input.files?.[0];
-              if (!file) return;
+          //   input.onchange = () => {
+          //     const file = input.files?.[0];
+          //     if (!file) return;
 
-              const reader = new FileReader();
-              reader.onload = () => {
-                const base64 = reader.result as string;
-                if (meta.filetype === 'media') {
-                  const html = `
-                    <video controls style="max-width: 100%;">
-                      <source src="${base64}" type="${file.type}" />
-                      Your browser does not support video playback.
-                    </video>
-                  `;
-                  callback(html, { title: file.name });
-                } else {
-                  callback(base64, { title: file.name });
-                }
-              };
-              reader.onerror = () => console.error('Failed reading file');
-              reader.readAsDataURL(file);
-            };
+          //     const reader = new FileReader();
+          //     reader.onload = () => {
+          //       const base64 = reader.result as string;
+          //       if (meta.filetype === 'media') {
+          //         const html = `
+          //           <video controls style="max-width: 100%;">
+          //             <source src="${base64}" type="${file.type}" />
+          //             Your browser does not support video playback.
+          //           </video>
+          //         `;
+          //         callback(html, { title: file.name });
+          //       } else {
+          //         callback(base64, { title: file.name });
+          //       }
+          //     };
+          //     reader.onerror = () => console.error('Failed reading file');
+          //     reader.readAsDataURL(file);
+          //   };
 
-            input.click();
-          },
+          //   input.click();
+          // },
 
           content_style:
             'body { font-family:Helvetica,Arial,sans-serif; font-size:14px }',
