@@ -16,6 +16,7 @@ import {
 import type { Tables } from "../services/types";
 import { Link } from "react-router-dom";
 import{Button} from "../components/UI/Button/button";
+import { useState } from "react";
 // לא היתה לי אפשרות לבצע קריאת שרת, אז השתמשתי במערך זמני 
 
 
@@ -29,6 +30,18 @@ import{Button} from "../components/UI/Button/button";
 //   return data;
 // };
 
+interface Signatory {
+    id: number;
+    name: string;
+    country: string;
+    type: string;
+    representative_name: string;
+    representative_title: string;
+}
+
+    
+
+
 const ATJTreaty = () => {
 
   // const {
@@ -40,9 +53,8 @@ const ATJTreaty = () => {
   //  // queryFn: fetchSignatories,
   // });
   // במקום לעשות קריאת שרת נשתמש במערך זמני
-   const signatories = [{id:1,name:"John Doe",country:"USA",
-    type:"individual",representative_name:"Jane Doe",representative_title:"CEO"}];
-
+  // יצירת מערך ריק של אובייקטים מסוג Signatory
+    const [signatories, setSignatories] = useState<Signatory[]>([]);
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header framed={false} />
