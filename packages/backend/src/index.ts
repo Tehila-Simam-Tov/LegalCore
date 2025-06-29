@@ -25,7 +25,7 @@ import authRoutes from './routes/authRoutes'; // <--- ייבוא הראוטר ה
 import OurTeamRoutes from './routes/teamRoutes'; // Import the team routes
 import uploadRoute from './routes/upload';
 import path from 'path';
-
+ import uploadFileRoutes from './routes/uploadFile'; // Import the upload file routes
 //נאוה מוסיפה בשביל איפוס סיסמא
 import resetRoutes from './routes/resetRoutes';
 //
@@ -46,7 +46,7 @@ app.use(express.json());
 app.use('/api/health', healthRoutes);
 //app.use('/api/items',  itemsRoutes); 
 
-
+app.use('/api/uploadFile', uploadFileRoutes); // חיבור הראוטים של העלאת קבצים לנתיב /api/uploadFile
 app.use('/api/users', usersRoutes);//בשביל הרשמה התחברות ואיפוס סיסמא
 app.use('/api/contribution', contributionRoutes);
 
