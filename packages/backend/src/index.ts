@@ -1,8 +1,5 @@
 import dotenv from 'dotenv';
 
-
-
-// Load environment variables
 dotenv.config();
 
 
@@ -59,8 +56,7 @@ app.use('/api/content', contentRoutes);
 app.use('/api/profile', profileRouter);
 app.use('/api/pillars', pillarsRoutes);
 app.use('/api/our-team', OurTeamRoutes);
-
-
+app.use('/picture', express.static(path.join(__dirname, '../picture')));
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
