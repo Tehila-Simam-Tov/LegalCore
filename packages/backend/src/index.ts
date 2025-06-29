@@ -23,6 +23,10 @@ import OurTeamRoutes from './routes/teamRoutes'; // Import the team routes
 import uploadRoute from './routes/upload';
 import path from 'path';
  import uploadFileRoutes from './routes/uploadFile'; // Import the upload file routes
+//נאוה מוסיפה בשביל איפוס סיסמא
+import resetRoutes from './routes/resetRoutes';
+//
+
 
 const app = express();
 const PORT = process.env.PORT;
@@ -57,6 +61,12 @@ app.use('/api/profile', profileRouter);
 app.use('/api/pillars', pillarsRoutes);
 app.use('/api/our-team', OurTeamRoutes);
 app.use('/picture', express.static(path.join(__dirname, '../picture')));
+
+//נאוה מוסיפה בשביל איפוס סיסמא
+app.use('/api/reset', resetRoutes);
+
+
+
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
