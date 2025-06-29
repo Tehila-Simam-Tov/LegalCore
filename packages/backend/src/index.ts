@@ -26,6 +26,10 @@ import OurTeamRoutes from './routes/teamRoutes'; // Import the team routes
 import uploadRoute from './routes/upload';
 import path from 'path';
 
+//נאוה מוסיפה בשביל איפוס סיסמא
+import resetRoutes from './routes/resetRoutes';
+//
+
 
 const app = express();
 const PORT = process.env.PORT;
@@ -59,6 +63,10 @@ app.use('/api/content', contentRoutes);
 app.use('/api/profile', profileRouter);
 app.use('/api/pillars', pillarsRoutes);
 app.use('/api/our-team', OurTeamRoutes);
+
+
+//נאוה מוסיפה בשביל איפוס סיסמא
+app.use('/api/reset', resetRoutes);
 
 
 app.listen(PORT, async () => {
