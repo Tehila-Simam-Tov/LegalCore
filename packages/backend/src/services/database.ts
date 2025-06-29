@@ -113,21 +113,21 @@ export class DatabaseService {
         console.log('Initializing database with sample content data...');
         
         const sampleItems: Omit<ContentItem, 'id'>[] = [
-          // {
-          //   title: 'Sample Article 1',
-          //   description: 'Description for Sample Article 1',
-          //   categoryId:1,
-          //   typeId: 1,
-          //   statusId: 1,
-          //   authorId: 'author-1',
-          //   createdAt: new Date(),
-          //   updatedAt: new Date(),
-          //   tags: [],
-          //   metadata: {
-          //     contentid:"",
-          //     language: 'english'
-          //   }
-          // },
+          {
+            title: 'Sample Article 1',
+            description: 'Description for Sample Article 1',
+            categoryId:1,
+            typeId: 1,
+            statusId: 1,
+            authorId: 'author-1',
+            createdAt: new Date(),
+            updatedAt: new Date(),
+            tags: [],
+            metadata: {
+              contentid:"",
+              language: 'english'
+            }
+          },
         ];
 
         for (const item of sampleItems) {

@@ -1,8 +1,8 @@
-import { Router } from 'express';
-import { Item, ItemsResponse, ItemResponse } from '@base-project/shared';
-import { databaseService } from '../services/database';
+// import { Router } from 'express';
+// import { Item, ItemsResponse, ItemResponse } from '@base-project/shared';
+// import { databaseService } from '../services/database';
 
-const router= Router();
+// const router= Router();
 
 // // Fallback mock data (used if database is not available)
 // const mockItems: Item[] = [
@@ -111,4 +111,4 @@ const router= Router();
 //   }
 // });
 
-export default router;
+// export default router;
