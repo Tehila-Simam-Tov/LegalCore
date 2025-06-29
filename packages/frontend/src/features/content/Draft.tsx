@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { apiService } from "../../services/api";
 
-const DRAFT_ID = 123;
+const DRAFT_ID = 1234;
 const LOCAL_STORAGE_KEY = `draft_${DRAFT_ID}`;
 
 const Draft: React.FC = () => {

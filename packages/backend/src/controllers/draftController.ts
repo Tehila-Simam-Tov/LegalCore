@@ -6,7 +6,7 @@ export const saveDraft = async (req: Request, res: Response) => {
     const { content, lastUpdated, override } = req.body;
     const draftId = Number(req.params.id);
 
-    //Sends the current draft details to the service function that checks for a conflict 
+    //Sends the current draft details to the service function that checks for a conflict. 
     try {
         const result = await draftService.saveDraftWithConflict(
             draftId,

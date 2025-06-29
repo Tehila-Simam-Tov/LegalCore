@@ -12,7 +12,7 @@ import cors from 'cors';
 // import healthRoutes from './routes/health';
 // import itemsRoutes from './routes/items';
 import scrollRoutes from './routes/scroll';
-import draftRoutes from './routes/draft';
+import draftRoutes from './routes/draft';// Import the draft routes
 import profileRouter from './routes/profileRouter'
 import healthRoutes from './routes/health.routes';
 //import itemsRoutes from './routes/items.routes';
