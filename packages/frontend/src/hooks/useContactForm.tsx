@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { supabase } from "../services/client";
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 
 export const useContactForm = () => {
   const [formData, setFormData] = useState({
@@ -12,6 +13,9 @@ export const useContactForm = () => {
     message: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  
+const navigate=useNavigate();
+
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({
@@ -25,6 +29,8 @@ export const useContactForm = () => {
     setIsSubmitting(true);
 
     try {
+      console.log("Submitting contact form with data:", formData);
+      
       const { error } = await supabase
         .from("contact_submissions")
         .insert({
@@ -37,6 +43,8 @@ export const useContactForm = () => {
 
       if (error) {
         toast.error("Failed to send message. Please try again.");
+        navigate("/cooming-soon");
+        
       } else {
         toast.success("Message sent successfully! We'll get back to you soon.");
         setFormData({

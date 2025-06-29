@@ -60,6 +60,7 @@ const SignTreatyOrganization = () => {
         description: error.message,
         variant: "destructive",
       });
+      navigate("/coming-soon");
     } else {
       toast({
         title: "Treaty Signed!",
@@ -135,9 +136,7 @@ const SignTreatyOrganization = () => {
                 )}
               />
               <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
-                <Link to="/coming-soon" className="w-full">
                   {isSubmitting ? "Signing..." : "Sign the Treaty as an Organization"}
-                </Link>
               </Button>
             </form>
           </Form>
