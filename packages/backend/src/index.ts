@@ -27,6 +27,11 @@ import uploadRoute from './routes/upload';
 import path from 'path';
  import uploadFileRoutes from './routes/uploadFile'; // Import the upload file routes
 import  EmailContactFormService  from './services/EmailContactFormService'; // Import the contact service
+//נאוה מוסיפה בשביל איפוס סיסמא
+import resetRoutes from './routes/resetRoutes';
+
+
+
 
 const app = express();
 const PORT = process.env.PORT;
@@ -62,6 +67,10 @@ app.use('/api/pillars', pillarsRoutes);
 app.use('/api/our-team', OurTeamRoutes);
 
 app.post("/api/contact", EmailContactFormService);
+
+//נאוה מוסיפה בשביל איפוס סיסמא
+app.use('/api/reset', resetRoutes);
+
 
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);
