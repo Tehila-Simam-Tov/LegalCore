@@ -18,26 +18,28 @@ import ContributeFunding from "../pages/Contribute/ContributeFunding";
 import ContributeProblems from "../pages/Contribute/ContributeProblems";
 import ContributeConnections from "../pages/Contribute/ContributeConnections";
 import ContributionSection from '../components/ContributionSection';
+import EmailContactForm from "../components/EmailContactForm"; // ייבוא רכיב יצירת קשר בדוא"ל
 
 export default function AppRoutes() {
   return (
     <>
       <Header />
       <Routes>
-        <Route path="/justicetech-map" element={<JusticeTechMapComponent/>} />
-        <Route path="/about" element={<AboutComponent/>} />
+        <Route path="/justicetech-map" element={<JusticeTechMapComponent />} />
+        <Route path="/about" element={<AboutComponent />} />
         {/* <Route path="/contact" element={</>} /> */}
-        <Route path="/treaty" element={<ATJTreaty/>} />
+        <Route path="/treaty" element={<ATJTreaty />} />
         <Route path="/" element={<App />} />
-        <Route path="/signup" element={<SignupForm/>} />
+        <Route path="/signup" element={<SignupForm />} />
         <Route path="/login" element={<LoginForm />} />
-        <Route path="/reset-password" element={<ResetPasswordForm />} /> 
-       <Route path="/logout" element={<Logout />} /> {/* 👈 הוספה */}
-           <Route path="/contribute/ideas" element={<ContributeIdeas />} />
-              <Route path="/contribute/time" element={<ContributeTime />} />
-              <Route path="/contribute/funding" element={<ContributeFunding />} />
-              <Route path="/contribute/problems" element={<ContributeProblems />} />
-              <Route path="/contribute/connections" element={<ContributeConnections />} />
+        <Route path="/reset-password" element={<ResetPasswordForm />} />
+        <Route path="/logout" element={<Logout />} /> {/* 👈 הוספה */}
+        <Route path="/contribute/ideas" element={<ContributeIdeas />} />
+        <Route path="/contribute/time" element={<ContributeTime />} />
+        <Route path="/contribute/funding" element={<ContributeFunding />} />
+        <Route path="/contribute/problems" element={<ContributeProblems />} />
+        <Route path="/contribute/connections" element={<ContributeConnections />} />
+        <Route path="/contact" element={<EmailContactForm />} />
       </Routes>
     </>
   );
