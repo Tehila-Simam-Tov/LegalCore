@@ -1,0 +1,72 @@
+.category-articles-container {
+  max-width: 500px;
+  margin: 2rem auto;
+  padding: 2rem;
+  background: #23272f;
+  border-radius: 12px;
+  color: #fff;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+}
+
+.category-label {
+  font-size: 1.1rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.category-select {
+  margin-right: 1rem;
+  padding: 0.5rem 1rem;
+  background: #181c22;
+  color: #fff;
+  border: 1px solid #444;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+.category-select option,
+.category-option {
+  background: #181c22;
+  color: #fff;
+  font-weight: bold;
+}
+
+.category-error {
+  color: #ff6b6b;
+  margin: 1rem 0;
+  font-weight: bold;
+}
+
+.articles-list {
+  margin-top: 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.article-item {
+  background: #2d323c;
+  margin-bottom: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 1.05rem;
+}
+
+.no-articles {
+  color: #bbb;
+  font-style: italic;
+}
+
+.category-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.hide-category-btn {
+  margin-right: 1rem;
+  /* אפשר גם margin-left: 1rem; אם רוצים ריווח לצד השני */
+}

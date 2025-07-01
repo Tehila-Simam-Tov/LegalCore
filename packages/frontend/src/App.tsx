@@ -6,6 +6,7 @@ import ItemCard from './components/ItemCard';
 import './App.css';
 import Scroll from './components/UI/Scroll/Scroll'; 
 import Home from './pages/Home';
+import CategoryInput from './components/FilterByCategory';
 
 // import UpdateProfileForm from './services/updateProfile'
 // import DeleteProfileForm from './services/deleteProfile'
@@ -151,6 +152,7 @@ function App() {
       </main>  */}
       {/* <Scroll/> */}
       <Home />
+      <CategoryInput/>
     </div>
    
   );
