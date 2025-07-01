@@ -1,0 +1,43 @@
+import { Request, Response } from "express"
+import { cohortEventService } from "../services/cohortEventService"
+import { update } from "./profileController"
+
+export const cohortEventController = {
+    getAll: async (req: Request, res: Response) => {
+        try {
+            const data = await cohortEventService.getAll()
+            res.json(data)
+        } catch (error) {
+            console.error('Error in cohortEventController.getAll:', error);
+            res.status(500).json({ message: "Internal server error" });
+        }
+    },
+    add: async (req: Request, res: Response) => {
+        try {
+            const cohortEvent = req.body;
+            if (!cohortEvent || !cohortEvent.cohortId) {
+                return res.status(400).json({ message: "Invalid cohort event data" })
+            }
+            const data = await cohortEventService.add(cohortEvent)
+            res.status(200).json(data)
+        } catch (error) {
+            console.error('Error in cohortEventController.add:', error);
+            res.status(500).json({ message: "Internal server error" });
+        }
+    },
+    delete: async (req: Request, res: Response) => {
+        const success = await cohortEventService.delete(req.params.id);
+        success
+            ? res.status(200).json(true)
+            : res.status(404).json({ massege: "Cohort event not found" });
+    },
+    update: async (req: Request, res: Response) => {
+        try {
+            const data = await cohortEventService.update(req.params.id, req.body);
+            res.json(data)
+        } catch (error) {
+            console.error('Error in cohortController.update:', error);
+            res.status(500).json({ message: "Internal server error" });
+        }
+    }
+}
