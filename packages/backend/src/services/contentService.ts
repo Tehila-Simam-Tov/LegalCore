@@ -1,4 +1,5 @@
-import { supabase } from './database';
+// import { supabase } from './database';
+import {supabase} from './supabaseClient'
 
 
 

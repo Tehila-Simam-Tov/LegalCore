@@ -18,6 +18,7 @@ import { supabase } from "../../services/client";
 import { useToast } from "../../components/UI/use-toast";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -53,6 +54,7 @@ const SignTreatyIndividual = () => {
         description: error.message,
         variant: "destructive",
       });
+      navigate("/coming-soon");
     } else {
       toast({
         title: "Treaty Signed!",
@@ -102,7 +104,7 @@ const SignTreatyIndividual = () => {
                 )}
               />
               <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
-                {isSubmitting ? "Signing..." : "Sign the Treaty"}
+                  {isSubmitting ? "Signing..." : "Sign the Treaty"}
               </Button>
             </form>
           </Form>

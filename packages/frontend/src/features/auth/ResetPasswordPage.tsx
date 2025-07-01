@@ -1,95 +1,82 @@
+// src/components/ResetPasswordPage.tsx
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import ForgotPassword from './ForgotPassword';
+import VerifyCode from './VerifyCode';
+import SetNewPassword from './SetNewPassword';
+
+type ResetPasswordStep = 'request' | 'verifyCode' | 'setNewPassword' | 'success';
 
 function ResetPasswordPage() {
-  const [email, setEmail] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [currentStep, setCurrentStep] = useState<ResetPasswordStep>('request');
+  const [emailForReset, setEmailForReset] = useState<string>('');
 
   const navigate = useNavigate();
 
-  const handleReset = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setMessage(null);
+  const handleCodeSent = (email: string) => {
+    setEmailForReset(email);
+    setCurrentStep('verifyCode');
+  };
 
-    if (!email || !newPassword) {
-      setError('יש למלא מייל וסיסמא חדשה:');
-      return;
-    }
+  const handleCodeVerified = () => {
+    setCurrentStep('setNewPassword');
+  };
 
-    try {
-      setLoading(true);
-      const response = await fetch('http://localhost:3001/api/users/reset-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, newPassword }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        setError(data.error || 'שגיאה כללית באיפוס');
-      } else {
-        setMessage('הסיסמה אופסה בהצלחה!');
-        setEmail('');
-        setNewPassword('');
-        setTimeout(() => {
-          navigate('/');
-        }, 2000);
-      }
-    } catch (err) {
-      setError('שגיאה בחיבור לשרת');
-    } finally {
-      setLoading(false);
-    }
+  const handlePasswordReset = () => {
+    setCurrentStep('success');
   };
 
   return (
-    <div style={{ maxWidth: '400px', margin: '40px auto', padding: '20px', border: '1px solid #ddd', borderRadius: '8px' }}>
-      <h2 style={{ textAlign: 'center' }}>איפוס סיסמה</h2>
-      <form onSubmit={handleReset}>
-        <div style={{ marginBottom: '10px' }}>
-          <label>מייל:</label>
-          <input
-            type="text"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc' }}
-          />
+    // Outer div for the entire page background and centering
+    <div className="min-h-screen flex items-center justify-center bg-background px-6">
+      <div className="max-w-md w-full">
+        {/* Company Logo and Name - Copied from LoginPage */}
+        <div className="text-center mb-8">
+          <div className="flex items-center justify-center space-x-2 mb-6">
+            <div className="w-12 h-12 flex items-center justify-center">
+              <img
+                src="/company_logo.png" // Ensure this path is correct, or use the original if you prefer
+                alt="JustLaw Logo"
+                className="w-full h-full object-contain brightness-0 invert"
+              />
+            </div>
+            <span className="text-xl font-bold text-primary">JustLaw</span>
+          </div>
         </div>
-        <div style={{ marginBottom: '10px' }}>
-          <label>סיסמה חדשה:</label>
-          <input
-            type="password"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc' }}
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={loading}
-          style={{
-            width: '100%',
-            padding: '10px',
-            // backgroundColor: loading ? '#ccc' : '#28a745',
-            backgroundColor: loading ? '#ccc' : '#007bff',
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: loading ? 'not-allowed' : 'pointer',
-            fontWeight: 'bold',
-          }}
-        >
-          {loading ? 'טוען...' : 'אפס סיסמה'}
-        </button>
-      </form>
 
-      {message && <div style={{ marginTop: '15px', color: 'green', textAlign: 'center' }}>✅ {message}</div>}
-      {error && <div style={{ marginTop: '15px', color: 'red', textAlign: 'center' }}>❌ {error}</div>}
+        {currentStep === 'request' && (
+          <ForgotPassword onCodeSent={handleCodeSent} />
+        )}
+
+        {currentStep === 'verifyCode' && (
+          <VerifyCode
+            email={emailForReset}
+            onCodeVerified={handleCodeVerified}
+            onResendCode={handleCodeSent}
+            onBackToForgot={() => setCurrentStep('request')}
+          />
+        )}
+
+        {currentStep === 'setNewPassword' && (
+          <SetNewPassword
+            email={emailForReset}
+            onPasswordReset={handlePasswordReset}
+          />
+        )}
+
+        {currentStep === 'success' && (
+          <div className="text-center p-8 bg-background border border-border rounded-lg shadow-lg text-foreground space-y-6">
+            <h2 className="text-3xl font-bold text-center text-green-500">Password Reset Successful!</h2>
+            <p className="mt-2 text-muted-foreground text-center">Your password has been successfully reset. You can now log in with your new password.</p>
+            <button
+              onClick={() => navigate('/login')}
+              className="w-full h-10 px-4 py-3 bg-primary hover:bg-primary/90 text-white font-medium rounded-md transition-colors"
+            >
+              Go to Login
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

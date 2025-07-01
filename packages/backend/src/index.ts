@@ -5,7 +5,7 @@ import dotenv from 'dotenv';
 // Load environment variables
 dotenv.config();
 
-
+process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0'; // 🚨 רק לפיתוח!
 
 import express from 'express';
 import cors from 'cors';
@@ -25,6 +25,10 @@ import authRoutes from './routes/authRoutes'; // <--- ייבוא הראוטר ה
 import OurTeamRoutes from './routes/teamRoutes'; // Import the team routes
 import uploadRoute from './routes/upload';
 import path from 'path';
+ import uploadFileRoutes from './routes/uploadFile'; // Import the upload file routes
+//נאוה מוסיפה בשביל איפוס סיסמא
+import resetRoutes from './routes/resetRoutes';
+//
 
 
 const app = express();
@@ -42,7 +46,7 @@ app.use(express.json());
 app.use('/api/health', healthRoutes);
 //app.use('/api/items',  itemsRoutes); 
 
-
+app.use('/api/uploadFile', uploadFileRoutes); // חיבור הראוטים של העלאת קבצים לנתיב /api/uploadFile
 app.use('/api/users', usersRoutes);//בשביל הרשמה התחברות ואיפוס סיסמא
 app.use('/api/contribution', contributionRoutes);
 
@@ -59,6 +63,10 @@ app.use('/api/content', contentRoutes);
 app.use('/api/profile', profileRouter);
 app.use('/api/pillars', pillarsRoutes);
 app.use('/api/our-team', OurTeamRoutes);
+
+
+//נאוה מוסיפה בשביל איפוס סיסמא
+app.use('/api/reset', resetRoutes);
 
 
 app.listen(PORT, async () => {

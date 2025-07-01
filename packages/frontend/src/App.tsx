@@ -18,37 +18,37 @@ function App() {
   const [error, setError] = useState<string | null>(null);
   const [healthStatus, setHealthStatus] = useState<string>('checking...');
   useEffect(() => {
-    loadItems();
-    checkHealth();
+    // loadItems();
+    // checkHealth();
   }, []);
-  const loadItems = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const fetchedItems = await apiService.getItems();
-      setItems(fetchedItems);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load items');
-    } finally {
-      setLoading(false);
-    }
-  };
-  const checkHealth = async () => {
-    try {
-      const health = await apiService.checkHealth();
-      setHealthStatus(health.success ? 'healthy' : 'unhealthy');
-    } catch (err) {
-      setHealthStatus('unhealthy');
-    }
-  };
-  const handleItemClick = async (item: Item) => {
-    try {
-      const fullItem = await apiService.getItem(item.id);
-      setSelectedItem(fullItem);
-    } catch (err) {
-      console.error('Failed to fetch item details:', err);
-    }
-  };
+  // const loadItems = async () => {
+  //   try {
+  //     setLoading(true);
+  //     setError(null);
+  //     const fetchedItems = await apiService.getItems();
+  //     setItems(fetchedItems);
+  //   } catch (err) {
+  //     setError(err instanceof Error ? err.message : 'Failed to load items');
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+  // const checkHealth = async () => {
+  //   try {
+  //     const health = await apiService.checkHealth();
+  //     setHealthStatus(health.success ? 'healthy' : 'unhealthy');
+  //   } catch (err) {
+  //     setHealthStatus('unhealthy');
+  //   }
+  // };
+  // const handleItemClick = async (item: Item) => {
+  //   try {
+  //     const fullItem = await apiService.getItem(item.id);
+  //     setSelectedItem(fullItem);
+  //   } catch (err) {
+  //     console.error('Failed to fetch item details:', err);
+  //   }
+  // };
   const clearSelection = () => {
     setSelectedItem(null);
   };

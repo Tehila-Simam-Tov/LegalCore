@@ -52,26 +52,26 @@ apiClient.interceptors.response.use(
 );
 export const apiService = {
   // Health check
-  checkHealth: async () => {
-    const response = await apiClient.get('/health');
-    return response.data;
-  },
+  // checkHealth: async () => {
+  //   const response = await apiClient.get('/health');
+  //   return response.data;
+  // },
   // Get all items
-  getItems: async (): Promise<Item[]> => {
-    const response = await apiClient.get<ItemsResponse>('/items');
-    if (response.data.success && response.data.data) {
-      return response.data.data;
-    }
-    throw new Error(response.data.error || 'Failed to fetch items');
-  },
+  // getItems: async (): Promise<Item[]> => {
+  //   const response = await apiClient.get<ItemsResponse>('/items');
+  //   if (response.data.success && response.data.data) {
+  //     return response.data.data;
+  //   }
+  //   throw new Error(response.data.error || 'Failed to fetch items');
+  // },
   // Get specific item
-  getItem: async (id: string): Promise<Item> => {
-    const response = await apiClient.get<ItemResponse>(`/items/${id}`);
-    if (response.data.success && response.data.data) {
-      return response.data.data;
-    }
-    throw new Error(response.data.error || 'Failed to fetch item');
-  },
+  // getItem: async (id: string): Promise<Item> => {
+  //   const response = await apiClient.get<ItemResponse>(`/items/${id}`);
+  //   if (response.data.success && response.data.data) {
+  //     return response.data.data;
+  //   }
+  //   throw new Error(response.data.error || 'Failed to fetch item');
+  // },
 };
 
 
