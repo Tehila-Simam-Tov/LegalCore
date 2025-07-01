@@ -1,12 +1,9 @@
-import Header from "../components/Header";
-import Footer from "../components/Footer";
 import { Button } from "../components/UI/Button/button";
 import { Link } from "react-router-dom";
 
 const ComingSoon = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <Header />
       <main className="flex-1 pt-32 px-6 container mx-auto flex items-center justify-center">
         <div className="text-center max-w-2xl">
           <div className="mb-8">
@@ -35,7 +32,6 @@ const ComingSoon = () => {
           </Link>
         </div>
       </main>
-      <Footer />
     </div>
   );
 };
