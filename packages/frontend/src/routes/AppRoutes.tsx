@@ -20,6 +20,7 @@ import ContributeProblems from "../pages/Contribute/ContributeProblems";
 import ContributeConnections from "../pages/Contribute/ContributeConnections";
 import ContributionSection from '../components/ContributionSection';
 import RegisterPage from '../features/auth/RegisterPage'; // ייבוא רכיב רישום משתמשים
+import MainForm from '../features/profile/MainForm'; // ייבוא רכיב הטופס הראשי של הפרופיל
 
 export default function AppRoutes() {
   return (
@@ -41,6 +42,7 @@ export default function AppRoutes() {
               <Route path="/contribute/problems" element={<ContributeProblems />} />
               <Route path="/contribute/connections" element={<ContributeConnections />} />
                      <Route path="/signUp" element={<RegisterPage />} /> {/* 👈 הוספה */}
+                     <Route path='/stakeholders-directory' element={<MainForm/>}/>
 
       </Routes>
     </>
