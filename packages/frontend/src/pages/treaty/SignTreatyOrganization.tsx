@@ -45,29 +45,33 @@ const SignTreatyOrganization = () => {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
-    const { error } = await supabase.from("atj_treaty_signatories").insert({
-      name: values.name,
-      country: values.country,
-      type: "organization",
-      representative_name: values.representative_name,
-      representative_title: values.representative_title,
-    });
+    // const { error } = await supabase.from("atj_treaty_signatories").insert({
+    //   name: values.name,
+    //   country: values.country,
+    //   type: "organization",
+    //   representative_name: values.representative_name,
+    //   representative_title: values.representative_title,
+    // });
     setIsSubmitting(false);
 
-    if (error) {
-      toast({
-        title: "Error signing treaty",
-        description: error.message,
-        variant: "destructive",
-      });
-      navigate("/coming-soon");
-    } else {
-      toast({
-        title: "Treaty Signed!",
-        description: "Thank you for your organization's commitment to Access to Justice.",
-      });
-      navigate("/atj-treaty");
-    }
+    // if (error) {
+    //   toast({
+    //     title: "Error signing treaty",
+    //     description: error.message,
+    //     variant: "destructive",
+    //   });
+    // } else {
+    //   toast({
+    //     title: "Treaty Signed!",
+    //     description: "Thank you for your organization's commitment to Access to Justice.",
+    //   });
+    //   navigate("/atj-treaty");
+    // }
+  // לבינתיים
+      alert(
+        "Treaty Signed!\nThank you for your organization's commitment to Access to Justice."
+      );
+     // navigate("/atj-treaty");
   }
 
   return (

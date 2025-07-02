@@ -14,7 +14,7 @@ const Home=()=>{
       <PillarSection/>
       <MissionSection/>
       <ContributionSection/>
-      <About/>
+      {/* <About/> */}
       <FAQSection/>
       <ContactSection/>
 

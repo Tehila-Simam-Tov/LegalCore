@@ -23,19 +23,19 @@ export interface ContentItem {
   title: string;
   description: string;
   content?: string; // Rich text content for articles
-  categoryId?: number;
-  typeId?: number;
-  statusId?: number;
-  authorId: string;
-  publishedAt?: Date;
-  externalUrl?: string; // For links and external resources
-  downloadUrl?: string; // For downloadable documents
-  attachmentUrls?: string[]; // Support for multiple file attachments (PDFs, docs, etc.)
-  thumbnailUrl?: string;
+  categoryid?: number;
+  typeid?: number;
+  statusid?: number;
+  authorid: string;
+  publishedat?: Date;
+  externalurl?: string; // For links and external resources
+  downloadurl?: string; // For downloadable documents
+  attachmenturls?: string[]; // Support for multiple file attachments (PDFs, docs, etc.)
+  thumbnailurl?: string;
   tags: string[];
   metadata: ContentMetadata;
-  createdAt?: Date;
-  updatedAt?: Date;
+  createdat?: Date;
+  updatedat?: Date;
 }
 export interface ContentMetadata {
   contentid:string;
