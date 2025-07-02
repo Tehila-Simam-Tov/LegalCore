@@ -19,12 +19,13 @@ if (!process.env.JWT_SECRET) {
 }
 const JWT_SECRET = process.env.JWT_SECRET as string;
 
+// הגדרת מבנה הנתונים עבור אובייקט משתמש לצורך אימות.
 // User data interface definition.
 interface UserAuthData {
     id: string;
     email: string;
     name: string;
-    password: string; // <--- שינוי כאן: הוספת שדה סיסמה
+    password: string;
     emailVerified?: boolean;
 }
 
@@ -38,34 +39,40 @@ interface UserAuthData {
 export const verifyGoogleTokenAndCreateJwt = async (googleIdToken: string) => {
     try {
         // 1. Verifying the ID Token with Google servers
+        // אימות טוקן הזיהוי מול שרתי גוגל כדי לוודא את תקינותו.
         const ticket = await client.verifyIdToken({
             idToken: googleIdToken,
             audience: process.env.GOOGLE_CLIENT_ID as string,
         });
 
         // 2. Extracting user information from the token's payload
+        // חילוץ פרטי המשתמש מהטוקן המאומת (לדוגמה: id, אימייל, שם).
         const payload = ticket.getPayload();
 
+        // בדיקה שפרטי משתמש קריטיים קיימים בטוקן.
         if (!payload || !payload.sub || !payload.email || !payload.name) {
             console.error('Critical user information missing from Google ID token payload:', payload);
             throw new Error('Critical user information missing from Google ID token payload.');
         }
 
         const googleId = payload.sub;
-        const email = payload.email;
+        // const email = payload.email;
+        const email = payload.email.toLowerCase(); // המרת המייל לאותיות קטנות מיד עם קבלתו מגוגל
         const name = payload.name;
         const emailVerified = payload.email_verified;
 
         // *** 3. הוספת הלוגיקה של בדיקה והוספה/עדכון של המשתמש במסד הנתונים מבוסס JSON ***
         // כששולחים ל-upsertUser, אנחנו יכולים לכלול את הסיסמה (שהיא המייל).
 
-        const userRecord = await upsertUser({ googleId, email, name, password: email }); // <--- שינוי כאן: העברת password: email
+        // עדכון או יצירת רשומת משתמש במסד הנתונים.
+        const userRecord = await upsertUser({ googleId, email, name, password: email });
 
 
 
         console.log('Google user successfully verified and processed with JSON DB:', userRecord.email);
 
         // 4. Creating a JWT (JSON Web Token) for the user
+        // יצירת טוקן JWT עבור המשתמש המאומת, שישמש לאימות בבקשות עתידיות.
         const jwtToken = jwt.sign(
             {
                 id: userRecord.id,
@@ -74,24 +81,24 @@ export const verifyGoogleTokenAndCreateJwt = async (googleIdToken: string) => {
             },
             JWT_SECRET,
             {
-                expiresIn: '7d'
+                expiresIn: '7d'// הטוקן מגדר ל7 ימים
             }
         );
 
         // 5. Returning the results (including password from userRecord)
+        // החזרת אובייקט המכיל את פרטי המשתמש ואת טוקן ה-JWT.
         return {
             user: {
                 id: userRecord.id,
                 email: userRecord.email,
-                //name: userRecord.username,
-                username: userRecord.username, // ← משנה מ-name ל-username
-                // password: userRecord.passwordHash, // <--- שינוי כאן: החזרת שדה הסיסמה
+                username: userRecord.username,
                 emailVerified: emailVerified,
             },
             token: jwtToken
         };
 
     } catch (error: any) {
+        // טיפול בשגיאות שעלולות להתרחש במהלך תהליך האימות או הטיפול בנתונים.
         console.error('Error in authService.verifyGoogleTokenAndCreateJwt:', error);
         throw error;
     }
