@@ -1,17 +1,15 @@
 import dotenv from 'dotenv';
 
-
-
-// Load environment variables
 dotenv.config();
 
-
+process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0'; // 🚨 רק לפיתוח!
 
 import express from 'express';
 import cors from 'cors';
 // import healthRoutes from './routes/health';
 // import itemsRoutes from './routes/items';
 import scrollRoutes from './routes/scroll';
+import draftRoutes from './routes/draft';// Import the draft routes
 import profileRouter from './routes/profileRouter'
 import healthRoutes from './routes/health.routes';
 //import itemsRoutes from './routes/items.routes';
@@ -58,15 +56,17 @@ app.use('/api/upload', uploadRoute);
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 //app.use('/api/items', itemsRoutes);
 app.use('/api/scroll', scrollRoutes);
+app.use('/api/draft', draftRoutes);
 
 app.use('/api/content', contentRoutes);
 app.use('/api/profile', profileRouter);
 app.use('/api/pillars', pillarsRoutes);
 app.use('/api/our-team', OurTeamRoutes);
-
+app.use('/picture', express.static(path.join(__dirname, '../picture')));
 
 //נאוה מוסיפה בשביל איפוס סיסמא
 app.use('/api/reset', resetRoutes);
+
 
 
 app.listen(PORT, async () => {
