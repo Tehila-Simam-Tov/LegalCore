@@ -9,6 +9,8 @@ interface ResetEntry {
   createdAt: string;
 }
 
+
+// פונקציה זו קוראת את נתוני קודי האיפוס מקובץ JSON שנקרא resetCodes.json
 async function readResetCodes(): Promise<ResetEntry[]> {
   try {
     const data = await fs.readFile(RESET_CODES_FILE, 'utf-8');
@@ -18,10 +20,14 @@ async function readResetCodes(): Promise<ResetEntry[]> {
   }
 }
 
+
+// פונקציה זו כותבת (שומרת) מערך של קודי איפוס חזרה לקובץ resetCodes.json.
 async function writeResetCodes(codes: ResetEntry[]): Promise<void> {
   await fs.writeFile(RESET_CODES_FILE, JSON.stringify(codes, null, 2), 'utf-8');
 }
 
+
+// פונקציה זו יוצרת קוד איפוס חדש עבור כתובת אימייל ספציפית ושומרת אותו.
 export async function generateResetCode(email: string): Promise<string> {
   const codes = await readResetCodes();
   const code = Math.floor(100000 + Math.random() * 900000).toString(); // קוד בן 6 ספרות
@@ -34,6 +40,9 @@ export async function generateResetCode(email: string): Promise<string> {
   return code;
 }
 
+
+
+// פונקציה זו מאמתת האם קוד איפוס שסופק על ידי משתמש תקין ותקף.
 export async function verifyResetCode(email: string, code: string): Promise<boolean> {
   const codes = await readResetCodes();
   const entry = codes.find(c => c.email === email && c.code === code);
