@@ -24,7 +24,7 @@ const ContributionCard: React.FC<ContributionItem> = ({
         dangerouslySetInnerHTML={{ __html: icon }}
       />
       <h3 className="text-2xl font-bold mb-2">{title}</h3>
-      <p className="text-muted-foreground mb-8">{description}</p>
+      <p className="text-muted-foreground mb-8 min-h-[56px]">{description}</p>
       <Link to={link} className="w-full">
         <Button className="bg-primary hover:bg-primary/90 text-white w-full py-3 rounded-lg">
           {buttonText}

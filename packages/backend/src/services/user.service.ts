@@ -9,30 +9,19 @@ import { User } from '@base-project/shared/src/types';
 
 
 
-
-// export interface User {
-//   id: string;
-//   email: string;
-//   username: string;
-//   passwordHash: string;
-//   googleId: string;
-//   role: UserRole;
-//   createdAt: Date;
-//   updatedAt: Date;
-// }
-
-
 //אופציה לגשת לניתוב מכל מקום
 const USERS_FILE = path.join(__dirname, '../../data/users.json');
 
 
 
 
-//אנחנו צריכות להבין מה קורה פה???
+
 //משתנה לטוקן
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
 
+
+// קוראת את כל המשתמשים מקובץ ה-JSON.
 async function readUsers(): Promise<User[]> {
   try {
     const data = await fs.readFile(USERS_FILE, 'utf-8');
@@ -55,15 +44,13 @@ async function writeUsers(users: User[]): Promise<void> {
 
 
 
-//*** */
-/**
- * מחפש משתמש קיים לפי כתובת האימייל שלו.
- */
+// מחפשת משתמש לפי כתובת אימייל (לא תלוי רישיות)
 export const findUserByEmail = async (email: string): Promise<User | undefined> => {
   const users = await readUsers();
-  return users.find(user => user.email.toLowerCase() === email.toLowerCase());
+  const searchEmail = email.toLowerCase(); // המרת המייל הנכנס ל-lowercase
+  return users.find(user => user.email.toLowerCase() === searchEmail); // השוואה בין שני מיילים ב-lowercase
 };
-//** */
+
 
 
 
@@ -75,7 +62,7 @@ export const findUserByEmail = async (email: string): Promise<User | undefined> 
  */
 
 
-
+// מוסיפה משתמש חדש (לרוב מ-Google) או מעדכנת קיים
 export const upsertUser = async (userData: {
   googleId: string;
   email: string;
@@ -85,8 +72,11 @@ export const upsertUser = async (userData: {
   const users = await readUsers();
   const now = new Date();
 
+ 
+
+  const processedEmail = userData.email.toLowerCase(); // המרת המייל הנכנס ל-lowercase כאן
   const existingUserIndex = users.findIndex(
-    u => u.email.toLowerCase() === userData.email.toLowerCase()
+    u => u.email.toLowerCase() === processedEmail // שימוש במייל המעובד
   );
 
   if (existingUserIndex !== -1) {
@@ -96,7 +86,8 @@ export const upsertUser = async (userData: {
     const updatedUser: User = {
       ...existingUser,
       id: "", // תמיד ריק
-      email: userData.email,
+      // email: userData.email,
+      email: processedEmail,
       username: userData.name,
       updatedAt: now,
       googleId: existingUser.googleId || userData.googleId, // שמור את הקיים, או עדכן אם ריק
@@ -111,7 +102,8 @@ export const upsertUser = async (userData: {
     // === משתמש חדש (כלומר התחברות ראשונה דרך גוגל) ===
     const newUser: User = {
       id: "", // ריק תמיד
-      email: userData.email,
+      // email: userData.email,
+      email: processedEmail,
       username: userData.name,
       passwordHash: userData.email, // רק במקרה הזה: סיסמה = אימייל
       googleId: userData.googleId,
@@ -131,11 +123,13 @@ export const upsertUser = async (userData: {
 //*** */
 
 
-
+// רושמת משתמש חדש במערכת; מחזירה null אם המייל כבר קיים
 export async function registerUser(username: string, email: string, password: string): Promise<User | null> {
   const users = await readUsers();
 
-  if (users.find(u => u.email === email)) {
+  // if (users.find(u => u.email === email)) {
+  const processedEmail = email.toLowerCase(); // המרת המייל הנכנס ל-lowercase
+  if (users.find(u => u.email.toLowerCase() === processedEmail)) { // השוואה למייל שגם הוא ב-lowercase
     return null; // המשתמש כבר קיים
   }
 
@@ -145,7 +139,7 @@ export async function registerUser(username: string, email: string, password: st
   const newUser: User = {
     id: "", // ✅ תמיד ריק
     username,
-    email,
+    email: processedEmail, // שמירת המייל באותיות קטנות בלבד
     passwordHash,
     googleId: "", // ✅ אין גוגל ID
     role: UserRole.USER,
@@ -163,10 +157,14 @@ export async function registerUser(username: string, email: string, password: st
 
 
 
-
+//פונקציית התחברות
 export async function loginUser(email: string, password: string): Promise<{ token: string, user: User } | null> {
+  // const users = await readUsers();
+  // const user = users.find(u => u.email === email);
   const users = await readUsers();
-  const user = users.find(u => u.email === email);
+  const loginEmail = email.toLowerCase(); // המרת המייל הנכנס ל-lowercase
+  const user = users.find(u => u.email.toLowerCase() === loginEmail); // חיפוש לפי מייל ב-lowercase
+
   if (!user) return null;
 
   const isValid = password === user.passwordHash; // אם תחזרי ל-bcrypt שימי לב גם פה
@@ -189,7 +187,7 @@ export async function loginUser(email: string, password: string): Promise<{ toke
 
 
 
-//כדאי להבין מה יש פה???
+//  מחלצת פרטי משתמש מטוקן JWT.
 export async function getUserFromToken(token: string): Promise<User | null> {
   try {
     const payload = jwt.verify(token, JWT_SECRET) as { id: string; username: string };
@@ -201,11 +199,15 @@ export async function getUserFromToken(token: string): Promise<User | null> {
 }
 
 
-//איפוס סיסמא
 
+// מאפסת סיסמה למשתמש קיים ומחזירה טוקן חדש
 export async function resetPassword(email: string, newPassword: string) {
+
+
   const users = await readUsers();
-  const index = users.findIndex(user => user.email.trim() === email.trim());
+  const searchEmail = email.toLowerCase(); // המרת המייל הנכנס ל-lowercase
+  const index = users.findIndex(user => user.email.toLowerCase() === searchEmail); // חיפוש לפי מייל ב-lowercase
+
 
   if (index === -1) return null;
 
@@ -217,7 +219,7 @@ export async function resetPassword(email: string, newPassword: string) {
 
   await writeUsers(users);
 
-  //החזרת טוקן חדש אחרי איפוס הסיסמא
+
   const token = jwt.sign(
     { id: users[index].id, username: users[index].username, email: users[index].email },
     JWT_SECRET,

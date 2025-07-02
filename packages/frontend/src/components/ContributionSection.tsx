@@ -212,21 +212,21 @@ const ContributionSection = () => {
           </p>
         </div>
 
-       <div className="space-y-12">
-  {/* שני הכרטיסים הראשונים בשורה אחת */}
-  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-    {items.slice(0, 2).map((item, idx) => (
-      <ContributionCard key={idx} {...item} />
-    ))}
-  </div>
+        <div className="space-y-12">
+          {/* שני הכרטיסים הראשונים בשורה אחת */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {items.slice(0, 2).map((item, idx) => (
+              <ContributionCard key={idx} {...item} />
+            ))}
+          </div>
 
-  {/* שאר הכרטיסים למטה - שלושה בשורה */}
-  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
-    {items.slice(2).map((item, idx) => (
-      <ContributionCard key={idx + 2} {...item} />
-    ))}
-  </div>
-</div>
+          {/* שאר הכרטיסים למטה - שלושה בשורה */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
+            {items.slice(2).map((item, idx) => (
+              <ContributionCard key={idx + 2} {...item} />
+            ))}
+          </div>
+        </div>
 
 
         <div id="donation-form" className="max-w-2xl mx-auto bg-card border border-border rounded-3xl p-8">
