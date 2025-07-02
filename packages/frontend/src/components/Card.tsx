@@ -16,7 +16,6 @@ const Card = React.forwardRef<
       "rounded-lg border bg-card text-card-foreground shadow-sm",
       className
     )}
-    style={{ borderColor: "#1E293B" }}
     {...props}
   />
 ))
