@@ -5,7 +5,7 @@ import SignTreatyIndividual from "../pages/treaty/SignTreatyIndividual";
 import ComingSoon from "../components/ComingSoon";
 import ATJTreaty from "../pages/ATJTreaty";
 export default function AppRoutes() {
-  return (
+  return ( 
     <>
     <Routes>
         <Route path="/coming-soon" element={<ComingSoon/>} />
