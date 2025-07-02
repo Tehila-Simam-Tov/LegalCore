@@ -28,6 +28,7 @@ import path from 'path';
 //נאוה מוסיפה בשביל איפוס סיסמא
 import resetRoutes from './routes/resetRoutes';
 
+import zoomRoutes from './routes/zoom.routes'; // Import the zoom routes  
 import contributionFormsRouter from './routes/ContribtionForm';
 const app = express();
 const PORT = process.env.PORT;
@@ -69,6 +70,7 @@ app.use('/api/contribution-forms', contributionFormsRouter);
 app.use('/api/reset', resetRoutes);
 app.use('/api/contribution-forms', contributionFormsRouter);
 
+app.use('/api/zoom', zoomRoutes); // <--- חיבור הראוטר של Zoom
 
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);
