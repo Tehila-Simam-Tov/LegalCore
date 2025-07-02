@@ -26,21 +26,21 @@ export default function AppRoutes() {
     <>
       <Header />
       <Routes>
-        <Route path="/justicetech-map" element={<JusticeTechMapComponent/>} />
-        <Route path="/about" element={<AboutComponent/>} />
+        <Route path="/justicetech-map" element={<JusticeTechMapComponent />} />
+        <Route path="/about" element={<AboutComponent />} />
         {/* <Route path="/contact" element={<LoginPage/>} /> */}
-        <Route path="/treaty" element={<ATJTreaty/>} />
+        <Route path="/treaty" element={<ATJTreaty />} />
         <Route path="/" element={<App />} />
-        <Route path="/signup" element={<SignupForm/>} />
+        <Route path="/signup" element={<SignupForm />} />
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/reset-password" element={<ResetPasswordForm />} /> 
-       <Route path="/logout" element={<Logout />} /> {/* 👈 הוספה */}
-           <Route path="/contribute/ideas" element={<ContributeIdeas />} />
-              <Route path="/contribute/time" element={<ContributeTime />} />
-              <Route path="/contribute/funding" element={<ContributeFunding />} />
-              <Route path="/contribute/problems" element={<ContributeProblems />} />
-              <Route path="/contribute/connections" element={<ContributeConnections />} />
-                     <Route path="/signUp" element={<RegisterPage />} /> {/* 👈 הוספה */}
+        <Route path="/reset-password" element={<ResetPasswordForm />} />
+        <Route path="/logout" element={<Logout />} /> {/* 👈 הוספה */}
+        <Route path="/contribute/ideas" element={<ContributeIdeas />} />
+        <Route path="/contribute/time" element={<ContributeTime />} />
+        <Route path="/contribute/funding" element={<ContributeFunding />} />
+        <Route path="/contribute/problems" element={<ContributeProblems />} />
+        <Route path="/contribute/connections" element={<ContributeConnections />} />
+        <Route path="/signUp" element={<RegisterPage />} /> {/* 👈 הוספה */}
 
       </Routes>
     </>
