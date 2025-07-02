@@ -1,8 +1,5 @@
 import dotenv from 'dotenv';
 
-
-
-// Load environment variables
 dotenv.config();
 
 process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0'; // 🚨 רק לפיתוח!
@@ -65,10 +62,11 @@ app.use('/api/content', contentRoutes);
 app.use('/api/profile', profileRouter);
 app.use('/api/pillars', pillarsRoutes);
 app.use('/api/our-team', OurTeamRoutes);
-
+app.use('/picture', express.static(path.join(__dirname, '../picture')));
 
 //נאוה מוסיפה בשביל איפוס סיסמא
 app.use('/api/reset', resetRoutes);
+
 
 
 app.listen(PORT, async () => {
