@@ -21,18 +21,21 @@ import ContributeConnections from "../pages/Contribute/ContributeConnections";
 import ContributionSection from '../components/ContributionSection';
 import RegisterPage from '../features/auth/RegisterPage'; // ייבוא רכיב רישום משתמשים
 import MainForm from '../features/profile/MainForm'; // ייבוא רכיב הטופס הראשי של הפרופיל
+import Footer from '../components/Footer';
+import ComingSoon from '../components/ComingSoon'; // ייבוא רכיב ComingSoon אם יש צורך
 
 export default function AppRoutes() {
   return (
     <>
       <Header />
+      <div className="pt-36"></div>
       <Routes>
-        <Route path="/justicetech-map" element={<JusticeTechMapComponent/>} />
-        <Route path="/about" element={<AboutComponent/>} />
+        <Route path="/justicetech-map" element={<JusticeTechMapComponent />} />
+        <Route path="/about" element={<AboutComponent />} />
         {/* <Route path="/contact" element={<LoginPage/>} /> */}
-        <Route path="/treaty" element={<ATJTreaty/>} />
+        <Route path="/treaty" element={<ATJTreaty />} />
         <Route path="/" element={<App />} />
-        <Route path="/signup" element={<SignupForm/>} />
+        <Route path="/signup" element={<SignupForm />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/reset-password" element={<ResetPasswordForm />} /> 
        <Route path="/logout" element={<Logout />} /> {/* 👈 הוספה */}
@@ -43,8 +46,11 @@ export default function AppRoutes() {
               <Route path="/contribute/connections" element={<ContributeConnections />} />
                      <Route path="/signUp" element={<RegisterPage />} /> {/* 👈 הוספה */}
                      <Route path='/stakeholders-directory' element={<MainForm/>}/>
+                             <Route path='/coming-soon' element={<ComingSoon />} />
+
 
       </Routes>
+      <Footer />
     </>
   );
 }
