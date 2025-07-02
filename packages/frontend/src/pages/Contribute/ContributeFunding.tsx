@@ -1,6 +1,6 @@
 
 import Header from "../../components/Header";
-import Footer from "../../components/Footer";
+
 import { Button } from "../../components/UI/Button/button";
 import { Link } from "react-router-dom";
 import { BarChart, Heart, Users } from "lucide-react";
@@ -46,7 +46,7 @@ const ContributeFunding = () => (
         </Link>
       </div>
     </main>
-    <Footer />
+
   </div>
 );
 

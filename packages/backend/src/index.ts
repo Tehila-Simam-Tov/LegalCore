@@ -22,13 +22,13 @@ import authMiddleware from './middlewares/authMiddleware';
 import authRoutes from './routes/authRoutes'; // <--- ייבוא הראוטר החדש לאימות
 import OurTeamRoutes from './routes/teamRoutes'; // Import the team routes
 import uploadRoute from './routes/upload';
+
 import path from 'path';
  import uploadFileRoutes from './routes/uploadFile'; // Import the upload file routes
 //נאוה מוסיפה בשביל איפוס סיסמא
 import resetRoutes from './routes/resetRoutes';
-//
 
-
+import contributionFormsRouter from './routes/ContribtionForm';
 const app = express();
 const PORT = process.env.PORT;
 const CORS_ORIGIN = process.env.CORS_ORIGIN;
@@ -63,10 +63,11 @@ app.use('/api/profile', profileRouter);
 app.use('/api/pillars', pillarsRoutes);
 app.use('/api/our-team', OurTeamRoutes);
 app.use('/picture', express.static(path.join(__dirname, '../picture')));
+app.use('/api/contribution-forms', contributionFormsRouter);
 
 //נאוה מוסיפה בשביל איפוס סיסמא
 app.use('/api/reset', resetRoutes);
-
+app.use('/api/contribution-forms', contributionFormsRouter);
 
 
 app.listen(PORT, async () => {
