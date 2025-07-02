@@ -5,6 +5,7 @@ import ItemCard from './components/ItemCard';
 // import Header from './components/Header';
 import './App.css';
 import Scroll from './components/UI/Scroll/Scroll'; 
+import Draft from './features/content/Draft';
 import Home from './pages/Home';
 
 // import UpdateProfileForm from './services/updateProfile'

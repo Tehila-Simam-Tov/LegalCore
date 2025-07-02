@@ -12,6 +12,7 @@ import cors from 'cors';
 // import healthRoutes from './routes/health';
 // import itemsRoutes from './routes/items';
 import scrollRoutes from './routes/scroll';
+import draftRoutes from './routes/draft';// Import the draft routes
 import profileRouter from './routes/profileRouter'
 import healthRoutes from './routes/health.routes';
 //import itemsRoutes from './routes/items.routes';
@@ -58,6 +59,7 @@ app.use('/api/upload', uploadRoute);
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 //app.use('/api/items', itemsRoutes);
 app.use('/api/scroll', scrollRoutes);
+app.use('/api/draft', draftRoutes);
 
 app.use('/api/content', contentRoutes);
 app.use('/api/profile', profileRouter);
