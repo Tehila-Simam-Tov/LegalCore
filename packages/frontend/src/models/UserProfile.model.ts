@@ -1,4 +1,4 @@
-export interface UserProfile {
+export interface Profile {
   id: string; // UUID
   user_id: string;
   full_name: string;
