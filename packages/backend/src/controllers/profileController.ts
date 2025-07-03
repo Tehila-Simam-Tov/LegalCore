@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import * as profileService from '../services/profileService';
-import { UserProfile } from '@base-project/shared/src/models/Profile';
+import { Profile } from '@base-project/shared/src/models/Profile';
 
 // ✅ עדכון פרופיל – מזהה לבד אם יש טוקן או לא
 export const update = async (req: Request, res: Response) => {
@@ -10,7 +10,7 @@ export const update = async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, message: "Missing userId" });
     }
 
-    const updateData: Partial<UserProfile> = req.body;
+    const updateData: Partial<Profile> = req.body;
     const accessToken = req.headers.authorization?.split(' ')[1];
 
     if (accessToken) {
@@ -59,7 +59,7 @@ export const getById = async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, message: "Missing userId" });
     }
 
-    let profile: UserProfile | null = null;
+    let profile: Profile | null = null;
 
     if (accessToken) {
       profile = await profileService.getProfileByIdService(userId, accessToken);
@@ -92,7 +92,7 @@ export const getAll = async (_req: Request, res: Response) => {
 
 export const create = async (req: Request, res: Response) => {
   try {
-    const profileData: Partial<UserProfile> = req.body;
+    const profileData: Partial<Profile> = req.body;
 
     // if (!profileData?.user_id) {
     //   return res.status(400).json({ success: false, message: "Missing user_id" });

@@ -42,7 +42,7 @@ export enum EngagementType {
   SPEAKING_ENGAGEMENTS = 'speaking_engagements'
 }
 
-export interface UserProfile {
+export interface Profile {
   id: string;
   userId: string;
   fullName: string;
@@ -70,7 +70,7 @@ export interface ProfileSearchFilters {
 }
 
 export interface ProfileSearchResult {
-  profiles: UserProfile[];
+  profiles: Profile[];
   totalCount: number;
   page: number;
   pageSize: number;

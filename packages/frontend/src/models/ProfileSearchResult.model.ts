@@ -1,7 +1,7 @@
-import { UserProfile } from './UserProfile.model';
+import { Profile } from './UserProfile.model';
 
 export interface ProfileSearchResult {
-  profiles: UserProfile[];
+  profiles: Profile[];
   total_count: number;
   page: number;
   page_size: number;
