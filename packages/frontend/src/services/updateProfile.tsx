@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import {
-  UserProfile,
+  Profile,
   ConnectionType,
   EngagementType,
   ContactInfo
@@ -21,7 +21,7 @@ import {
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 const UpdateProfileForm: React.FC = () => {
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const [user, setUser] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>("");
   const [success, setSuccess] = useState<string>("");
@@ -75,7 +75,7 @@ const UpdateProfileForm: React.FC = () => {
     const fetchUser = async () => {
       try {
   
-         const res = await axios.get<UserProfile>(`/api/profiles/${user?.id}`);
+         const res = await axios.get<Profile>(`/api/profiles/${user?.id}`);
         // const res = await axios.get<UserProfile>(`/api/profiles/550e8400-e29b-41d4-a716-446655440000`);
 
         const data = res.data;
@@ -108,7 +108,7 @@ const UpdateProfileForm: React.FC = () => {
     if (!user) return;
 
     try {
-      const updatedUser: UserProfile = {
+      const updatedUser: Profile = {
         ...user,
         fullName,
         roleDescription,

@@ -149,7 +149,7 @@ export const countriesData: CountryData[] = [
     ]
   },
   {
-    name: "Bosnia and Herzegovina",
+    name: "Bosnia & Herzegovina",
     tools: [
       { 
         name: "Amiro", 

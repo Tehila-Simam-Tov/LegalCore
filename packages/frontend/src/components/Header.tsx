@@ -232,7 +232,6 @@ const Header = ({
         </div>
       </div>
     </div>
-    <div className="h-px bg-gradient-to-r from-transparent via-primary to-transparent" />
   </header>;
 };
 
