@@ -14,7 +14,7 @@
       "declarationMap": true,
       "sourceMap": true
     },
-    "include": ["src/**/*", "../frontend/src/models"],
+    "include": ["src/**/*", "../frontend/src/types/models/models"],
     "exclude": ["node_modules", "dist"],
     "ts-node": {
       "esm": false

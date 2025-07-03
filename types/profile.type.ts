@@ -1,3 +1,18 @@
+export interface ProfileSearchFilters {
+  keyword?: string;
+  country_region?: string;
+  connection_types?: string[];
+  engagement_types?: string[];
+  keywords?: string[];
+}
+
+export interface ProfileSearchResult {
+  profiles: UserProfile[];
+  total_count: number;
+  page: number;
+  page_size: number;
+}
+
 export interface UserProfile {
   id: string; // UUID
   user_id: string;
