@@ -25,8 +25,8 @@ import authRoutes from './routes/authRoutes'; // <--- ייבוא הראוטר ה
 import OurTeamRoutes from './routes/teamRoutes'; // Import the team routes
 import uploadRoute from './routes/upload';
 import path from 'path';
- import uploadFileRoutes from './routes/uploadFile'; // Import the upload file routes
-import  EmailContactFormService  from './services/EmailContactFormService'; // Import the contact service
+import uploadFileRoutes from './routes/uploadFile'; // Import the upload file routes
+import FormsRouter from './routes/Forms.routes';
 
 const app = express();
 const PORT = process.env.PORT;
@@ -60,8 +60,7 @@ app.use('/api/content', contentRoutes);
 app.use('/api/profile', profileRouter);
 app.use('/api/pillars', pillarsRoutes);
 app.use('/api/our-team', OurTeamRoutes);
-
-app.post("/api/contact", EmailContactFormService);
+app.use('/api/forms', FormsRouter);
 
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);

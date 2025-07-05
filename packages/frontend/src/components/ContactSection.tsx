@@ -1,7 +1,7 @@
 
 import ContactForm from "./ContactForm";
 import ContactInfo from "./ContactInfo";
-
+import DynamicFormPage from "../pages/DynamicFormPage";
 const ContactSection = () => {
   return (
     <section id="contact" className="py-20 px-6">
@@ -16,7 +16,7 @@ const ContactSection = () => {
         </div>
 
         <div className="grid lg:grid-cols-2 gap-16">
-          <ContactForm />
+          <DynamicFormPage type="contact" />
           <ContactInfo />
         </div>
       </div>

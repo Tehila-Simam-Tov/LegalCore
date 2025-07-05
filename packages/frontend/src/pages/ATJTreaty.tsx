@@ -121,10 +121,10 @@ const ATJTreaty = () => {
               No one has signed the treaty yet. Be the first!
             </p>
             <div className="flex justify-center items-center gap-4">
-              <Link to="/sign-treaty/individual">
+              <Link to="/Form/treaty_individual">
                 <Button size="lg">Sign as an Individual</Button>
               </Link>
-              <Link to="/sign-treaty/organization">
+              <Link to="/Form/treaty_organization">
                 <Button size="lg">Sign as an Organization</Button>
               </Link>
             </div>

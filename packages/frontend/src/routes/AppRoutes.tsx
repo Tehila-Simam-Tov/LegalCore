@@ -12,13 +12,15 @@ import AboutComponent from '../components/AboutComponent'; // ייבוא רכי�
 import ContactForm from '../components/ContactForm'; // ייבוא רכיב יצירת קשר  
 import ATJTreaty from '../pages/ATJTreaty'; // ייבוא רכיב אמנת ATJ אם יש צורך 
 import { Contact } from 'lucide-react';
-import ContributeIdeas from '../pages/Contribute/ContributeIdeas';
-import ContributeTime from "../pages/Contribute/ContributeTime";
+// import ContributeIdeas from '../pages/Contribute/ContributeIdeas';
+// import ContributeTime from "../pages/Contribute/ContributeTime";
 import ContributeFunding from "../pages/Contribute/ContributeFunding";
-import ContributeProblems from "../pages/Contribute/ContributeProblems";
-import ContributeConnections from "../pages/Contribute/ContributeConnections";
-import ContributionSection from '../components/ContributionSection';
-import EmailContactForm from "../components/EmailContactForm"; // ייבוא רכיב יצירת קשר בדוא"ל
+// import ContributeProblems from "../pages/Contribute/ContributeProblems";
+// import ContributeConnections from "../pages/Contribute/ContributeConnections";
+// import ContributionSection from '../components/ContributionSection';
+// import EmailContactForm from "../components/EmailContactForm"; // ייבוא רכיב יצירת קשר בדוא"ל
+import DynamicFormPage from "../pages/DynamicFormPage"; // ייבוא רכיב דינמי לתרומות
+
 
 export default function AppRoutes() {
   return (
@@ -34,12 +36,14 @@ export default function AppRoutes() {
         <Route path="/login" element={<LoginForm />} />
         <Route path="/reset-password" element={<ResetPasswordForm />} />
         <Route path="/logout" element={<Logout />} /> {/* 👈 הוספה */}
-        <Route path="/contribute/ideas" element={<ContributeIdeas />} />
-        <Route path="/contribute/time" element={<ContributeTime />} />
+        {/* <Route path="/contribute/ideas" element={<ContributeIdeas />} />
+        <Route path="/contribute/time" element={<ContributeTime />} /> */}
         <Route path="/contribute/funding" element={<ContributeFunding />} />
-        <Route path="/contribute/problems" element={<ContributeProblems />} />
-        <Route path="/contribute/connections" element={<ContributeConnections />} />
-        <Route path="/contact" element={<EmailContactForm />} />
+        {/* <Route path="/contribute/problems" element={<ContributeProblems />} />
+        <Route path="/contribute/connections" element={<ContributeConnections />} /> */}
+        {/* <Route path="/contact" element={<EmailContactForm />} /> */}
+        <Route path="/contribute/:type" element={<DynamicFormPage />} />
+        <Route path="/Form/:type" element={<DynamicFormPage />} />
       </Routes>
     </>
   );

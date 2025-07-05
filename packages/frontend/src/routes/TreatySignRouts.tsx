@@ -7,9 +7,9 @@ export default function AppRoutes() {
   return (
     <>
     <Routes>
-        <Route path="/coming-soon" element={<ComingSoon/>} />
+        {/* <Route path="/coming-soon" element={<ComingSoon/>} />
          <Route path="/sign-treaty/organization"  element={<SignTreatyOrganization/>} />
-         <Route path="/sign-treaty/individual"  element={<SignTreatyIndividual/>} />
+         <Route path="/sign-treaty/individual"  element={<SignTreatyIndividual/>} /> */}
     </Routes>
 
     </>

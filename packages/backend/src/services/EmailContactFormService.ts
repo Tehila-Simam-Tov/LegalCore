@@ -20,7 +20,7 @@ const contactService = async (req: Request, res: Response) => {
 
         await transporter.sendMail({
             from: process.env.EMAIL_USER,
-            to: "rachel@gmail.com",
+            to: "@gmail.com",
             subject: `Contact from ${name} <${email}>`,
             text: message,
         });
