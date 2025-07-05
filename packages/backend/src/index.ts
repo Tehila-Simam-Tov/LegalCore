@@ -25,8 +25,13 @@ import authRoutes from './routes/authRoutes'; // <--- ייבוא הראוטר ה
 import OurTeamRoutes from './routes/teamRoutes'; // Import the team routes
 import uploadRoute from './routes/upload';
 import path from 'path';
-import uploadFileRoutes from './routes/uploadFile'; // Import the upload file routes
+ import uploadFileRoutes from './routes/uploadFile'; // Import the upload file routes
+import  EmailContactFormService  from './services/EmailContactFormService'; // Import the contact service
+//נאוה מוסיפה בשביל איפוס סיסמא
+import resetRoutes from './routes/resetRoutes';
 import FormsRouter from './routes/Forms.routes';
+
+
 
 const app = express();
 const PORT = process.env.PORT;
@@ -61,6 +66,10 @@ app.use('/api/profile', profileRouter);
 app.use('/api/pillars', pillarsRoutes);
 app.use('/api/our-team', OurTeamRoutes);
 app.use('/api/forms', FormsRouter);
+
+//נאוה מוסיפה בשביל איפוס סיסמא
+app.use('/api/reset', resetRoutes);
+
 
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);
