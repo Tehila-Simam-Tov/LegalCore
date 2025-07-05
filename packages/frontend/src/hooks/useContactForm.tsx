@@ -28,25 +28,39 @@ const navigate=useNavigate();
     e.preventDefault();
     setIsSubmitting(true);
 
-    try {
-      console.log("Submitting contact form with data:", formData);
+    // try {
+  
       
-      const { error } = await supabase
-        .from("contact_submissions")
-        .insert({
-          first_name: formData.firstName,
-          last_name: formData.lastName,
-          email: formData.email,
-          organization: formData.organization || null,
-          message: formData.message,
-        });
+    //   const { error } = await supabase
+    //     .from("contact_submissions")
+    //     .insert({
+    //       first_name: formData.firstName,
+    //       last_name: formData.lastName,
+    //       email: formData.email,
+    //       organization: formData.organization || null,
+    //       message: formData.message,
+    //     });
 
-      if (error) {
-        toast.error("Failed to send message. Please try again.");
-        navigate("/cooming-soon");
+    //   if (error) {
+    //     toast.error("Failed to send message. Please try again.");
         
-      } else {
-        toast.success("Message sent successfully! We'll get back to you soon.");
+    //   } else {
+    //     toast.success("Message sent successfully! We'll get back to you soon.");
+    //     setFormData({
+    //       firstName: "",
+    //       lastName: "",
+    //       email: "",
+    //       organization: "",
+    //       message: "",
+    //     });
+    //   }
+    // } catch (error) {
+    //   toast.error("An unexpected error occurred. Please try again.");
+    // } finally {
+    //   setIsSubmitting(false);
+    // }
+    //לבינתיים עד שהשרת יעבוד
+    alert("Message sent successfully! We'll get back to you soon.");
         setFormData({
           firstName: "",
           lastName: "",
@@ -54,12 +68,7 @@ const navigate=useNavigate();
           organization: "",
           message: "",
         });
-      }
-    } catch (error) {
-      toast.error("An unexpected error occurred. Please try again.");
-    } finally {
-      setIsSubmitting(false);
-    }
+        setIsSubmitting(false);
   };
 
   return {

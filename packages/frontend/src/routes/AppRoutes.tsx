@@ -28,19 +28,33 @@ import DynamicFormPage from "../pages/DynamicFormPage"; // ייבוא רכיב �
 // import ContributionSection from '../components/ContributionSection';
 // import EmailContactForm from "../components/EmailContactForm"; // ייבוא רכיב יצירת קשר בדוא"ל
 import RegisterPage from '../features/auth/RegisterPage'; // ייבוא רכיב רישום משתמשים
+import ComingSoon from '../components/ComingSoon'; // ייבוא רכיב ComingSoon אם יש צורך
+import Footer from '../components/Footer';
+import RegisterPage from '../features/auth/RegisterPage'; // ייבוא רכיב רישום משתמשים
+import MainForm from '../features/profile/MainForm'; // 
 
 
-
+<!-- import ContributeFunding from "../pages/Contribute/ContributeFunding";
+import ContributionSection from '../components/ContributionSection';
+import RegisterPage from '../features/auth/RegisterPage'; // ייבוא רכיב רישום משתמשים
+import MainForm from '../features/profile/MainForm'; // ייבוא רכיב הטופס הראשי של הפרופיל
+import Footer from '../components/Footer';
+import ComingSoon from '../components/ComingSoon'; // ייבוא רכיב ComingSoon אם יש צורך
+import DynamicContributeFormPage from '../pages/Contribute/DynamicContributeFormPage';
+import ContributeLanding from '../pages/Contribute/ContributeLanding';
+ -->
 export default function AppRoutes() {
   return (
     <>
       <Header />
+      <div className="pt-36"></div>
       <Routes>
-        <Route path="/justicetech-map" element={<JusticeTechMapComponent/>} />
-        <Route path="/about" element={<AboutComponent/>} />
+        <Route path="/justicetech-map" element={<JusticeTechMapComponent />} />
+        <Route path="/about" element={<AboutComponent />} />
         {/* <Route path="/contact" element={<LoginPage/>} /> */}
-        <Route path="/treaty" element={<ATJTreaty/>} />
+        <Route path="/treaty" element={<ATJTreaty />} />
         <Route path="/" element={<App />} />
+
 
         <Route path="/signup" element={<SignupForm />} />
         <Route path="/login" element={<LoginForm />} />
@@ -55,8 +69,22 @@ export default function AppRoutes() {
         {/* <Route path="/contact" element={<EmailContactForm />} /> */}
         <Route path="/contribute/:type" element={<DynamicFormPage />} />
         <Route path="/Form/:type" element={<DynamicFormPage />} />
+        <Route path='/stakeholders-directory' element={<MainForm />} />
+        <Route path='/coming-soon' element={<ComingSoon />} />
+
+<!--         <Route path="/signup" element={<SignupForm />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/reset-password" element={<ResetPasswordForm />} />
+        <Route path="/logout" element={<Logout />} /> {/* 👈 הוספה */}
+        <Route path="/contribute/funding" element={<ContributeFunding />} />
+        <Route path="/signUp" element={<RegisterPage />} /> {/* 👈 הוספה */}
+        <Route path='/stakeholders-directory' element={<MainForm />} />
+        <Route path='/coming-soon' element={<ComingSoon />} />
+        <Route path="/contribute" element={<ContributeLanding />} />
+        <Route path="/contribute/:type" element={<DynamicContributeFormPage />} /> -->
 
       </Routes>
+      <Footer />
     </>
   );
 }

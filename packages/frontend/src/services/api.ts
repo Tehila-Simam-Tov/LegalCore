@@ -72,6 +72,19 @@ export const apiService = {
   //   }
   //   throw new Error(response.data.error || 'Failed to fetch item');
   // },
+   saveDraft: async (
+    draftId: number,
+    content: string,
+    lastUpdated: string,
+    override: boolean = false
+  ): Promise<{ lastUpdated: string }> => {
+    const response = await axios.put(`/api/draft/${draftId}`, {
+      content,
+      lastUpdated,
+      override,
+    });
+    return response.data;
+  },
 };
 
 

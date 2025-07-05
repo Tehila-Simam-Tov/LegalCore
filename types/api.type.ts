@@ -1,7 +1,7 @@
 // API Request and Response types
 
 import { 
-  User, UserProfile, ProfileSearchFilters, ProfileSearchResult,
+  User, Profile, ProfileSearchFilters, ProfileSearchResult,
   AcceleratorApplication, ApplicationFormData, Cohort, CohortEvent, EventRegistration,
   ContentItem, ContentSearchFilters, ContentSearchResult,
   Partner, PastEvent, Donation,
@@ -207,7 +207,7 @@ export interface CreateZoomMeetingRequest {
 }
 
 // Response Types
-export type ProfileResponse = ApiResponse<UserProfile>;
+export type ProfileResponse = ApiResponse<Profile>;
 export type ProfilesResponse = ApiResponse<ProfileSearchResult>;
 export type ApplicationResponse = ApiResponse<AcceleratorApplication>;
 export type ApplicationsResponse = ApiResponse<PaginatedResponse<AcceleratorApplication>>;

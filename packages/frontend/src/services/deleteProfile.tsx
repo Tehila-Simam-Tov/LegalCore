@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { UserProfile } from "@base-project/shared/src/models/Profile";
+import { Profile } from "@base-project/shared/src/models/Profile";
 import { Box, Button, Typography, Alert, CircularProgress } from "@mui/material";
 
 const DeleteProfileForm: React.FC = () => {
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const [user, setUser] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>("");
   const [success, setSuccess] = useState<string>("");
@@ -13,7 +13,7 @@ const DeleteProfileForm: React.FC = () => {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-         const res = await axios.get<UserProfile>(`/api/profiles/${user?.id}`);
+         const res = await axios.get<Profile>(`/api/profiles/${user?.id}`);
         // const res = await axios.get<UserProfile>("/api/user-profile/550e8400-e29b-41d4-a716-446655440000"); 
         setUser(res.data);
       } catch {
