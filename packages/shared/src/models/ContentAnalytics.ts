@@ -1,10 +1,10 @@
 export interface ContentAnalytics {
-  contentId: string;
+  contentid: string;
   views: number;
   downloads: number;
   shares: number;
-  lastViewedAt?: Date;
-  popularityScore: number;
-  createdAt: Date;
-  updatedAt: Date;
+  lastViewedat?: Date;
+  popularityscore: number;
+  createdat: Date;
+  updatedat?: Date;
 }

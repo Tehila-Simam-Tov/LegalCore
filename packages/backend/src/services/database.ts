@@ -1,6 +1,6 @@
 
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { ContentItem, ContentMetadata, ContentAnalytics, ContentType, ContentStatus, ContentCategory } from '../../../../types/content.type';
+import { ContentItem, ContentMetadata, ContentAnalytics, ContentType, ContentStatus, ContentCategory } from '@base-project/shared';
 
 export class DatabaseService {
   private readonly contentTableName = 'content';
@@ -124,7 +124,7 @@ export class DatabaseService {
             updatedat: new Date(),
             tags: [],
             metadata: {
-              contentid:"",
+              contentid:'m',
               language: 'english'
             }
           },
