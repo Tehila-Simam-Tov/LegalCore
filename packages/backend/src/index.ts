@@ -1,11 +1,12 @@
 import dotenv from 'dotenv';
 
-
+import contributionFormsRouter from './routes/C';
 
 // Load environment variables
 dotenv.config();
 
-
+import  EmailContactFrmRouter  from './routes/EmailContactFormRouter'; 
+import faqRouter from './routes/faqRouter';
 
 import express from 'express';
 import cors from 'cors';
@@ -26,6 +27,7 @@ import OurTeamRoutes from './routes/teamRoutes'; // Import the team routes
 import uploadRoute from './routes/upload';
 import path from 'path';
  import uploadFileRoutes from './routes/uploadFile'; // Import the upload file routes
+import formsRouter from './routes/formsRouter';
 
 const app = express();
 const PORT = process.env.PORT;
@@ -37,15 +39,16 @@ app.use(cors({
   credentials: true
 }));
 app.use(express.json());
-
+app.use('/api/forms',formsRouter)
 // Routes
 app.use('/api/health', healthRoutes);
 //app.use('/api/items',  itemsRoutes); 
-
+app.use('/api/faqs', faqRouter);
 app.use('/api/uploadFile', uploadFileRoutes); // חיבור הראוטים של העלאת קבצים לנתיב /api/uploadFile
 app.use('/api/users', usersRoutes);//בשביל הרשמה התחברות ואיפוס סיסמא
 app.use('/api/contribution', contributionRoutes);
-
+app.use('/api/contribution-forms', contributionFormsRouter);
+app.use('/api/contact', EmailContactFrmRouter)
 //** */
 // חיבור הראוטים של האימות לנתיב /auth
 app.use('/auth',   authRoutes ); // <--- חיבור הראוטר החדש. כל בקשה ל-/auth/* תטופל על ידי authRoutes.
