@@ -11,7 +11,7 @@ const JusticeTechMapComponent = () => {
         <CardContent className="p-8">
           <div className="max-w-4xl mx-auto text-center mb-0">
             <h1 className="text-4xl md:text-5xl font-bold mb-0">
-              <span className="bg-gradient-to-r from-pink-700 to-pink-300 bg-clip-text text-transparent">
+              <span className="text-pink-500">
                 JusticeTech Global Map
               </span>
             </h1>

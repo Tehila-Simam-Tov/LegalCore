@@ -1,8 +1,8 @@
 import { Request, Response } from 'express';
 import * as profileService from '../services/profileService';
-import { UserProfile } from '@base-project/shared/src/models/Profile';
+import { Profile } from '@base-project/shared/src/models/Profile';
 
-// עדכון פרופיל – מזהה לבד אם יש טוקן או לא
+// ✅ עדכון פרופיל – מזהה לבד אם יש טוקן או לא
 export const update = async (req: Request, res: Response) => {
   try {
     const userId = req.params.id || req.body.user_id;
@@ -10,26 +10,23 @@ export const update = async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, message: "Missing userId" });
     }
 
-    
-    const updateData: Partial<UserProfile> = req.body;
+    const updateData: Partial<Profile> = req.body;
     const accessToken = req.headers.authorization?.split(' ')[1];
 
     if (accessToken) {
-      // אם יש טוקן – נעדכן עם טוקן
       await profileService.updateProfileUser(userId, updateData, accessToken);
     } else {
-      // אחרת – נעדכן דרך backend עם service role key
       await profileService.updateProfileAdmin(userId, updateData);
     }
 
     res.status(200).json({ success: true });
   } catch (err) {
-    console.error(err);
+    console.error('❌ Error in update:', err);
     res.status(500).json({ success: false, error: 'Failed to update profile' });
   }
 };
 
-// מחיקת פרופיל – גם עם טוקן או מפתח
+// ✅ מחיקת פרופיל – גם עם טוקן או עם מפתח שירות
 export const remove = async (req: Request, res: Response) => {
   try {
     const userId = req.params.id;
@@ -47,22 +44,28 @@ export const remove = async (req: Request, res: Response) => {
 
     res.status(200).json({ success: true });
   } catch (err) {
-    console.error(err);
+    console.error('❌ Error in remove:', err);
     res.status(500).json({ success: false, error: 'Failed to delete profile' });
   }
 };
 
-// שליפת פרופיל (מאובטח עם טוקן בלבד)
-export const getProfileById = async (req: Request, res: Response) => {
+// ✅ שליפת פרופיל לפי user_id – גם עם טוקן וגם Admin
+export const getById = async (req: Request, res: Response) => {
   try {
-    const userId = req.params.user_id;
+    const userId = req.params.user_id || req.params.id;
     const accessToken = req.headers.authorization?.split(' ')[1];
 
-    if (!userId || !accessToken) {
-      return res.status(400).json({ success: false, message: "Missing userId or access token" });
+    if (!userId) {
+      return res.status(400).json({ success: false, message: "Missing userId" });
     }
 
-    const profile = await profileService.getProfileByIdService(userId, accessToken);
+    let profile: Profile | null = null;
+
+    if (accessToken) {
+      profile = await profileService.getProfileByIdService(userId, accessToken);
+    } else {
+      profile = await profileService.getProfileByIdAdmin(userId);
+    }
 
     if (!profile) {
       return res.status(404).json({ success: false, message: 'Profile not found' });
@@ -70,7 +73,42 @@ export const getProfileById = async (req: Request, res: Response) => {
 
     return res.status(200).json({ success: true, data: profile });
   } catch (error) {
-    console.error('Error in controller:', error);
+    console.error('❌ Error in getById:', error);
     return res.status(500).json({ success: false, message: 'Server error' });
+  }
+};
+
+// ✅ שליפת כל הפרופילים – ADMIN בלבד
+export const getAll = async (_req: Request, res: Response) => {
+  try {
+    const profiles = await profileService.getAllProfilesAdmin();
+    return res.status(200).json({ success: true, data: profiles });
+  } catch (error) {
+    console.error('❌ Error in getAll:', error);
+    return res.status(500).json({ success: false, message: 'Failed to fetch profiles' });
+  }
+};
+
+
+export const create = async (req: Request, res: Response) => {
+  try {
+    const profileData: Partial<Profile> = req.body;
+
+    // if (!profileData?.user_id) {
+    //   return res.status(400).json({ success: false, message: "Missing user_id" });
+    // }
+
+    const accessToken = req.headers.authorization?.split(' ')[1];
+
+    if (accessToken) {
+      await profileService.createProfileUser(profileData, accessToken);
+    } else {
+      await profileService.createProfileAdmin(profileData);
+    }
+
+    return res.status(201).json({ success: true });
+  } catch (err) {
+    console.error('❌ Error creating profile:', err);
+    return res.status(500).json({ success: false, message: 'Failed to create profile' });
   }
 };

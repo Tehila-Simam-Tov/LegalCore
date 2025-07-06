@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 
 const Footer = () => {
@@ -10,11 +9,7 @@ const Footer = () => {
           <div>
             <div className="flex items-center space-x-2 mb-4">
               <div className="w-12 h-12 flex items-center justify-center">
-                <img 
-                  src="/lovable-uploads/66dd0efd-546f-43bb-9e34-af3023b54866.png" 
-                  alt="JustLaw Logo" 
-                  className="w-full h-full object-contain brightness-0 invert"
-                />
+                <img src="/Logo.png" alt="JustLaw Logo" className="w-full h-full object-contain brightness-0 invert" />
               </div>
               <span className="text-xl font-bold text-primary">JustLaw</span>
             </div>
@@ -39,10 +34,10 @@ const Footer = () => {
           <div>
             <h4 className="font-bold text-primary mb-4">Platform</h4>
             <ul className="space-y-3 text-muted-foreground">
-              <li><Link to="/accelerator" className="hover:text-foreground transition-colors">Global Accelerator</Link></li>
-              <li><Link to="/knowledge-hub" className="hover:text-foreground transition-colors">Knowledge Hub</Link></li>
-              <li><Link to="/stakeholders-directory" className="hover:text-foreground transition-colors">Stakeholders Directory</Link></li>
-              <li><Link to="/accelerator#apply" className="hover:text-foreground transition-colors">Apply Now</Link></li>
+              <li><Link to="/coming-soon" className="hover:text-foreground transition-colors">Global Accelerator</Link></li>
+              <li><Link to="/coming-soon" className="hover:text-foreground transition-colors">Knowledge Hub</Link></li>
+              <li><Link to="/coming-soon" className="hover:text-foreground transition-colors">Stakeholders Directory</Link></li>
+              <li><Link to="/coming-soon" className="hover:text-foreground transition-colors">Apply Now</Link></li>
             </ul>
           </div>
 
@@ -50,10 +45,10 @@ const Footer = () => {
           <div>
             <h4 className="font-bold text-primary mb-4">Resources</h4>
             <ul className="space-y-3 text-muted-foreground">
-              <li><a href="#" className="hover:text-foreground transition-colors">Research Papers</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Case Studies</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Best Practices</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Industry Reports</a></li>
+              <li><a href="coming-soon" className="hover:text-foreground transition-colors">Research Papers</a></li>
+              <li><a href="coming-soon" className="hover:text-foreground transition-colors">Case Studies</a></li>
+              <li><a href="coming-soon" className="hover:text-foreground transition-colors">Best Practices</a></li>
+              <li><a href="coming-soon" className="hover:text-foreground transition-colors">Industry Reports</a></li>
             </ul>
           </div>
 
@@ -63,7 +58,7 @@ const Footer = () => {
             <ul className="space-y-3 text-muted-foreground">
               <li><Link to="/about" className="hover:text-foreground transition-colors">About Us</Link></li>
               <li><Link to="/about" className="hover:text-foreground transition-colors">Our Team</Link></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Careers</a></li>
+              <li><a href="coming-soon" className="hover:text-foreground transition-colors">Careers</a></li>
               <li><Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link></li>
             </ul>
           </div>
