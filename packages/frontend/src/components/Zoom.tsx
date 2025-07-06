@@ -79,9 +79,9 @@ function MeetingComponent() {
         'http://localhost:3001/api/zoom/',
         {},
         {
-          // headers: {
-          //   Authorization: `Bearer ${token}`,
-          // },
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         }
       )
       .then((response) => {
