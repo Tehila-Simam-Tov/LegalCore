@@ -1,4 +1,3 @@
-
 import { upload, sanitizeInput, encodeToBase64 } from '../middlewares/middlewareUploadFiles';
 import { Request, Response, Router } from 'express';
 import { databaseService } from '../services/database';
@@ -195,5 +194,4 @@ router.post('/upload', authMiddleware, sanitizeInput, upload.array('files', 5), 
 });
 
 export default router;
-
 

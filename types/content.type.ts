@@ -1,4 +1,3 @@
-
 export enum ContentCategory {
   RESEARCH_PAPERS = 'research_papers',
   INDUSTRY_NEWS = 'industry_news',
@@ -77,4 +76,6 @@ export interface ContentAnalytics {
   createdat?: Date;
   updatedat?: Date;
 }
+
+
 
