@@ -21,14 +21,14 @@ import usersRoutes from './routes/user.routes';//בשביל הרשמה התחב�
 import authMiddleware from './middlewares/authMiddleware';
 import authRoutes from './routes/authRoutes'; // <--- ייבוא הראוטר החדש לאימות
 import OurTeamRoutes from './routes/teamRoutes'; // Import the team routes
-import uploadRoute from './routes/upload';
+// import uploadRoute from './routes/upload';
 import eventRegistrationRouter from './routes/eventsRegistrationRoutes';
 // import interviewSlotsRoute from './routes/interviewSlotsRoutes';
 import cohortRoute from './routes/cohortRoutes';
 import cohortEventRoute from './routes/cohortEventRoutes';
 
 import path from 'path';
- import uploadFileRoutes from './routes/uploadFile'; // Import the upload file routes
+//  import uploadFileRoutes from './routes/uploadFile'; // Import the upload file routes
 import  EmailContactFormService  from './services/EmailContactFormService'; // Import the contact service
 //נאוה מוסיפה בשביל איפוס סיסמא
 import resetRoutes from './routes/resetRoutes';
@@ -52,7 +52,7 @@ app.use(express.json());
 app.use('/api/health', healthRoutes);
 //app.use('/api/items',  itemsRoutes); 
 
-app.use('/api/uploadFile', uploadFileRoutes); // חיבור הראוטים של העלאת קבצים לנתיב /api/uploadFile
+// app.use('/api/uploadFile', uploadFileRoutes); // חיבור הראוטים של העלאת קבצים לנתיב /api/uploadFile
 app.use('/api/users', usersRoutes);//בשביל הרשמה התחברות ואיפוס סיסמא
 app.use('/api/contribution', contributionRoutes);
 
@@ -64,7 +64,7 @@ app.use('/api/eventsregistration', eventRegistrationRouter);
 // חיבור הראוטים של האימות לנתיב /auth
 app.use('/auth', authRoutes); // <--- חיבור הראוטר החדש. כל בקשה ל-/auth/* תטופל על ידי authRoutes.
 
-app.use('/api/upload', uploadRoute);
+// app.use('/api/upload', uploadRoute);
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 //app.use('/api/items', itemsRoutes);
 app.use('/api/scroll', scrollRoutes);

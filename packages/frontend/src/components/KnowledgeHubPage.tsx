@@ -119,13 +119,14 @@ export const KnowledgeHubPage: React.FC = () => {
 
                         <div className="text-sm flex flex-col gap-1 mb-4 text-gray-200 break-words whitespace-pre-wrap">
                             <span>
-                                <span className="text-white font-semibold">Category:</span> {item.category}
+                                <span className="text-white font-semibold">Category:</span> {item.categoryid
+}
                             </span>
                             <span>
-                                <span className="text-white font-semibold">Type:</span> {item.type}
+                                <span className="text-white font-semibold">Type:</span> {item.typeid}
                             </span>
                             <span>
-                                <span className="text-white font-semibold">Status:</span> {item.status}
+                                <span className="text-white font-semibold">Status:</span> {item.statusid}
                             </span>
                         </div>
 
