@@ -1,247 +1,149 @@
 
-// import React, { useEffect, useState } from "react"
-// import { Input } from "../../components/UI/Input/input"
-// import { AvatarSelector } from "../../components/Avater/AvaterSekector"
-// import * as yup from "yup"
-// import { useForm } from "react-hook-form"
-// import { yupResolver } from "@hookform/resolvers/yup"
-// import { Button } from "../../components/UI/Button/button"
-
-// const schema = yup.object({
-//   name: yup.string().required("Name is required"),
-// })
-
-// type FormValues = {
-//   name: string
-//   projectLink?: string
-//   image?: File | string
-// }
-
-// const Step1_BasicInfo: React.FC<{
-//   nextStep: () => void
-//   handleDataChange: (data: { name?: string; image?: File | string; projectLink?: string }) => void
-//   initialData: { name?: string; projectLink?: string }
-// }> = ({ nextStep, handleDataChange, initialData }) => {
-//   const [userEmail, setUserEmail] = useState<string>("JLI@gmail.com")
-//   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-//   const [image, setImage] = useState<File | string | undefined>(undefined)
-
-//   const {
-//     register,
-//     handleSubmit,
-//     formState: { errors },
-//   } = useForm<FormValues>({
-//     resolver: yupResolver(schema),
-//     defaultValues: {
-//       name: initialData.name || "",
-//       projectLink: initialData.projectLink || "",
-//     },
-//   })
-
-//   useEffect(() => {
-//     const storedUser = localStorage.getItem("user")
-//     if (storedUser) {
-//       try {
-//         const parsed = JSON.parse(storedUser)
-//         setUserEmail(parsed?.userEmail)
-//       } catch (err) {
-//         console.error("Error decoding user:", err)
-//       }
-//     }
-//   }, [])
-
-//   const handleImageSelected = (file: File) => {
-//     setImage(file)
-//     setPreviewUrl(URL.createObjectURL(file))
-//   }
-
-//   const handleAvatarSelected = (url: string) => {
-//     setImage(url)
-//     setPreviewUrl(url)
-//   }
-
-//   const onSubmit = (data: FormValues) => {
-//     handleDataChange({ ...data, image })
-//     nextStep()
-//   }
-
-//   return (
-//     <form
-//       onSubmit={handleSubmit(onSubmit)}
-//       className="max-w-md mx-auto p-8 bg-sky-50 rounded-2xl shadow-lg space-y-8"
-//       dir="rtl"
-//     >
-//       <h2 className="text-3xl font-bold text-sky-700 mb-4 text-center">
-//         create profile      </h2>
-
-//       <AvatarSelector
-//         previewUrl={previewUrl}
-//         onImageSelected={handleImageSelected}
-//         onAvatarSelected={handleAvatarSelected}
-//       />
-
-//       <div className="flex flex-col">
-//         <label htmlFor="name" className="mb-2 text-sky-800 font-semibold text-lg">
-//           full name <span className="text-red-600">*</span>
-//         </label>
-//         <Input
-//           type="text"
-//           id="name"
-//           {...register("name")}
-//           placeholder="enter your full name"
-//           className="bg-gray-100 border-sky-300 focus:ring-sky-400 focus:border-sky-600"
-//         />
-//         {errors.name && (
-//           <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
-//         )}
-//       </div>
-
-//       <div className="flex flex-col">
-//         <label htmlFor="email" className="mb-2 text-sky-800 font-semibold text-lg">
-//           email
-//         </label>
-//         <Input
-//           type="email"
-//           id="email"
-//           value={userEmail}
-//           readOnly
-//           className="bg-gray-100 border-sky-300 focus:ring-sky-400 focus:border-sky-600"
-//         />
-//       </div>
-
-//       <div className="flex flex-col">
-//         <label htmlFor="projectLink" className="mb-2 text-sky-800 font-semibold text-lg">
-//           project link
-//         </label>
-//         <Input
-//           type="text"
-//           id="projectLink"
-//           {...register("projectLink")}
-//           placeholder="https://yourproject.com"
-//           className="bg-gray-100 border-sky-300 focus:ring-sky-400 focus:border-sky-600"
-//         />
-//       </div>
-
-//       <div className="flex flex-row-reverse justify-between pt-4">
-//         <Button
-//         type="submit"
-//           variant="default"
-//           size="lg"
-//           className="px-6 py-2 rounded-xl"
-//         >
-//           Next
-//         </Button>
-//       </div>
-//     </form>
-//   )
-// }
-
-// export default Step1_BasicInfo
 import React, { useEffect, useState } from "react"
-import { useForm } from "react-hook-form"
-import { yupResolver } from "@hookform/resolvers/yup"
-import * as yup from "yup"
 import { Input } from "../../components/UI/Input/input"
 import { AvatarSelector } from "../../components/Avater/AvaterSekector"
+import * as yup from "yup"
+import { useForm } from "react-hook-form"
+import { yupResolver } from "@hookform/resolvers/yup"
 import { Button } from "../../components/UI/Button/button"
 
-//
-// 1) מגדירים טיפוס חדש שכולל את בחירת התמונה
-//
-type FormValues = {
-  name: string
-  projectLink?: string
-  image?: File | string
-}
-
-//
-// 2) אם תרצי ולידציה על פרויקט לינק (URL) או תמונה – אפשר להרחיב כאן
-//
-const schema = yup.object().shape({
+const schema = yup.object({
   name: yup.string().required("Name is required"),
 })
 
-const Step1_BasicInfo: React.FC<{
+type FormValues = {
+  name: string
+  projectLink?: string
+  previewUrl?: string
+  image?: File | string
+}
+
+type Step1Props = {
   nextStep: () => void
   handleDataChange: (data: FormValues) => void
-  initialData: Partial<FormValues>
-}> = ({ nextStep, handleDataChange, initialData }) => {
+  initialData: FormValues
+  editingFromReview?: number | null
+  setStep?: (step: number) => void
+  setEditingFromReview?: (val: number | null) => void
+}
+
+const Step1_BasicInfo: React.FC<Step1Props> = ({
+  nextStep,
+  handleDataChange,
+  initialData,
+  editingFromReview,
+  setStep,
+  setEditingFromReview,
+}) => {
   const [userEmail, setUserEmail] = useState<string>("")
-  const [previewUrl, setPreviewUrl] = useState<string | null>(
-    typeof initialData.image === "string" ? initialData.image : null
-  )
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [image, setImage] = useState<File | string | undefined>(undefined)
 
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors },
+    setValue,
   } = useForm<FormValues>({
     resolver: yupResolver(schema),
     defaultValues: {
       name: initialData.name || "",
       projectLink: initialData.projectLink || "",
-      image: initialData.image,
+      image: initialData.image || undefined,
+      previewUrl: initialData.previewUrl || "",
     },
   })
-useEffect(() => {
-  const email = localStorage.getItem("userEmail") || ""
-  setUserEmail(email)
-}, [])
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user")
+    if (storedUser) {
+      try {
+        const parsed = JSON.parse(storedUser)
+        setUserEmail(parsed?.email || "")
+      } catch (err) {
+        console.error("Error decoding user:", err)
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    let objectUrl: string | undefined
+
+    if (initialData.image) {
+      setImage(initialData.image)
+
+      if (typeof initialData.image === "string") {
+        setPreviewUrl(initialData.image)
+      } else {
+        objectUrl = URL.createObjectURL(initialData.image)
+        setPreviewUrl(objectUrl)
+      }
+    }
+
+    return () => {
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl)
+      }
+    }
+  }, [initialData.image])
 
   const handleImageSelected = (file: File) => {
-    // יצירת URL לתצוגה מקומית
+    setImage(file)
     const url = URL.createObjectURL(file)
     setPreviewUrl(url)
-    setValue("image", file, { shouldValidate: true })
   }
 
   const handleAvatarSelected = (url: string) => {
+    setImage(url)
     setPreviewUrl(url)
-    setValue("image", url, { shouldValidate: true })
   }
 
   const onSubmit = (data: FormValues) => {
-    handleDataChange(data)
+    handleDataChange({ ...data, image, previewUrl: previewUrl || undefined })
+
+    // אם חזרנו משלב הסקירה, ננקה את המשתנה ונמשיך
+    if (editingFromReview && setEditingFromReview) {
+      setEditingFromReview(null)
+    }
+
     nextStep()
   }
 
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="max-w-md mx-auto p-8 bg-sky-50 rounded-2xl shadow-lg space-y-8"
+      className="container bg-card text-card-foreground rounded-2xl shadow-xl p-8 space-y-6 animate-fade-in"
       dir="rtl"
     >
-      <h2 className="text-3xl font-bold text-sky-700 mb-4 text-center">
-        Create Profile
+      <h2 className="text-3xl font-oswald text-primary text-center font-bold">
+        Basic Information
       </h2>
 
+      {/* Avatar Selector */}
       <AvatarSelector
         previewUrl={previewUrl}
         onImageSelected={handleImageSelected}
         onAvatarSelected={handleAvatarSelected}
       />
-      {/* עוזר ל-React Hook Form “לשמוע” על השדה */}
-      <input type="hidden" {...register("image")} />
 
-      <div className="flex flex-col">
-        <label htmlFor="name" className="mb-2 text-sky-800 font-semibold text-lg">
-          Full Name <span className="text-red-600">*</span>
+      {/* Full Name */}
+      <div className="flex flex-col space-y-1">
+        <label htmlFor="name" className="font-medium text-lg text-foreground">
+          Full Name <span className="text-destructive">*</span>
         </label>
         <Input
           type="text"
           id="name"
           {...register("name")}
           placeholder="Enter your full name"
-          className="bg-gray-100 border-sky-300 focus:ring-sky-400 focus:border-sky-600"
+          className="bg-input border border-border focus:ring-ring focus:border-primary"
         />
-        {errors.name && (
-          <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
-        )}
+        {errors.name && <p className="text-red-600 text-sm mt-1">{errors.name.message}</p>}
       </div>
 
-      <div className="flex flex-col">
-        <label htmlFor="email" className="mb-2 text-sky-800 font-semibold text-lg">
+      {/* Email */}
+      <div className="flex flex-col space-y-1">
+        <label htmlFor="email" className="font-medium text-lg text-foreground">
           Email
         </label>
         <Input
@@ -249,12 +151,13 @@ useEffect(() => {
           id="email"
           value={userEmail}
           readOnly
-          className="bg-gray-100 border-sky-300 focus:ring-sky-400 focus:border-sky-600"
+          className="bg-muted border border-border text-muted-foreground"
         />
       </div>
 
-      <div className="flex flex-col">
-        <label htmlFor="projectLink" className="mb-2 text-sky-800 font-semibold text-lg">
+      {/* Project Link */}
+      <div className="flex flex-col space-y-1">
+        <label htmlFor="projectLink" className="font-medium text-lg text-foreground">
           Project Link
         </label>
         <Input
@@ -262,25 +165,19 @@ useEffect(() => {
           id="projectLink"
           {...register("projectLink")}
           placeholder="https://yourproject.com"
-          className="bg-gray-100 border-sky-300 focus:ring-sky-400 focus:border-sky-600"
+          className="bg-input border border-border focus:ring-ring focus:border-primary"
         />
-        {errors.projectLink && (
-          <p className="text-red-500 text-sm mt-1">
-            {errors.projectLink.message}
-          </p>
-        )}
       </div>
 
-      <div className="flex flex-row-reverse justify-between pt-4">
-          <Button
-            type="button"
-            variant="default"
-            size="lg"
-            className="px-6 py-2 rounded-xl"
-            onClick={handleSubmit(onSubmit)}
-          >
-            Next
-          </Button>
+      {/* Submit Button */}
+      <div className="flex justify-end pt-4">
+        <Button
+          type="submit"
+          size="lg"
+          className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl px-6 py-2"
+        >
+          Next
+        </Button>
       </div>
     </form>
   )

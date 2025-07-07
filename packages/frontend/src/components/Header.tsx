@@ -185,7 +185,7 @@ const Header = ({
                 JusticeTech Global Map
               </Button>
             </Link>
-            <Link to="/contact">
+            <Link to="/Form/contactEmail">
               <Button variant="ghost" className="text-foreground transition-colors">
                 Contact
               </Button>

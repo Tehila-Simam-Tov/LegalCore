@@ -6,7 +6,7 @@ import reportWebVitals from './reportWebVitals';
 import { BrowserRouter } from 'react-router-dom';
 import AppRoutes from './routes/AppRoutes'; 
 import 'bootstrap-icons/font/bootstrap-icons.css';
-import TreatySignRouts from './routes/TreatySignRouts';
+// import TreatySignRouts from './routes/TreatySignRouts';
 
 
 const root = ReactDOM.createRoot(
@@ -17,7 +17,7 @@ root.render(
   <React.StrictMode>
     <BrowserRouter>
       <AppRoutes /> 
-      <TreatySignRouts/> 
+      {/* <TreatySignRouts/>  */}
     </BrowserRouter>
   </React.StrictMode>
 );

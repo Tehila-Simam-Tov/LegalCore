@@ -15,6 +15,7 @@ import { supabase } from "../integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import axios from "axios";
+
 type Field = {
   name: string;
   label: string;
@@ -22,34 +23,39 @@ type Field = {
   placeholder?: string;
   validation?: any;
 };
+
 type Props = {
   fields: Field[];
   formType: string;
 };
+
+
 const DynamicForm: React.FC<Props> = ({ fields, formType }) => {
   const defaultValues = Object.fromEntries(fields.map(f => [f.name, ""]));
-const form = useForm({ defaultValues });
+  const form = useForm({ defaultValues });
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   
+
+
   // פונקציות שליחה (מקוצרות כאן, לא שיניתי אותן למעט reset)
   const handleContactSubmit = async (data: Record<string, any>) => {
-    // const { error } = await supabase.from("contact_submissions").insert({
-    //   first_name: data.firstName,
-    //   last_name: data.lastName,
-    //   email: data.email,
-    //   organization: data.organization || null,
-    //   message: data.message,
-    // });
-    // if (error) {
-    //   toast.error("Failed to send message. Please try again.");
-    // } else {
-    //   toast.success("Message sent successfully! We'll get back to you soon.");
-    // }
-     alert("Message sent successfully! We'll get back to you soon.");
-     
+    const { error } = await supabase.from("contact_submissions").insert({
+      first_name: data.firstName,
+      last_name: data.lastName,
+      email: data.email,
+      organization: data.organization || null,
+      message: data.message,
+    });
 
+    if (error) {
+      toast.error("Failed to send message. Please try again.");
+    } else {
+      toast.success("Message sent successfully! We'll get back to you soon.");
+    }
   };
+
+
   const handleConnectionsSubmit = async (data: Record<string, any>) => {
     const { error } = await supabase.from("connection_contributions").insert({
       your_name: data.yourName,
@@ -58,12 +64,14 @@ const form = useForm({ defaultValues });
       connection_contact: data.connectionContact,
       reason: data.reason,
     });
+
     if (error) {
       toast.error("Failed to submit the introduction. Please try again.");
     } else {
       toast.success("Thank you for the introduction!");
     }
   };
+
   const handleTimeSubmit = async (data: Record<string, any>) => {
     const { error } = await supabase.from("time_contributions").insert({
       name: data.name,
@@ -71,12 +79,14 @@ const form = useForm({ defaultValues });
       expertise: data.expertise,
       availability: data.availability,
     });
+
     if (error) {
       toast.error("Failed to submit your offer. Please try again.");
     } else {
       toast.success("Thank you for your offer!");
     }
   };
+
   const handleTreatyIndividualSubmit = async (data: Record<string, any>) => {
     setIsSubmitting(true);
     const { error } = await supabase.from("atj_treaty_signatories").insert({
@@ -85,6 +95,7 @@ const form = useForm({ defaultValues });
       type: "individual",
     });
     setIsSubmitting(false);
+
     if (error) {
       toast.error("שגיאה בחתימה על האמנה. נסה/י שוב מאוחר יותר.");
     } else {
@@ -92,6 +103,7 @@ const form = useForm({ defaultValues });
       navigate("/atj-treaty");
     }
   };
+
   const handleTreatyOrganizationSubmit = async (data: Record<string, any>) => {
     setIsSubmitting(true);
     const { error } = await supabase.from("atj_treaty_signatories").insert({
@@ -102,6 +114,7 @@ const form = useForm({ defaultValues });
       representative_title: data.representative_title,
     });
     setIsSubmitting(false);
+
     if (error) {
       toast.error("Error signing the agreement. Please try again later.");
     } else {
@@ -109,7 +122,9 @@ const form = useForm({ defaultValues });
     }
   };
   const handleContactEmailSubmit = async (data: Record<string, any>) => {
+
     // data.preventDefault();
+
     await axios.post("http://localhost:3001/api/contact", data);
     alert("Message sent successfully!");
   };
@@ -120,12 +135,14 @@ const form = useForm({ defaultValues });
       problem_area: data.problemArea,
       description: data.description,
     });
+
     if (error) {
       toast.error("Failed to submit the problem.");
     } else {
       toast.success("Thank you for highlighting this problem!");
     }
   };
+
   const handleIdeasSubmit = async (data: Record<string, any>) => {
     const { error } = await supabase.from("idea_contributions").insert({
       name: data.name,
@@ -133,12 +150,15 @@ const form = useForm({ defaultValues });
       title: data.title,
       description: data.description,
     });
+
+
     if (error) {
       toast.error("Failed to submit your idea.");
     } else {
       toast.success("Thank you for your brilliant idea!");
     }
   };
+
   const formHandlers: Record<string, (data: Record<string, any>) => Promise<void>> = {
     time: handleTimeSubmit,
     problems: handleProblemsSubmit,
@@ -149,6 +169,7 @@ const form = useForm({ defaultValues });
     contactEmail: handleContactEmailSubmit,
     contact: handleContactSubmit,
   };
+
   const onSubmitHandler = async (data: Record<string, any>) => {
     const handler = formHandlers[formType];
     console.log(handler,data);
@@ -157,6 +178,7 @@ const form = useForm({ defaultValues });
       try {
         await handler(data);
         form.reset(); // :white_check_mark: ריקון השדות לאחר שליחה
+
       } catch (error) {
         toast.error("אירעה שגיאה בשליחת הטופס.");
       }
@@ -164,6 +186,7 @@ const form = useForm({ defaultValues });
       toast.error("לא נמצאה פונקציית שליחה לטופס הזה.");
     }
   };
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmitHandler)} className="space-y-6">
@@ -172,7 +195,9 @@ const form = useForm({ defaultValues });
             key={field.name}
             control={form.control}
             name={field.name}
-            rules={field.validation || { required: "This field is required." }} // :white_check_mark: דרישת חובה אם לא סופקה
+
+            rules={field.validation || { required: "This field is required." }} // ✅ דרישת חובה אם לא סופקה
+
             render={({ field: rhfField }) => (
               <FormItem>
                 <FormLabel>{field.label}</FormLabel>
@@ -205,4 +230,5 @@ const form = useForm({ defaultValues });
     </Form>
   );
 };
+
 export default DynamicForm;
