@@ -31,7 +31,7 @@ import RegisterPage from '../features/auth/RegisterPage'; // ייבוא רכיב
 import ComingSoon from '../components/ComingSoon'; // ייבוא רכיב ComingSoon אם יש צורך
 import Footer from '../components/Footer';
 // import RegisterPage from '../features/auth/RegisterPage'; // ייבוא רכיב רישום משתמשים
-import MainForm from '../features/profile/MainForm'; // 
+import MainFormCeateProfile from '../features/profile/MainFormCeateProfile'; 
 
 /*
 import ContributeFunding from "../pages/Contribute/ContributeFunding";
@@ -69,7 +69,7 @@ export default function AppRoutes() {
         {/* <Route path="/contact" element={<EmailContactForm />} /> */}
         <Route path="/contribute/:type" element={<DynamicFormPage />} />
         <Route path="/Form/:type" element={<DynamicFormPage />} />
-        <Route path='/stakeholders-directory' element={<MainForm />} />
+        <Route path='/stakeholders-directory' element={<MainFormCeateProfile />} />
         <Route path='/coming-soon' element={<ComingSoon />} />
 
        { /* <Route path="/signup" element={<SignupForm />} />
