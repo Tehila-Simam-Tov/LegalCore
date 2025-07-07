@@ -22,12 +22,12 @@ export interface UserProfile {
   value_sentence: string;
   keywords: string[];
   current_challenge: string;
-  connection_types: string[]; // או enum אם הגדרת
+  connection_types: string[]; 
   engagement_types: string[];
-  contact_info?: any; // אפשר להרחיב את זה ל־ContactInfo interface
+  contact_info?: any; 
   project_link?: string;
   other_connection_text?: string;
   is_visible: boolean;
-  created_at: string; // או Date אם את עושה המרה
+  created_at: string; 
   updated_at: string;
 }

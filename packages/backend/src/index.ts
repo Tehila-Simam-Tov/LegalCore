@@ -20,6 +20,10 @@ import OurTeamRoutes from './routes/teamRoutes';
 import uploadRoute from './routes/upload';
 import uploadFileRoutes from './routes/uploadFile';
 import resetRoutes from './routes/resetRoutes'; // לאיפוס סיסמא
+import profileSearchRoutes from './routes/profileSearchRoutes';
+
+
+
 
 const app = express();
 const PORT = process.env.PORT;
@@ -49,6 +53,7 @@ app.use('/api/pillars', pillarsRoutes);
 app.use('/api/our-team', OurTeamRoutes);
 app.use('/api/reset', resetRoutes);
 app.use('/api/profiles', profileRouter);
+app.use('/api/profile-search', profileSearchRoutes);
 
 
 app.listen(PORT, async () => {
