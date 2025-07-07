@@ -16,14 +16,14 @@ import healthRoutes from './routes/health.routes';
 import { databaseService } from './services/database';
 import contributionRoutes from './routes/Contribution'
 import pillarsRoutes from './routes/pillar';
-import contentRoutes from './routes/content';
+import contentRoutes from './routes/contentRoutes';
 import usersRoutes from './routes/user.routes';//בשביל הרשמה התחברות ואיפוס סיסמא
 import authMiddleware from './middlewares/authMiddleware';
 import authRoutes from './routes/authRoutes'; // <--- ייבוא הראוטר החדש לאימות
 import OurTeamRoutes from './routes/teamRoutes'; // Import the team routes
 import uploadRoute from './routes/upload';
 import eventRegistrationRouter from './routes/eventsRegistrationRoutes';
-import interviewSlotsRoute from './routes/interviewSlotsRoutes';
+// import interviewSlotsRoute from './routes/interviewSlotsRoutes';
 import cohortRoute from './routes/cohortRoutes';
 import cohortEventRoute from './routes/cohortEventRoutes';
 
@@ -79,7 +79,7 @@ app.use('/api/reset', resetRoutes);
 app.use('/api/contribution-forms', contributionFormsRouter);
 
 app.use('/api/zoom', zoomRoutes); // <--- חיבור הראוטר של Zoom
-app.use('/api/interviewslots', interviewSlotsRoute);
+// app.use('/api/interviewslots', interviewSlotsRoute);
 app.use("/api/cohort", cohortRoute); // <--- חיבור הראוטר של קוהורט לנתיב /api/cohort
 app.use("/api/cohortevent", cohortEventRoute); // <--- חיבור הראוטר של קוהורט לאירועים לנתיב /api/cohortevent
 
