@@ -263,9 +263,9 @@ export const verifyGoogleTokenAndCreateJwt = async (googleIdToken: string) => {
         // 4. יצירת טוקן JWT עבור המשתמש
         const jwtToken = jwt.sign(
             {
-                id: userRecord.user.id,
-                email: userRecord.user.email,
-                username: userRecord.user.username
+                id: userRecord.id,
+                email: userRecord.email,
+                username: userRecord.username
             },
             JWT_SECRET,
             {
@@ -276,10 +276,10 @@ export const verifyGoogleTokenAndCreateJwt = async (googleIdToken: string) => {
         // 5. החזרת התוצאות
         return {
             user: {
-                id: userRecord.user.id,
-                email: userRecord.user.email,
+                id: userRecord.id,
+                email: userRecord.email,
                 //name: userRecord.username,
-                username: userRecord.user.username, // ← משנה מ-name ל-username
+                username: userRecord.username, // ← משנה מ-name ל-username
                 // password: userRecord.passwordHash, // <--- שינוי כאן: החזרת שדה הסיסמה
                 emailVerified: emailVerified,
             },
