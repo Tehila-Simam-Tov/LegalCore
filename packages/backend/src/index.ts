@@ -29,8 +29,11 @@ import cohortEventRoute from './routes/cohortEventRoutes';
 
 import path from 'path';
  import uploadFileRoutes from './routes/uploadFile'; // Import the upload file routes
+import  EmailContactFormService  from './services/EmailContactFormService'; // Import the contact service
 //נאוה מוסיפה בשביל איפוס סיסמא
 import resetRoutes from './routes/resetRoutes';
+import FormsRouter from './routes/Forms.routes';
+
 
 import zoomRoutes from './routes/zoom.routes'; // Import the zoom routes  
 import contributionFormsRouter from './routes/ContribtionForm';
@@ -71,8 +74,12 @@ app.use('/api/content', contentRoutes);
 app.use('/api/profile', profileRouter);
 app.use('/api/pillars', pillarsRoutes);
 app.use('/api/our-team', OurTeamRoutes);
-app.use('/picture', express.static(path.join(__dirname, '../picture')));
-app.use('/api/contribution-forms', contributionFormsRouter);
+
+app.use('/api/forms', FormsRouter);
+
+// app.use('/picture', express.static(path.join(__dirname, '../picture')));
+// app.use('/api/contribution-forms', contributionFormsRouter);
+
 
 //נאוה מוסיפה בשביל איפוס סיסמא
 app.use('/api/reset', resetRoutes);
