@@ -487,7 +487,7 @@ import jwt from 'jsonwebtoken';
 import { UserRole } from '@base-project/shared/src/types';
 import { User } from '@base-project/shared/src/types';
 import { v4 as uuidv4 } from 'uuid';
-import { createClient } from '@supabase/supabase-js';
+import { createClient,SupabaseClient } from '@supabase/supabase-js';
 import nodemailer from 'nodemailer'; // ייבוא Nodemailer
 
 const SUPABASE_URL = process.env.SUPABASE_URL!;
@@ -765,3 +765,48 @@ export async function sendResetEmail(to: string, code: string) {
     throw error;
   }
 }
+
+
+export class UserService{
+private readonly tableName = 'users'
+  private supabase: SupabaseClient | null = null
+
+  private getClient(): SupabaseClient {
+    if (!this.supabase) {
+      const supabaseUrl = process.env.SUPABASE_URL
+      const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY
+      if (!supabaseUrl || !supabaseKey) {
+        throw new Error('Missing Supabase configuration. Please check your environment variables.')
+      }
+      this.supabase = createClient(supabaseUrl, supabaseKey)
+    }
+    return this.supabase;
+  }
+
+   canInitialize(): boolean {
+    return this.getClient() !== null;
+  }
+
+
+async getAllUsers(): Promise<User[]> {
+    try {
+      const { data, error } = await this.getClient()
+        .from(this.tableName)
+        .select('*')
+        .order('created_at', { ascending: true })
+      if (error) {
+        console.error('DB error fetching users:', error)
+        throw new Error('Failed to fetch users from database.')
+      }
+    //   return (data || [])
+    // .map(row => camelcaseKeys(row, { deep: true })) as Cohort[]
+    return data
+    }
+    catch (error) {
+      console.error('Error in getAllUsers:', error);
+      throw error;
+    }
+  }
+
+}
+export const userService = new UserService()

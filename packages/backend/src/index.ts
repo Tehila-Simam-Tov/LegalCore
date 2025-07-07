@@ -37,6 +37,9 @@ import FormsRouter from './routes/Forms.routes';
 
 import zoomRoutes from './routes/zoom.routes'; // Import the zoom routes  
 import contributionFormsRouter from './routes/ContribtionForm';
+import cohortRoutes from './routes/cohorts';
+import applicationRoutes from './routes/applications';
+
 const app = express();
 const PORT = process.env.PORT;
 const CORS_ORIGIN = process.env.CORS_ORIGIN;
@@ -73,7 +76,8 @@ app.use('/api/content', contentRoutes);
 app.use('/api/profile', profileRouter);
 app.use('/api/pillars', pillarsRoutes);
 app.use('/api/our-team', OurTeamRoutes);
-
+app.use('/api/cohorts', cohortRoutes);
+app.use('/api/applications', applicationRoutes);
 app.use('/api/forms', FormsRouter);
 
 // app.use('/picture', express.static(path.join(__dirname, '../picture')));
