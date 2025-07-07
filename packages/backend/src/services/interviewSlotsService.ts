@@ -1,6 +1,6 @@
 import { snakeToCamel } from "../utils/convertCase";
 import { InterviewSlot } from "@base-project/shared/src/models/InterviewSlot";
-import { supabase } from "./database";
+import { supabase } from "./supabaseClient";
 import snakecaseKeys from "snakecase-keys";
 
 export const interviewSlotsService = {
