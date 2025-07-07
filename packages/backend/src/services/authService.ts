@@ -203,14 +203,12 @@ import jwt from 'jsonwebtoken';
 // חשוב לוודא שייבוא זה מתייחס לגרסת ה-user.service.ts המחוברת ל-Supabase.
 import { upsertUser } from '../services/user.service';
 import bcrypt from 'bcryptjs';
-
 // Google Client ID validation.
 if (!process.env.GOOGLE_CLIENT_ID) {
     console.error('ERROR: GOOGLE_CLIENT_ID est non definitum in .env archivo pro authService!');
     process.exit(1);
 }
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID as string);
-
 // JWT Secret validation.
 if (!process.env.JWT_SECRET) {
     console.error('ERROR: JWT_SECRET est non definitum in .env archivo pro authService!');
@@ -225,7 +223,6 @@ interface UserAuthData {
     username: string;
     emailVerified?: boolean;
 }
-
 /**
  * פונקציה ראשית לתהליך אימות ה-Google ID Token.
  * זו מאמתת את ה-ID Token, מחלצת את פרטי המשתמש,
@@ -244,13 +241,10 @@ export const verifyGoogleTokenAndCreateJwt = async (googleIdToken: string) => {
 
         // 2. חילוץ פרטי המשתמש מהטוקן המאומת (id, אימייל, שם).
         const payload = ticket.getPayload();
-
-        // בדיקה שפרטי משתמש קריטיים קיימים בטוקן.
         if (!payload || !payload.sub || !payload.email || !payload.name) {
             console.error('Critical user information missing from Google ID token payload:', payload);
             throw new Error('Critical user information missing from Google ID token payload.');
         }
-
         const googleId = payload.sub;
         // *** כאן מתבצעת המרת המייל לאותיות קטנות, כפי שביקשת! ***
         const email = payload.email.toLowerCase();
@@ -269,9 +263,9 @@ export const verifyGoogleTokenAndCreateJwt = async (googleIdToken: string) => {
         // 4. יצירת טוקן JWT עבור המשתמש
         const jwtToken = jwt.sign(
             {
-                id: userRecord.id,
-                email: userRecord.email,
-                username: userRecord.username
+                id: userRecord.user.id,
+                email: userRecord.user.email,
+                username: userRecord.user.username
             },
             JWT_SECRET,
             {
@@ -282,14 +276,15 @@ export const verifyGoogleTokenAndCreateJwt = async (googleIdToken: string) => {
         // 5. החזרת התוצאות
         return {
             user: {
-                id: userRecord.id,
-                email: userRecord.email,
-                username: userRecord.username,
+                id: userRecord.user.id,
+                email: userRecord.user.email,
+                //name: userRecord.username,
+                username: userRecord.user.username, // ← משנה מ-name ל-username
+                // password: userRecord.passwordHash, // <--- שינוי כאן: החזרת שדה הסיסמה
                 emailVerified: emailVerified,
             },
             token: jwtToken
         };
-
     } catch (error: any) {
         console.error('Error in authService.verifyGoogleTokenAndCreateJwt:', error);
         throw error;

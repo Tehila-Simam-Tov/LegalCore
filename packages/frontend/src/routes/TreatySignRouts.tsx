@@ -8,17 +8,18 @@ export default function AppRoutes() {
   return ( 
     <>
     <Routes>
-        <Route path="/coming-soon" element={<ComingSoon/>} />
+        {/* <Route path="/coming-soon" element={<ComingSoon/>} />
          <Route path="/sign-treaty/organization"  element={<SignTreatyOrganization/>} />
-         <Route path="/sign-treaty/individual"  element={<SignTreatyIndividual/>} />
+         <Route path="/sign-treaty/individual"  element={<SignTreatyIndividual/>} /> */}
           <Route path="/atj-treaty" element={<ATJTreaty/>} />
           {/* Add other routes as needed */}
+
     </Routes>
 
-      <Routes>
+<!--       <Routes>
         <Route path="/sign-treaty/organization" element={<SignTreatyOrganization />} />
         <Route path="/sign-treaty/individual" element={<SignTreatyIndividual />} />
-      </Routes>
+      </Routes> -->
     </>
   );
 }

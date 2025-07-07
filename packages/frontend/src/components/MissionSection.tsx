@@ -26,7 +26,7 @@ const MissionSection = () => {
                     <p className="text-muted-foreground mb-6 flex-grow">
                         Showcase your commitment to corporate social responsibility and help shape the future of justice.
                     </p>
-                    <Link to="/sign-treaty/organization" className="w-full">
+                    <Link to="/Form/treaty_organization" className="w-full">
                         <Button size="lg" className="w-full" onClick={() => window.scrollTo(0, 0)}>Sign as an Organization</Button>
                     </Link>
                 </div>
@@ -39,7 +39,7 @@ const MissionSection = () => {
                     <p className="text-muted-foreground mb-6 flex-grow">
                         Lend your voice to the cause. Every signature adds weight to our collective call for change.
                     </p>
-                    <Link to="/sign-treaty/individual" className="w-full">
+                    <Link to="/Form/treaty_individual" className="w-full">
                         <Button size="lg" variant="outline" className="w-full text-neutral-50 bg-pink-600 hover:bg-pink-500" onClick={() => window.scrollTo(0, 0)}>Sign as an Individual</Button>
                     </Link>
                 </div>

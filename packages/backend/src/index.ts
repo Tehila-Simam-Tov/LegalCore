@@ -18,15 +18,22 @@ import contributionRoutes from './routes/Contribution'
 import pillarsRoutes from './routes/pillar';
 import contentRoutes from './routes/content';
 import usersRoutes from './routes/user.routes';//בשביל הרשמה התחברות ואיפוס סיסמא
-import authMiddleware from './middlewares/authMiddleware'; 
+import authMiddleware from './middlewares/authMiddleware';
 import authRoutes from './routes/authRoutes'; // <--- ייבוא הראוטר החדש לאימות
 import OurTeamRoutes from './routes/teamRoutes'; // Import the team routes
 import uploadRoute from './routes/upload';
+import eventRegistrationRouter from './routes/eventsRegistrationRoutes';
+import interviewSlotsRoute from './routes/interviewSlotsRoutes';
+import cohortRoute from './routes/cohortRoutes';
+import cohortEventRoute from './routes/cohortEventRoutes';
 
 import path from 'path';
  import uploadFileRoutes from './routes/uploadFile'; // Import the upload file routes
+import  EmailContactFormService  from './services/EmailContactFormService'; // Import the contact service
 //נאוה מוסיפה בשביל איפוס סיסמא
 import resetRoutes from './routes/resetRoutes';
+import FormsRouter from './routes/Forms.routes';
+
 
 import zoomRoutes from './routes/zoom.routes'; // Import the zoom routes  
 import contributionFormsRouter from './routes/ContribtionForm';
@@ -49,9 +56,13 @@ app.use('/api/uploadFile', uploadFileRoutes); // חיבור הראוטים של 
 app.use('/api/users', usersRoutes);//בשביל הרשמה התחברות ואיפוס סיסמא
 app.use('/api/contribution', contributionRoutes);
 
+// חיבור הראוטים של הרשמה לאירועים לנתיב /api/eventsregistration
+//** */
+app.use('/api/eventsregistration', eventRegistrationRouter);
+
 //** */
 // חיבור הראוטים של האימות לנתיב /auth
-app.use('/auth',   authRoutes ); // <--- חיבור הראוטר החדש. כל בקשה ל-/auth/* תטופל על ידי authRoutes.
+app.use('/auth', authRoutes); // <--- חיבור הראוטר החדש. כל בקשה ל-/auth/* תטופל על ידי authRoutes.
 
 app.use('/api/upload', uploadRoute);
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
@@ -63,20 +74,27 @@ app.use('/api/content', contentRoutes);
 app.use('/api/profile', profileRouter);
 app.use('/api/pillars', pillarsRoutes);
 app.use('/api/our-team', OurTeamRoutes);
-app.use('/picture', express.static(path.join(__dirname, '../picture')));
-app.use('/api/contribution-forms', contributionFormsRouter);
+
+app.use('/api/forms', FormsRouter);
+
+// app.use('/picture', express.static(path.join(__dirname, '../picture')));
+// app.use('/api/contribution-forms', contributionFormsRouter);
+
 
 //נאוה מוסיפה בשביל איפוס סיסמא
 app.use('/api/reset', resetRoutes);
 app.use('/api/contribution-forms', contributionFormsRouter);
 
 app.use('/api/zoom', zoomRoutes); // <--- חיבור הראוטר של Zoom
+app.use('/api/interviewslots', interviewSlotsRoute);
+app.use("/api/cohort", cohortRoute); // <--- חיבור הראוטר של קוהורט לנתיב /api/cohort
+app.use("/api/cohortevent", cohortEventRoute); // <--- חיבור הראוטר של קוהורט לאירועים לנתיב /api/cohortevent
 
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
   console.log(`🌐 CORS enabled for: ${CORS_ORIGIN}`);
-  
+
   // Initialize database with sample data if using Supabase
   if (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) {
     console.log('🗄️ Initializing database...');
@@ -84,7 +102,7 @@ app.listen(PORT, async () => {
       databaseService.canInitialize();
       try {
         await databaseService.initializeSampleData();
-        console.log('✅ Database initialized successfully');  
+        console.log('✅ Database initialized successfully');
       } catch (error) {
         console.error('❌ Database sample-data initialization failed');
       }
