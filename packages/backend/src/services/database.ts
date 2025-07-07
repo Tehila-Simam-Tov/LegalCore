@@ -31,7 +31,7 @@ export class DatabaseService {
       const { data, error } = await this.getClient()
         .from(this.contentTableName)
         .select('*')
-        .order('createdat', { ascending: true });
+        .order('createdAt', { ascending: true });
 
       if (error) {
         console.error('Database error fetching content items:', error);
