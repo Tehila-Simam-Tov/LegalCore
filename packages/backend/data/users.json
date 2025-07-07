@@ -38,5 +38,15 @@
     "role": "user",
     "createdAt": "2025-06-29T10:29:30.935Z",
     "updatedAt": "2025-06-29T10:50:48.789Z"
+  },
+  {
+    "id": "",
+    "email": "mirid23238@gmail.com",
+    "username": "מירי",
+    "passwordHash": "mirid23238@gmail.com",
+    "googleId": "103383188973107964777",
+    "role": "user",
+    "createdAt": "2025-07-03T07:22:56.627Z",
+    "updatedAt": "2025-07-03T07:22:56.627Z"
   }
 ]
