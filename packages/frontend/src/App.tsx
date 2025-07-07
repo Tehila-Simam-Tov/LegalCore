@@ -5,7 +5,10 @@ import ItemCard from './components/ItemCard';
 // import Header from './components/Header';
 import './App.css';
 import Scroll from './components/UI/Scroll/Scroll'; 
+import Draft from './features/content/Draft';
 import Home from './pages/Home';
+import { FileUpload } from '@mui/icons-material';
+import FileUploadButton from './components/UploadFailes';
 
 // import UpdateProfileForm from './services/updateProfile'
 // import DeleteProfileForm from './services/deleteProfile'
@@ -151,6 +154,7 @@ function App() {
       </main>  */}
       {/* <Scroll/> */}
       <Home />
+      <FileUploadButton></FileUploadButton>
     </div>
    
   );

@@ -1,13 +1,12 @@
-
 import { upload, sanitizeInput, encodeToBase64 } from '../middlewares/middlewareUploadFiles';
 import { Request, Response, Router } from 'express';
 import { databaseService } from '../services/database';
-import { ContentItem, ContentMetadata, ContentAnalytics, ContentCategory, ContentType } from '../../../../types/content.type';
+import { ContentItem, ContentMetadata, ContentAnalytics, ContentType, ContentStatus, ContentCategory } from '@base-project/shared';
 import fs from 'fs';
 import ffmpeg from 'fluent-ffmpeg';
 import { v4 as uuidv4 } from 'uuid';
-import pdf from 'pdf-parse'; 
-import mammoth from 'mammoth'; 
+import pdf from 'pdf-parse';
+import mammoth from 'mammoth';
 import authMiddleware from '../middlewares/middlewareUploadFiles'; // ייבוא של המידלוואר לאימות JWT
 
 const router = Router();
@@ -38,16 +37,16 @@ const processFileContent = async (filePath: string, defaultTitle: string): Promi
     const pdfData = await pdf(dataBuffer);
     title = pdfData.info?.Title || defaultTitle || filePath.split('/').pop()?.split('.')[0] || 'Untitled';
     content = pdfData.text;
-  // טיפול בקובצי DOCX
+    // טיפול בקובצי DOCX
   } else if (fileExtension === 'docx') {
     const { value, messages } = await mammoth.extractRawText({ path: filePath });
     title = messages.length > 0 ? messages[0].message : defaultTitle || filePath.split('/').pop()?.split('.')[0] || 'Untitled';
     content = value;
-  // טיפול בקובצי HTML
+    // טיפול בקובצי HTML
   } else if (fileExtension === 'html') {
     content = fs.readFileSync(filePath, 'utf-8');
     title = defaultTitle || 'HTML Document';
-  // טיפול בקובצי MP3
+    // טיפול בקובצי MP3
   } else if (fileExtension === 'mp3') {
     title = defaultTitle || 'Audio File';
     content = `Audio content cannot be displayed, but is available for play.`;
@@ -68,7 +67,7 @@ const processFileContent = async (filePath: string, defaultTitle: string): Promi
 
 // פונקציה לחתוך מחרוזות
 const truncateString = (str: string, maxLength: number) => {
-  return str.length > maxLength ? str.substring(0, maxLength) + '...' : str;
+  return str.length > maxLength ? str.substring(0, maxLength - 3) + '...' : str;
 };
 
 // נקודת קצה להעלאת קבצים
@@ -91,7 +90,7 @@ router.post('/upload', authMiddleware, sanitizeInput, upload.array('files', 5), 
     let videoLength: number | undefined;
 
     if (isTextFile(file.mimetype)) {
-      const fileReadStats = await processFileContent(file.path, title); 
+      const fileReadStats = await processFileContent(file.path, title);
       readTime = fileReadStats.readTime;
       title = truncateString(fileReadStats.title, MAX_TITLE_LENGTH);
       content = fileReadStats.content;
@@ -132,24 +131,31 @@ router.post('/upload', authMiddleware, sanitizeInput, upload.array('files', 5), 
       title: title,
       description: truncateString(req.body.description || ` ${file.originalname.split('.')[0]}`, MAX_DESCRIPTION_LENGTH),
       content: content,
-      categoryId: req.body.categoryid == ContentCategory.RESEARCH_PAPERS ? 1 :
-        req.body.categoryid == ContentCategory.INDUSTRY_NEWS ? 2 :
-          req.body.categoryid == ContentCategory.CASE_STUDIES ? 3 :
-            req.body.categoryid == ContentCategory.TOOLKITS_GUIDES ? 4 : 5,
-      typeId: req.body.typeid == ContentType.ARTICLE ? 1 :
-        req.body.typeid == ContentType.LINK ? 2 :
-         req.body.typeid == ContentType.VIDEO ? 4 :
-          req.body.typeid == ContentType.WEBINAR ? 5 : 3,
-      statusId: 1,
-      authorId: userId, // הגדרת מזהה המחבר מהטוקן
-      createdAt: new Date(),
-      updatedAt: undefined,
-      externalUrl: truncateString(req.body.externalUrl || '', MAX_EXTERNAL_URL_LENGTH),
-      thumbnailUrl: truncateString(req.body.thumbnailUrl || '', MAX_EXTERNAL_URL_LENGTH),
+
+      // categoryid: req.body.categoryid == ContentCategory.RESEARCH_PAPERS ? 1 :
+      //   req.body.categoryid == ContentCategory.INDUSTRY_NEWS ? 2 :
+      //     req.body.categoryid == ContentCategory.CASE_STUDIES ? 3 :
+      //       req.body.categoryid == ContentCategory.TOOLKITS_GUIDES ? 4 : 5,
+
+      categoryid : req.body.categoryid ? parseInt(req.body.categoryid) : 5,
+
+      // typeid: req.body.typeid == ContentType.ARTICLE ? 1 :
+      //   req.body.typeid == ContentType.LINK ? 2 :
+      //    req.body.typeid == ContentType.VIDEO ? 4 :
+      //     req.body.typeid == ContentType.WEBINAR ? 5 : 3,
+
+      typeid: req.body.typeid ? parseInt(req.body.typeid) : 3,
+
+      statusid: 1,
+      authorid: userId, // הגדרת מזהה המחבר מהטוקן
+      createdat: new Date(),
+      updatedat: undefined,
+      externalurl: truncateString(req.body.externalUrl || '', MAX_EXTERNAL_URL_LENGTH),
+      thumbnailurl: truncateString(req.body.thumbnailUrl || '', MAX_EXTERNAL_URL_LENGTH),
       tags: req.body.tags ? (req.body.tags as string[]).map((tag: string) => truncateString(tag, MAX_TAG_LENGTH)) : [], // טיפוס מפורש
       metadata: contentMetadata,
-      downloadUrl: truncateString(req.body.downloadurl || '', MAX_EXTERNAL_URL_LENGTH),
-      attachmentUrls: req.body.attachmenturls || [],
+      downloadurl: truncateString(req.body.downloadurl || '', MAX_EXTERNAL_URL_LENGTH),
+      attachmenturls: req.body.attachmenturls || [],
     };
 
     let contentId = '';
@@ -195,5 +201,4 @@ router.post('/upload', authMiddleware, sanitizeInput, upload.array('files', 5), 
 });
 
 export default router;
-
 

@@ -27,27 +27,28 @@ export interface ContentItem {
   title: string;
   description: string;
   content?: string; // Rich text content for articles
-  category: ContentCategory;
-  type: ContentType;
-  status: ContentStatus;
-  authorId: string;
-  publishedAt?: Date;
-  externalUrl?: string; // For links and external resources
-  downloadUrl?: string; // For downloadable documents
-  attachmentUrls?: string[]; // Support for multiple file attachments (PDFs, docs, etc.)
-  thumbnailUrl?: string;
+  categoryid?: number;
+  typeid?: number;
+  statusid?: number;
+  authorid: string;
+  publishedat?: Date;
+  externalurl?: string; // For links and external resources
+  downloadurl?: string; // For downloadable documents
+  attachmenturls?: string[]; // Support for multiple file attachments (PDFs, docs, etc.)
+  thumbnailurl?: string;
   tags: string[];
   metadata: ContentMetadata;
-  createdAt: Date;
-  updatedAt: Date;
+  createdat: Date;
+  updatedat?: Date;
 }
 
 export interface ContentMetadata {
-  readTime?: number; // Estimated read time in minutes
-  fileSize?: number; // For downloadable content
-  fileType?: string; // PDF, DOCX, etc.
-  videoLength?: number; // For video content in seconds
-  webinarDate?: Date; // For webinar content
+  contentid: string;
+  readtime?: number; // Estimated read time in minutes
+  filesize?: number; // For downloadable content
+  filetype?: string; // PDF, DOCX, etc.
+  videolength?: number; // For video content in seconds
+  webinardate?: Date; // For webinar content
   source?: string; // Original source if aggregated content
   language: string;
 }
@@ -75,12 +76,12 @@ export interface ContentSearchResult {
 }
 
 export interface ContentAnalytics {
-  contentId: string;
+  contentid: string;
   views: number;
   downloads: number;
   shares: number;
-  lastViewedAt?: Date;
-  popularityScore: number;
-  createdAt: Date;
-  updatedAt: Date;
+  lastViewedat?: Date;
+  popularityscore: number;
+  createdat: Date;
+  updatedat?: Date;
 }

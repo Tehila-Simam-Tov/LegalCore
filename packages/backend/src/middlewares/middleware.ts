@@ -19,9 +19,9 @@ export function authenticateToken(req: AuthenticatedRequest, res: Response, next
   if (!token) return res.status(401).json({ success: false, error: 'No token provided' });
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as { user_id: UUID; isAdmin: boolean };
+    const decoded = jwt.verify(token, JWT_SECRET) as { id: UUID; isAdmin: boolean };
     req.user = {
-      id: decoded.user_id,
+      id: decoded.id,
     };
     next();
   } catch (err) {
