@@ -28,28 +28,31 @@ const FAQSection = () => {
   ];
 
   return (
-    <section className="py-20 px-6">
-      <div className="container mx-auto max-w-4xl">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold mb-6">
+    <section
+      className="py-10 sm:py-16 px-2 sm:px-6 bg-gradient-to-b from-background via-background/90 to-primary/10 rounded-xl shadow-md overflow-x-hidden overflow-y-visible min-h-[60vh] mb-6 xs:mb-10 sm:mb-16 animate-fade-in scroll-snap-align-start"
+      tabIndex={-1}
+    >
+      <div className="container mx-auto max-w-3xl px-0 sm:px-4">
+        <div className="text-center mb-8 sm:mb-14">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6 text-balance break-words">
             Frequently Asked <span className="text-primary">Questions</span>
           </h2>
-          <p className="text-xl text-muted-foreground">
+          <p className="text-lg sm:text-xl text-muted-foreground text-balance break-words">
             Everything you need to know about JustLaw and our mission to revolutionize legal technology.
           </p>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-3 sm:space-y-4">
           {faqs.map((faq, index) => (
             <div
               key={index}
-              className="border border-border rounded-2xl overflow-hidden"
+              className="border border-border rounded-2xl overflow-hidden shadow-sm"
             >
               <button
-                className="w-full px-8 py-6 text-left flex items-center justify-between hover:bg-muted/50 transition-colors"
+                className="w-full px-4 sm:px-8 py-4 sm:py-6 text-left flex items-center justify-between hover:bg-muted/50 transition-colors focus-visible:ring-2 focus-visible:ring-primary"
                 onClick={() => setOpenFAQ(openFAQ === index ? null : index)}
               >
-                <span className="text-lg font-semibold">{faq.question}</span>
+                <span className="text-base sm:text-lg font-semibold text-balance break-words">{faq.question}</span>
                 <svg
                   className={`w-6 h-6 transition-transform ${
                     openFAQ === index ? "rotate-180" : ""
@@ -67,8 +70,8 @@ const FAQSection = () => {
                 </svg>
               </button>
               {openFAQ === index && (
-                <div className="px-8 pb-6">
-                  <p className="text-muted-foreground leading-relaxed">
+                <div className="px-4 sm:px-8 pb-4 sm:pb-6">
+                  <p className="text-muted-foreground leading-relaxed text-balance break-words">
                     {faq.answer}
                   </p>
                 </div>
