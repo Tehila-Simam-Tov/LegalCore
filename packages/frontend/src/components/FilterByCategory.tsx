@@ -1,7 +1,13 @@
 import React, { useState } from 'react';
 import Select from 'react-select';
 import axios from 'axios';
-import './FilterByCategory.css';
+ import './FilterByCategory.css';
+import { Button } from "./UI/Button/button";
+import { Input } from "./UI/Input/input";
+import { Label } from "./UI/label";
+import { Checkbox } from "./UI/Checkbox/Checkbox";
+import { DropdownMenu } from "./UI/dropdown-menu";
+// ניתן להוסיף גם: import { Table } from "./UI/Table"; import { toast } from "./UI/toast"; וכו' לפי הצורך
 
 const categories = [
   'TOOLKITS_GUIDES',
@@ -47,7 +53,7 @@ export default function CategoryArticles() {
       }
       setArticlesByCategory(prev => ({ ...prev, ...newArticles }));
     } catch (err: any) {
-      setError(err.response?.data?.error || 'שגיאה בטעינת מאמרים');
+      setError(err.response?.data?.error || 'Error loading articles');
     }
   };
 
@@ -71,19 +77,19 @@ export default function CategoryArticles() {
           value={categoryOptions.filter(opt => selectedCategories.includes(opt.value))}
           onChange={handleSelectChange}
           classNamePrefix="category-select"
-          placeholder="בחר קטגוריות..."
+          placeholder="select category/s..."
         />
       </label>
       {error && <div className="category-error">{error}</div>}
       <div className="articles-by-category">
-        {visibleCategories.length === 0 && <div className="no-articles">בחר קטגוריה להצגת מאמרים</div>}
+        {visibleCategories.length === 0 && <div className="no-articles">Select a category to display articles</div>}
         {visibleCategories.map(category => (
           <div key={category} className="category-section">
             <h3 className="category-title">
               {category}
-              <button className="hide-category-btn" onClick={() => handleUnselectCategory(category)}>
+              <Button variant="destructive" size="sm" onClick={() => handleUnselectCategory(category)}>
                 Unselect
-              </button>
+              </Button>
             </h3>
             <ul className="articles-list">
               {articlesByCategory[category] && articlesByCategory[category].length > 0 ? (
@@ -91,7 +97,7 @@ export default function CategoryArticles() {
                   <li key={article.id} className="article-item">{article.title}</li>
                 ))
               ) : (
-                <li className="no-articles">לא נמצאו מאמרים</li>
+                <li className="no-articles">No articles found</li>
               )}
             </ul>
           </div>

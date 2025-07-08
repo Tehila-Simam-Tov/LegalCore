@@ -152,7 +152,7 @@ function App() {
       </main>  */}
       {/* <Scroll/> */}
       <Home />
-      <CategoryInput/>
+        <CategoryInput/>
     </div>
    
   );
