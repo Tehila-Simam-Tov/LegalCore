@@ -348,22 +348,23 @@ const TagAdminPanel: React.FC = () => {
               disabled={loading}
             />
             <select
-              className={inputClass}
+              className={inputClass + " bg-white text-gray-800 font-semibold"}
               value={bulkAction}
               onChange={(e) => setBulkAction(e.target.value as "add" | "remove")}
               disabled={loading}
             >
-              <option value="add">Add</option>
-              <option value="remove">Remove</option>
+              <option value="add" style={{ background: '#fff', color: '#e11d48', fontWeight: 600 }}>Add</option>
+              <option value="remove" style={{ background: '#fff', color: '#2563eb', fontWeight: 600 }}>Remove</option>
             </select>
             <button 
-              className={buttonSecondary}
+              className={buttonClass}
+              style={{ minWidth: 90 }}
               onClick={() => {
                 console.log('🖱️ Execute button clicked!');
                 handleBulk();
               }} 
               disabled={loading}
-            >Execute</button>
+            >לבצע</button>
           </div>
           {/* Uncle: gentle message for Bulk Tagging only when needed */}
           {showBulkMessage && bulkMessage && (
