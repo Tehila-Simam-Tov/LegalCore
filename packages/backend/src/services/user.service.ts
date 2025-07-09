@@ -650,25 +650,89 @@ export async function registerUser(
 }
 
 /**
- * פונקציית התחברות.
+ * פונקציית התחברות עם מנגנון חסימה לאחר ניסיונות כושלים.
+ * @param email - מייל המשתמש
+ * @param password - סיסמה
+ * @returns token, user, error, attemptsLeft, blockedFor
  */
-export async function loginUser(email: string, password: string): Promise<{ token: string, user: User } | null> {
+export async function loginUser(email: string, password: string): Promise<{
+  token?: string,
+  user?: User,
+  error?: string,
+  attemptsLeft?: number,
+  blockedFor?: number // שניות עד סיום חסימה
+} | null> {
   try {
-    const loginEmail = email.toLowerCase(); // המרה לאותיות קטנות לחיפוש
+    const loginEmail = email.toLowerCase();
 
-    // מחפש משתמש לפי אימייל בדאטה (באותיות קטנות)
+    // חיפוש משתמש לפי מייל
     const { data: user, error } = await supabase
       .from('users')
       .select('*')
-      .eq('email', loginEmail) // חיפוש לפי מייל באותיות קטנות
+      .eq('email', loginEmail)
       .maybeSingle();
 
     if (error) throw error;
-    if (!user) return null; // משתמש לא נמצא
+    if (!user) {
+      // משתמש לא קיים
+      return { error: "This user does not exist in the system." };
+    }
 
-    // בדיקת סיסמה עם הצפנה
+    // בדיקת חסימה
+    const now = new Date();
+    if (user.blocked_until && new Date(user.blocked_until) > now) {
+      // המשתמש חסום
+      const blockedFor = Math.ceil((new Date(user.blocked_until).getTime() - now.getTime()) / 1000);
+      return {
+        error: "Your account is blocked",
+        blockedFor
+      };
+    }
+
+    // בדיקת סיסמה
     const isValid = await bcrypt.compare(password, user.password_hash);
-    if (!isValid) return null; // סיסמה לא נכונה
+    if (!isValid) {
+      // עדכון מונה כשלונות
+      let failedAttempts = (user.failed_login_attempts || 0) + 1;
+      let updates: any = { failed_login_attempts: failedAttempts };
+      let errorMsg = "Incorrect password.";
+      let attemptsLeft = 7 - failedAttempts;
+
+      if (failedAttempts < 6) {
+        // 1-5 כשלונות
+        // errorMsg נשאר
+      } else if (failedAttempts === 6) {
+        // ניסיון 6
+        errorMsg = "Incorrect password.\nOne last attempt left before your account is blocked  ⚠️";
+      } else if (failedAttempts >= 7) {
+        // ניסיון 7 - חסימה
+        const blockedUntil = new Date(now.getTime() + 5 * 60 * 1000); // 5 דקות קדימה
+        updates.blocked_until = blockedUntil.toISOString();
+        updates.failed_login_attempts = 0; // איפוס מונה
+        errorMsg = "Your account has been temporarily blocked due to multiple requests\nPlease try again in 05:00";
+        attemptsLeft = 0;
+      }
+
+      // עדכון ב-db
+      await supabase
+        .from('users')
+        .update(updates)
+        .eq('id', user.id);
+
+      return {
+        error: errorMsg,
+        attemptsLeft
+      };
+    }
+
+    // התחברות מוצלחת - איפוס מונה וחסימה
+    await supabase
+      .from('users')
+      .update({
+        failed_login_attempts: 0,
+        blocked_until: null
+      })
+      .eq('id', user.id);
 
     // יצירת טוקן
     const token = jwt.sign(
@@ -680,7 +744,7 @@ export async function loginUser(email: string, password: string): Promise<{ toke
     return { token, user };
   } catch (error) {
     console.error('Error in loginUser:', error);
-    return null;
+    return { error: "Server error" };
   }
 }
 

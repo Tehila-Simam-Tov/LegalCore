@@ -209,7 +209,7 @@ const Header = ({
                   localStorage.removeItem("userEmail");
                   localStorage.removeItem("userId");
                   localStorage.removeItem("userName");
-                  // לא צריך ריענון – הuseEffect יטפל בעדכון המצב
+                  window.location.href = '/'; // רענון עמוד אחרי יציאה
                 }}
                 variant="outline"
               >
