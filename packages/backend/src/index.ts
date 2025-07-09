@@ -66,7 +66,7 @@ app.use(cors({
 
 // ⬅️ השורה החשובה שהוספנו
 app.use(express.json());
-app.use('/api/forms',formsRouter)
+//app.use('/api/forms',formsRouter)
 // Routes
 app.use('/api/health', healthRoutes);
 
