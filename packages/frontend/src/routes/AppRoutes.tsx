@@ -31,7 +31,11 @@ import RegisterPage from '../features/auth/RegisterPage'; // ייבוא רכיב
 import ComingSoon from '../components/ComingSoon'; // ייבוא רכיב ComingSoon אם יש צורך
 import Footer from '../components/Footer';
 // import RegisterPage from '../features/auth/RegisterPage'; // ייבוא רכיב רישום משתמשים
-import MainFormCeateProfile from '../features/profile/MainFormCeateProfile'; 
+// import MainFormCeateProfile from '../features/profile/MainFormCeateProfile'; 
+// import MainForm from '../features/profile/MainForm'; // 
+import Acclerator from '../components/Accelerator';
+import { Zoom } from '@mui/material';
+import MeetingComponent from '../components/Zoom';
 
 /*
 import ContributeFunding from "../pages/Contribute/ContributeFunding";
@@ -55,7 +59,9 @@ export default function AppRoutes() {
         <Route path="/treaty" element={<ATJTreaty />} />
         <Route path="/" element={<App />} />
 
-
+<Route path='/accelerator'  element={<Acclerator/>}></Route>
+// Pass an empty array or the correct meetings data as a prop
+<Route path='/zoom' element={<MeetingComponent  />}></Route>
         <Route path="/signup" element={<SignupForm />} />
         <Route path="/login" element={<LoginForm />} />
         <Route path="/reset-password" element={<ResetPasswordForm />} />
@@ -69,7 +75,7 @@ export default function AppRoutes() {
         {/* <Route path="/contact" element={<EmailContactForm />} /> */}
         <Route path="/contribute/:type" element={<DynamicFormPage />} />
         <Route path="/Form/:type" element={<DynamicFormPage />} />
-        <Route path='/stakeholders-directory' element={<MainFormCeateProfile />} />
+        {/* <Route path='/stakeholders-directory' element={<MainFormCeateProfile />} /> */}
         <Route path='/coming-soon' element={<ComingSoon />} />
 
        { /* <Route path="/signup" element={<SignupForm />} />
