@@ -31,6 +31,11 @@ import RegisterPage from '../features/auth/RegisterPage'; // ייבוא רכיב
 import ComingSoon from '../components/ComingSoon'; // ייבוא רכיב ComingSoon אם יש צורך
 import Footer from '../components/Footer';
 // import RegisterPage from '../features/auth/RegisterPage'; // ייבוא רכיב רישום משתמשים
+import MainForm from '../features/profile/MainForm'; // 
+import { KnowledgeHubPage } from '../components/KnowledgeHubPage';
+import { AddArticlePage } from '../components/AddArticlePage';
+import { EditArticlePage } from '../components/EditArticlePage';
+import ArticlePage from '../components/ArticlePage';
 // import MainFormCeateProfile from '../features/profile/MainFormCeateProfile'; 
 // import MainForm from '../features/profile/MainForm'; // 
 import Acclerator from '../components/Accelerator';
@@ -88,6 +93,10 @@ export default function AppRoutes() {
         <Route path='/coming-soon' element={<ComingSoon />} />
         <Route path="/contribute" element={<ContributeLanding />} />
         <Route path="/contribute/:type" element={<DynamicContributeFormPage />} /> */}
+        <Route path="/knowledge-hub" element={<KnowledgeHubPage />} />
+        <Route path="/add-article" element={<AddArticlePage />} />
+        <Route path="/edit-article/:id" element={<EditArticlePage />} />    
+        <Route path="/article/:id" element={<ArticlePage />} />
 
       </Routes>
       <Footer />
