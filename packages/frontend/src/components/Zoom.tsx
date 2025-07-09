@@ -1,143 +1,80 @@
-// import axios from 'axios';
-// import { useEffect, useState } from 'react';
-// function MeetingComponent() {
-//     const [currentMeeting, setCurrentMeeting] = useState({
-//         title: '',
-//         start_time: '',
-//         end_time: '',
-//         zoom_join_url: '',
-//         zoom_password: '',
-//         description: '',
-//     });
-//     const token = localStorage.getItem('jwtToken'); // קבלת הטוקן מה־localStorage
-//     useEffect(() => {
-
-//         // if (currentMeeting && new Date(currentMeeting.end_time) < new Date()) {
-//         axios.post(`http://localhost:3001/api/zoom/`, {}, {
-//             // headers: {
-//             //     Authorization: `Bearer ${token}`,
-//             // },
-//         })
-//             .then(response => {
-//                 const nextMeeting = response.data.data;
-//                 const now = new Date();
-//                 console.log('nextMeeting', nextMeeting);
-//                 // if (!currentMeeting || now >= new Date(currentMeeting.end_time)) {
-//                     setCurrentMeeting({ ...nextMeeting });
-//                 // }
-//             })
-//             .catch(error => {
-//                 console.error('בעיה בקבלת הפגישה:', error);
-//             });
-//         // }
-//     }, []);
-//     return (
-//         <>
-//             {currentMeeting && Object.values(currentMeeting).some(value => value !== null && value !== undefined && value !== '') ?
-//                 (
-//                     <div>
-//                         <h2>הפגישה הבאה:</h2>
-//                         {currentMeeting.title && <p> Title{currentMeeting.title}</p>}
-//                         {currentMeeting.start_time && <p>{currentMeeting.start_time} Start time of Meeting</p>}
-//                         {currentMeeting.end_time && <p>{currentMeeting.end_time}</p>}
-//                         {currentMeeting.description && <p>{currentMeeting.description}</p>}
-//                         {currentMeeting.zoom_join_url &&
-//                             <button onClick={() => window.open(currentMeeting.zoom_join_url, '_blank')}>join the meeting</button>
-//                         }                    </div>
-//                 ) : (
-//                     <div>
-//                         <h2>אין פגישה להצגה כרגע</h2>
-//                     </div>
-//                 )
-//             }
-
-//         </>
-//     );
-// }
-
-// export default MeetingComponent;
 import axios from 'axios';
 import { useEffect, useState } from 'react';
+import { Button } from '../tempSH/button';
+import { useEvents, Meeting } from '../contexts/EventContext';
 
 
-interface Meeting {
-  title: string;
-  start_time: string;
-  end_time: string;
-  zoom_join_url: string;
-  zoom_password: string;
-  description: string;
-}
 
 function MeetingComponent() {
-  const [currentMeeting, setCurrentMeeting] = useState<Meeting | null>(null);
 
-  const token = localStorage.getItem('jwtToken');
+  const allEvents: Meeting[] = useEvents().allEvents;
+  const [currentIndex, setCurrentIndex] = useState<number>(0);
+  const [currentMeeting, setCurrentMeeting] = useState<Meeting>(allEvents[currentIndex]);
+  const [isButtonEnabled, setButtonEnabled] = useState<boolean>(false);
+
   const getNextMeeting = () => {
-    axios
-      .post(
-        'http://localhost:3001/api/zoom/',
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      )
-      .then((response) => {
-        const nextMeeting: Meeting = response.data.data;
-        if (nextMeeting) {
-          setCurrentMeeting(nextMeeting);
-        }
-      })
-      .catch((error) => {
-        console.error('בעיה בקבלת הפגישה:', error);
-      });
+    debugger
+    setCurrentIndex(() => currentIndex + 1);
+    setCurrentMeeting({ ...allEvents[currentIndex] });
   }
-
   useEffect(() => {
+    const checkMeetingTime = () => {
+      const now = new Date();
+      const startTime = new Date(currentMeeting.start_time);
+      const oneHourBefore = new Date(startTime.getTime() - 60 * 60 * 1000); // שעה לפני
 
-  }, []);
+      setButtonEnabled(now >= oneHourBefore);
+    };
+
+    checkMeetingTime();
+
+    // בדוק שוב כל 60 שניות
+    const interval = setInterval(checkMeetingTime, 60000);
+    return () => clearInterval(interval);
+  }, [currentMeeting.start_time]);
+
 
   const hasMeeting =
     currentMeeting &&
     Object.values(currentMeeting).some((value) => value !== null && value !== '');
-
   return (
-    
     <div style={styles.container}>
-      <button style={styles.button} onClick={getNextMeeting} > next meeting</button>
+      <Button variant="ghost" className="text-foreground transition-colors" onClick={() => getNextMeeting()}>
+        Next Meeting
+      </Button>
+      {/* <button style={styles.narrowButton} onClick={getNextMeeting}>Next Meeting</button> */}
       {hasMeeting ? (
         <div style={styles.card}>
-          <h2 style={styles.header}>📅 next Meeting</h2>
-
-          {currentMeeting?.title && <p><strong>title:</strong> {currentMeeting.title}</p>}
-          {currentMeeting?.start_time && <p><strong>start:</strong> {formatDate(currentMeeting.start_time)}</p>}
-          {currentMeeting?.end_time && <p><strong>end:</strong> {formatDate(currentMeeting.end_time)}</p>}
-          {currentMeeting?.description && <p><strong>description:</strong> {currentMeeting.description}</p>}
-
+          <h2 style={styles.header}>📅 Next Meeting</h2>
+          {currentMeeting?.title && <p><strong>Title:</strong> {currentMeeting.title}</p>}
+          {currentMeeting?.start_time && <p><strong>Start:</strong> {formatDate(currentMeeting.start_time)}</p>}
+          {currentMeeting?.end_time && <p><strong>End:</strong> {formatDate(currentMeeting.end_time)}</p>}
+          {currentMeeting?.description && <p><strong>Description:</strong> {currentMeeting.description}</p>}
           {currentMeeting?.zoom_join_url && (
-            <button
+
+            <Button
               onClick={() => window.open(currentMeeting.zoom_join_url, '_blank')}
-              style={styles.button}
+              variant="ghost" className="text-foreground transition-colors"
+              disabled={!isButtonEnabled}
             >
-              join the meeting
-            </button>
+              Join the Meeting
+
+            </Button>
           )}
         </div>
       ) : (
         <div style={styles.card}>
-          <h2 style={styles.header}>click "next meeting" to see the next meeting</h2>
+          <h2 style={styles.header}>Click "Next Meeting" to see the next meeting</h2>
         </div>
       )}
     </div>
   );
 }
 
-// 🕒 עיבוד תאריך
+// Date formatting function
 function formatDate(dateStr: string): string {
   const date = new Date(dateStr);
-  return date.toLocaleString('he-IL', {
+  return date.toLocaleString('en-US', {
     weekday: 'short',
     day: '2-digit',
     month: '2-digit',
@@ -146,39 +83,56 @@ function formatDate(dateStr: string): string {
   });
 }
 
-// 🎨 עיצוב
+// Styles
 const styles: { [key: string]: React.CSSProperties } = {
   container: {
     padding: '2rem',
     fontFamily: 'sans-serif',
     direction: 'ltr',
     textAlign: 'left',
-    color: '#222',
-    backgroundColor: '#fff',
+    color: '#FFFFFF',
+    backgroundColor: '#003366',
+    height: '100vh',
+    display: 'flex',
+    flexDirection: 'column',
     alignItems: 'center',
+    justifyContent: 'center',
   },
   card: {
-    backgroundColor: '#f9f9f9',
-    padding: '1.5rem',
+    backgroundColor: '#003366',
+    color: '#FFFFFF',
+    border: '1px solid #FF69B4',
     borderRadius: '8px',
     maxWidth: '500px',
     margin: '0 auto',
-    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+    padding: '1.5rem',
+    boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
   },
   header: {
     marginBottom: '1rem',
-    color: '#333',
+    color: '#FF69B4',
+  },
+  narrowButton: {
+    marginTop: '1rem',
+    padding: '0.5rem 1rem', // Adjusted padding for a narrower button
+    backgroundColor: '#FF69B4',
+    color: '#fff',
+    border: '1px solid #FF69B4',
+    borderRadius: '6px',
+    cursor: 'pointer',
+    width: 'auto', // Set to auto for a narrower fixed width
   },
   button: {
     marginTop: '1rem',
     padding: '0.75rem 1.5rem',
-    backgroundColor: '#007bff',
+    backgroundColor: '#FF69B4',
     color: '#fff',
-    border: 'none',
+    border: '1px solid #FF69B4',
     borderRadius: '6px',
     cursor: 'pointer',
-    alignItems: 'center',
+    width: '100%', // Full width for buttons
   },
 };
 
 export default MeetingComponent;
+
