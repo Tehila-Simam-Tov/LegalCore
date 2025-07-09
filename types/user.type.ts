@@ -11,6 +11,8 @@ export interface User {
   id: string;
   email: string;
   googleId: string;
+   username: string,         
+  password_hash: string
   role: UserRole;
   createdAt: Date;
   updatedAt: Date;

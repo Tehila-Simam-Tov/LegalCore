@@ -36,6 +36,12 @@ import { KnowledgeHubPage } from '../components/KnowledgeHubPage';
 import { AddArticlePage } from '../components/AddArticlePage';
 import { EditArticlePage } from '../components/EditArticlePage';
 import ArticlePage from '../components/ArticlePage';
+// import MainFormCeateProfile from '../features/profile/MainFormCeateProfile'; 
+// import MainForm from '../features/profile/MainForm'; // 
+import Acclerator from '../components/Accelerator';
+import { Zoom } from '@mui/material';
+import MeetingComponent from '../components/Zoom';
+
 /*
 import ContributeFunding from "../pages/Contribute/ContributeFunding";
 import ContributionSection from '../components/ContributionSection';
@@ -58,7 +64,9 @@ export default function AppRoutes() {
         <Route path="/treaty" element={<ATJTreaty />} />
         <Route path="/" element={<App />} />
 
-
+<Route path='/accelerator'  element={<Acclerator/>}></Route>
+// Pass an empty array or the correct meetings data as a prop
+<Route path='/zoom' element={<MeetingComponent  />}></Route>
         <Route path="/signup" element={<SignupForm />} />
         <Route path="/login" element={<LoginForm />} />
         <Route path="/reset-password" element={<ResetPasswordForm />} />
@@ -72,7 +80,7 @@ export default function AppRoutes() {
         {/* <Route path="/contact" element={<EmailContactForm />} /> */}
         <Route path="/contribute/:type" element={<DynamicFormPage />} />
         <Route path="/Form/:type" element={<DynamicFormPage />} />
-        <Route path='/stakeholders-directory' element={<MainForm />} />
+        {/* <Route path='/stakeholders-directory' element={<MainFormCeateProfile />} /> */}
         <Route path='/coming-soon' element={<ComingSoon />} />
 
        { /* <Route path="/signup" element={<SignupForm />} />

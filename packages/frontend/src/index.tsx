@@ -6,6 +6,7 @@ import reportWebVitals from './reportWebVitals';
 import { BrowserRouter } from 'react-router-dom';
 import AppRoutes from './routes/AppRoutes'; 
 import 'bootstrap-icons/font/bootstrap-icons.css';
+import { EventsProvider } from './contexts/EventContext';
 // import TreatySignRouts from './routes/TreatySignRouts';
 
 
@@ -15,10 +16,15 @@ const root = ReactDOM.createRoot(
 );
 root.render(
   <React.StrictMode>
+    <EventsProvider>
     <BrowserRouter>
       <AppRoutes /> 
-      {/* <TreatySignRouts/>  */}
+     
+          {/* <TreatySignRouts/>  */}
+       
+            
     </BrowserRouter>
+    </EventsProvider>
   </React.StrictMode>
 );
 

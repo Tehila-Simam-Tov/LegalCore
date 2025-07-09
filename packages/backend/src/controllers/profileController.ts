@@ -1,62 +1,130 @@
 import { Request, Response } from 'express';
 import * as profileService from '../services/profileService';
 import { Profile } from '@base-project/shared/src/models/Profile';
+import { validateProfile } from '../validators/profileValidation';
 
-// ✅ עדכון פרופיל – מזהה לבד אם יש טוקן או לא
+/**
+ * ✅ Update user profile
+ * עדכון פרופיל – מזהה לבד אם יש טוקן או לא
+ * 
+ * HTTP Statuses:
+ * 200 OK - ✅ העדכון בוצע בהצלחה
+ * 400 Bad Request - ❌ נתונים שגויים בבקשה
+ * 500 Internal Server Error - ❌ שגיאת שרת
+ */
+// 
+/**
+ * ✅ Update user profile
+ * עדכון פרופיל – מזהה לבד אם יש טוקן או לא
+ *
+ * HTTP Statuses:
+ * 200 OK - ✅ העדכון בוצע בהצלחה
+ * 400 Bad Request - ❌ שדות חסרים
+ * 404 Not Found - ❌ המשתמש לא נמצא
+ * 500 Internal Server Error - ❌ שגיאת שרת
+ */
+
+
 export const update = async (req: Request, res: Response) => {
   try {
     const userId = req.params.id || req.body.user_id;
+
+    // Check if userId is provided
+    // בדיקה אם נשלח userId
     if (!userId) {
-      return res.status(400).json({ success: false, message: "Missing userId" });
+      return res.status(400).json({ success: false, message: "Missing userId" }); // 400
     }
 
     const updateData: Partial<Profile> = req.body;
     const accessToken = req.headers.authorization?.split(' ')[1];
 
-    if (accessToken) {
-      await profileService.updateProfileUser(userId, updateData, accessToken);
-    } else {
-      await profileService.updateProfileAdmin(userId, updateData);
+    try {
+      // Update via token or admin
+      // עדכון דרך משתמש רגיל או אדמין
+      if (accessToken) {
+        await profileService.updateProfileUser(userId, updateData, accessToken);
+      } else {
+        await profileService.updateProfileAdmin(userId, updateData);
+      }
+    } catch (err: any) {
+      // User not found
+      // המשתמש לא נמצא
+      if (err?.message?.toLowerCase().includes("not found")) {
+        return res.status(404).json({ success: false, message: "User not found" }); // 404
+      }
+      throw err;
     }
 
-    res.status(200).json({ success: true });
+    return res.status(200).json({ success: true }); // 200 OK
   } catch (err) {
     console.error('❌ Error in update:', err);
-    res.status(500).json({ success: false, error: 'Failed to update profile' });
+    return res.status(500).json({ success: false, error: 'Failed to update profile' }); // 500
   }
 };
-
-// ✅ מחיקת פרופיל – גם עם טוקן או עם מפתח שירות
+/**
+ * ✅ Delete user profile
+ * מחיקת פרופיל – גם עם טוקן או עם מפתח שירות
+ *
+ * HTTP Statuses:
+ * 200 OK - ✅ נמחק בהצלחה
+ * 400 Bad Request - ❌ שדות חסרים
+ * 404 Not Found - ❌ המשתמש לא נמצא
+ * 500 Internal Server Error - ❌ שגיאת שרת
+ */
 export const remove = async (req: Request, res: Response) => {
   try {
     const userId = req.params.id;
+
+    // Check if userId is provided
+    // בדיקה אם נשלח userId
     if (!userId) {
-      return res.status(400).json({ success: false, message: "Missing userId" });
+      return res.status(400).json({ success: false, message: "Missing userId" }); // 400
     }
 
     const accessToken = req.headers.authorization?.split(' ')[1];
 
-    if (accessToken) {
-      await profileService.deleteProfileUser(userId, accessToken);
-    } else {
-      await profileService.deleteProfileAdmin(userId);
+    try {
+      // Delete via token or admin
+      // מחיקה דרך משתמש רגיל או אדמין
+      if (accessToken) {
+        await profileService.deleteProfileUser(userId, accessToken);
+      } else {
+        await profileService.deleteProfileAdmin(userId);
+      }
+    } catch (err: any) {
+      // User not found
+      // המשתמש לא נמצא
+      if (err?.message?.toLowerCase().includes("not found")) {
+        return res.status(404).json({ success: false, message: "User not found" }); // 404
+      }
+      throw err;
     }
 
-    res.status(200).json({ success: true });
+    return res.status(200).json({ success: true }); // 200 OK
   } catch (err) {
     console.error('❌ Error in remove:', err);
-    res.status(500).json({ success: false, error: 'Failed to delete profile' });
+    return res.status(500).json({ success: false, error: 'Failed to delete profile' }); // 500
   }
 };
 
-// ✅ שליפת פרופיל לפי user_id – גם עם טוקן וגם Admin
+
+/**
+ * ✅ Get user profile by ID
+ * שליפת פרופיל לפי user_id – גם עם טוקן וגם Admin
+ * 
+ * HTTP Statuses:
+ * 200 OK - ✅ הפרופיל נשלף בהצלחה
+ * 400 Bad Request - ❌ חסר user_id
+ * 404 Not Found - ❌ המשתמש לא נמצא
+ * 500 Internal Server Error - ❌ שגיאת שרת
+ */
 export const getById = async (req: Request, res: Response) => {
   try {
     const userId = req.params.user_id || req.params.id;
     const accessToken = req.headers.authorization?.split(' ')[1];
 
     if (!userId) {
-      return res.status(400).json({ success: false, message: "Missing userId" });
+      return res.status(400).json({ success: false, message: "Missing userId" }); // 400
     }
 
     let profile: Profile | null = null;
@@ -68,35 +136,57 @@ export const getById = async (req: Request, res: Response) => {
     }
 
     if (!profile) {
-      return res.status(404).json({ success: false, message: 'Profile not found' });
+      return res.status(404).json({ success: false, message: 'Profile not found' }); // 404
     }
 
-    return res.status(200).json({ success: true, data: profile });
+    return res.status(200).json({ success: true, data: profile }); // 200
   } catch (error) {
     console.error('❌ Error in getById:', error);
-    return res.status(500).json({ success: false, message: 'Server error' });
+    return res.status(500).json({ success: false, message: 'Server error' }); // 500
   }
 };
 
-// ✅ שליפת כל הפרופילים – ADMIN בלבד
+/**
+ * ✅ Get all profiles (Admin only)
+ * שליפת כל הפרופילים – ADMIN בלבד
+ * 
+ * HTTP Statuses:
+ * 200 OK - ✅ רשימת הפרופילים נשלפה בהצלחה
+ * 500 Internal Server Error - ❌ שגיאת שרת
+ */
 export const getAll = async (_req: Request, res: Response) => {
   try {
     const profiles = await profileService.getAllProfilesAdmin();
-    return res.status(200).json({ success: true, data: profiles });
+    return res.status(200).json({ success: true, data: profiles }); // 200
   } catch (error) {
     console.error('❌ Error in getAll:', error);
-    return res.status(500).json({ success: false, message: 'Failed to fetch profiles' });
+    return res.status(500).json({ success: false, message: 'Failed to fetch profiles' }); // 500
   }
 };
 
-
+/**
+ * ✅ Create user profile
+ * יצירת פרופיל – גם עם טוקן וגם Admin
+ * 
+ * HTTP Statuses:
+ * 201 Created - ✅ פרופיל נוצר בהצלחה
+ * 400 Bad Request - ❌ שדות חסרים / לא תקינים
+ * 409 Conflict - ❌ כתובת מייל כבר קיימת
+ * 500 Internal Server Error - ❌ שגיאת שרת
+ */
 export const create = async (req: Request, res: Response) => {
   try {
-    const profileData: Partial<Profile> = req.body;
+  // const { valid, errors } = validateProfile(req.body);
 
-    // if (!profileData?.user_id) {
-    //   return res.status(400).json({ success: false, message: "Missing user_id" });
-    // }
+  // if (!valid) {
+  //   console.log('❌ Validation errors:', errors);
+  //   return res.status(400).json({
+  //     error: "Validation failed",
+  //     errors: errors,
+  //   });
+    
+  // }
+    const profileData: Partial<Profile> = req.body;
 
     const accessToken = req.headers.authorization?.split(' ')[1];
 
@@ -106,9 +196,15 @@ export const create = async (req: Request, res: Response) => {
       await profileService.createProfileAdmin(profileData);
     }
 
-    return res.status(201).json({ success: true });
-  } catch (err) {
-    console.error('❌ Error creating profile:', err);
-    return res.status(500).json({ success: false, message: 'Failed to create profile' });
+    return res.status(201).json({ success: true }); // 201
+  } catch (err: any) {
+    console.error('❌ Error creating profile:', err , err.stack);
+    // דוגמה: כתובת מייל כבר קיימת
+    if (err?.code === 'EMAIL_EXISTS') {
+      return res.status(409).json({ success: false, message: 'Email already exists' }); // 409
+    }
+
+    return res.status(500).json({ success: false, message: 'Failed to create profile' }); // 500
   }
 };
+
