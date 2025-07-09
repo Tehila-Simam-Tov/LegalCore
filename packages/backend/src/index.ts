@@ -1,8 +1,16 @@
 import dotenv from 'dotenv';
 
+
+
+
+// Load environment variables
+
+
+import  EmailContactFrmRouter  from './routes/EmailContactFormRouter'; 
+import faqRouter from './routes/faqRouter';
 dotenv.config();
 
-process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0'; // 🚨 רק לפיתוח!
+process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0'; // 🚨 רק לפיתוח
 
 import express from 'express';
 import cors from 'cors';
@@ -29,10 +37,16 @@ import profileSearchRoutes from './routes/profileSearchRoutes';
 
 //import path from 'path';
  import uploadFileRoutes from './routes/uploadFile'; // Import the upload file routes
+
+
+
+
 import  EmailContactFormService  from './services/EmailContactFormService'; // Import the contact service
+
 //נאוה מוסיפה בשביל איפוס סיסמא
 import resetRoutes from './routes/resetRoutes';
 import FormsRouter from './routes/Forms.routes';
+
 
 
 import zoomRoutes from './routes/zoom.routes'; // Import the zoom routes  
@@ -52,16 +66,25 @@ app.use(cors({
 
 // ⬅️ השורה החשובה שהוספנו
 app.use(express.json());
-
+app.use('/api/forms',formsRouter)
 // Routes
 app.use('/api/health', healthRoutes);
+
+
+app.use('/api/faqs', faqRouter);
+
 app.use('/api/uploadFile', uploadFileRoutes);
 app.use('/api/users', usersRoutes); // הרשמה, התחברות, איפוס סיסמא
+
 app.use('/api/contribution', contributionRoutes);
+
+app.use('/api/contact', EmailContactFrmRouter)
+
 
 // חיבור הראוטים של הרשמה לאירועים לנתיב /api/eventsregistration
 //** */
 app.use('/api/eventsregistration', eventRegistrationRouter);
+
 
 //** */
 // חיבור הראוטים של האימות לנתיב /auth

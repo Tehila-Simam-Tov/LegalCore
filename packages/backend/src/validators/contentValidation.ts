@@ -16,7 +16,9 @@ export function validateContent(body: any): { valid: boolean; errors?: string[] 
   if (!allowedStatus.includes(body.status)) errors.push('Invalid status');
 
   if (!body.authorId || typeof body.authorId !== 'string') errors.push('Missing authorId');
-  if (!Array.isArray(body.tags)) errors.push('Tags must be an array');
+  if (!Array.isArray(body.tags) || body.tags.length === 0) {
+    errors.push('At least one tag is required');
+  }
   if (typeof body.metadata !== 'object') errors.push('Invalid metadata');
 
   return { valid: errors.length === 0, errors };
