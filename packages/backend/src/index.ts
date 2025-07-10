@@ -77,7 +77,7 @@ app.use('/api/users', usersRoutes);//בשביל הרשמה התחברות ואי
 
 app.use('/api/faqs', faqRouter);
 
-app.use('/api/uploadFile', uploadFileRoutes);
+// app.use('/api/uploadFile', uploadFileRoutes);
 app.use('/api/users', usersRoutes); // הרשמה, התחברות, איפוס סיסמא
 
 app.use('/api/contribution', contributionRoutes);
