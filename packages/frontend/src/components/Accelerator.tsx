@@ -3,6 +3,8 @@ import { Button } from '../tempSH/button';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { Meeting, useEvents } from '../contexts/EventContext';
+import EventModal from '../features/event/EventModal';
+
 // פונקציה של פורמט של שעה
 function formatDate(dateStr: string): string {
     const date = new Date(dateStr);
@@ -15,6 +17,7 @@ function formatDate(dateStr: string): string {
     });
 }
 const Acclerator = () => {
+    const [isModalOpen, setModalOpen] = useState(false);
     const [currentMeeting, setCurrentMeeting] = useState<Meeting | null>(null);//פגישה נוכחית
     const token = localStorage.getItem('jwtToken');//טוקן לאימות המשתמש הנוכחי
     const allEvents: Meeting[] = useEvents().allEvents;//שליפה מהקונטקסט
@@ -100,12 +103,16 @@ const Acclerator = () => {
                         </Button>
                     </Link>
                     <br />
-                    <Link to="/">
-                        <Button variant="ghost" className="text-foreground transition-colors">
+                    {/* <Link to="/"> */}
+                        <Button variant="ghost" className="text-foreground transition-colors" onClick={() => setModalOpen(true)}>
                             Access Past Recordings
                         </Button>
-                    </Link>
+                    {/* </Link> */}
                 </div>
+            {isModalOpen&&<EventModal
+                isOpen={isModalOpen}
+                onClose={() => setModalOpen(false)}
+            />}
             </div>
         </>
     );
