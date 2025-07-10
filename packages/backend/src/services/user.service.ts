@@ -711,7 +711,7 @@ export async function loginUser(email: string, password: string): Promise<{
         updates.failed_login_attempts = 0; // איפוס מונה
         errorMsg = "Your account has been temporarily blocked due to multiple requests\nPlease try again in 05:00";
         attemptsLeft = 0;
-      }
+      }//
 
       // עדכון ב-db
       await supabase
