@@ -14,7 +14,6 @@ process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0'; // 🚨 רק לפיתוח
 
 import express from 'express';
 import cors from 'cors';
-import path from 'path';
 
 import scrollRoutes from './routes/scroll';
 import draftRoutes from './routes/draft';// Import the draft routes
@@ -77,7 +76,7 @@ app.use('/api/users', usersRoutes);//בשביל הרשמה התחברות ואי
 
 app.use('/api/faqs', faqRouter);
 
-app.use('/api/uploadFile', uploadFileRoutes);
+// app.use('/api/uploadFile', uploadFileRoutes);
 app.use('/api/users', usersRoutes); // הרשמה, התחברות, איפוס סיסמא
 
 app.use('/api/contribution', contributionRoutes);
