@@ -2,34 +2,25 @@
 import { todo } from 'node:test';
 import {supabase} from '../services/supabaseClient'
 import { Request, Response } from 'express';
+import { AddDonation } from '@base-project/shared/src/models/donations';
 
 
 
 // קונטרולר להוספת תרומה
-export const addDonation = async (req: Request, res: Response) => {
+export const addDonation = async (req:Request, res: Response) => {
   try {
-    const {  amount, currency,timestamp, type,status, payment_provider_id, metadata,is_anonymous,donor_email,
-      donor_name } = req.body;
+    const add= req.body;
   console.log(
-      "amount:", amount,
-      "currency:", currency,
-      "timestamp:", timestamp,
-      "type:", type,
-      "status:", status,
-      "payment_provider_id:", payment_provider_id,
-      "metadata:", metadata,
-      "is_anonymous:", is_anonymous,
-      "donor_email:", donor_email,
-      "donor_name:", donor_name
+      add
   );
       // בדיקת קיום תורם  
       let donor_id = null;
-      if (donor_email || donor_name || is_anonymous) {    
+      if (add.donor_email || add.donor_name || add.is_anonymous) {    
           //חיפוש תורם לפי דוא"ל 
           const { data: donorData, error: donorError } = await supabase
               .from('donors')
               .select('donor_id')
-              .eq('donor_email', donor_email)
+              .eq('donor_email', add.donor_email)
               .maybeSingle()
       
           if (donorError) {
@@ -41,16 +32,16 @@ export const addDonation = async (req: Request, res: Response) => {
               donor_id = donorData.donor_id;
           } else {
               //בדיקה האם שדות החובה של התורם מלאים
-              if((!donor_email||!donor_name)&&!is_anonymous){
+              if((!add.donor_email||!add.donor_name)&&!add.is_anonymous){
               const missingFields = [];
-              if (!donor_email) missingFields.push('donor_email');
-              if (!donor_name) missingFields.push('donor_name');
+              if (!add.donor_email) missingFields.push('add.donor_email');
+              if (!add.donor_name) missingFields.push('add.donor_name');
               return res.status(400).json({ error: `Missing required donor information: ${missingFields.join(' and ')} is required unless the donor is anonymous.` });
               }
               // אם לא נמצא תורם, ניצור אחד חדש
               const { data: newDonor, error: newDonorError } = await supabase
               .from('donors')
-              .insert([{ donor_name: donor_name, donor_email: donor_email, is_anonymous }])
+              .insert([{ donor_name: add.donor_name, donor_email: add.donor_email, is_anonymous:add.is_anonymous }])
               .select('donor_id')
               .single();
       
@@ -69,11 +60,11 @@ export const addDonation = async (req: Request, res: Response) => {
   //הוספת תרומה עם פרטי התורם
   // בדיקת שדות חובה
   const requiredFields = [
-    { key: 'amount', value: amount },
-    { key: 'currency', value: currency },
-    { key: 'type', value: type },
-    { key: 'status', value: status },
-    { key: 'payment_provider_id', value: payment_provider_id }
+    { key: 'amount', value: add.amount },
+    { key: 'currency', value: add.currency },
+    { key: 'type', value: add.type },
+    
+    
   ];
   const missing = requiredFields.filter(f => f.value === null || f.value === undefined);
   if (missing.length > 0) {
@@ -83,13 +74,10 @@ export const addDonation = async (req: Request, res: Response) => {
    const { data, error } = await supabase
         .from('donations')
         .insert([{  donor_id,
-      amount,
-      currency,
-      timestamp,
-      type,
-      status,
-      payment_provider_id,
-      metadata,
+      amount:add.amount,
+      currency:add.currency,
+      type:add.type,
+      metadata: add.metadata,
       }]);
   
       if (error) {
