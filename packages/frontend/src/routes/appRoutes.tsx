@@ -51,6 +51,11 @@ import ComingSoon from '../components/ComingSoon'; // ייבוא רכיב Coming
 import DynamicContributeFormPage from '../pages/Contribute/DynamicContributeFormPage';
 import ContributeLanding from '../pages/Contribute/ContributeLanding';
 */
+
+
+import ProfilesPage from '../features/profile/ProfilesPage';
+
+
 export default function AppRoutes() {
   return (
     <>
@@ -96,6 +101,7 @@ export default function AppRoutes() {
         <Route path="/article/:id" element={<ArticlePage />} />
         <Route path="/add-content-type" element={<AddContentTypeSelector />} />
         <Route path="/add-link-or-document" element={<AddLinkOrDocumentPage />} />
+        <Route path='/stakeholders-directory' element={<ProfilesPage />} />
       </Routes>
       <Footer />
     </>
