@@ -64,9 +64,9 @@ export default function AppRoutes() {
         <Route path="/treaty" element={<ATJTreaty />} />
         <Route path="/" element={<App />} />
 
-<Route path='/accelerator'  element={<Acclerator/>}></Route>
+        <Route path='/accelerator' element={<Acclerator />}></Route>
 // Pass an empty array or the correct meetings data as a prop
-<Route path='/zoom' element={<MeetingComponent  />}></Route>
+        <Route path='/zoom' element={<MeetingComponent />}></Route>
         <Route path="/signup" element={<SignupForm />} />
         <Route path="/login" element={<LoginForm />} />
         <Route path="/reset-password" element={<ResetPasswordForm />} />
@@ -83,13 +83,13 @@ export default function AppRoutes() {
         {/* <Route path='/stakeholders-directory' element={<MainFormCeateProfile />} /> */}
         <Route path='/coming-soon' element={<ComingSoon />} />
 
-       { /* <Route path="/signup" element={<SignupForm />} />
+        { /* <Route path="/signup" element={<SignupForm />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/reset-password" element={<ResetPasswordForm />} />
         <Route path="/logout" element={<Logout />} /> {/* 👈 הוספה */}
         <Route path="/contribute/funding" element={<ContributeFunding />} />
         <Route path="/signUp" element={<RegisterPage />} /> {/* 👈 הוספה */}
-       {/*} <Route path='/stakeholders-directory' element={<MainForm />} />
+        {/*} <Route path='/stakeholders-directory' element={<MainForm />} />
         <Route path='/coming-soon' element={<ComingSoon />} />
         <Route path="/contribute" element={<ContributeLanding />} />
         <Route path="/contribute/:type" element={<DynamicContributeFormPage />} /> */}
