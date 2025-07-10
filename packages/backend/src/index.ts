@@ -14,7 +14,6 @@ process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0'; // 🚨 רק לפיתוח
 
 import express from 'express';
 import cors from 'cors';
-import path from 'path';
 
 import scrollRoutes from './routes/scroll';
 import draftRoutes from './routes/draft';// Import the draft routes

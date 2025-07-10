@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ContentItem } from '@base-project/shared/src/models/Content';
+import { ContentItem } from '@base-project/shared';
 import { getAllContent } from '../services/contentServise';
 import { Button } from '../components/UI/Button/button';
 
@@ -95,9 +95,9 @@ const ArticlePage: React.FC = () => {
 
         <h1 className="text-3xl font-bold text-primary mb-4 break-words">{article.title}</h1>
 
-        {article.publishedAt && (
+        {article.publishedat && (
           <p className="text-sm text-gray-400 mb-5">
-            Published on: {new Date(article.publishedAt).toLocaleDateString()}
+            Published on: {new Date(article.publishedat).toLocaleDateString()}
           </p>
         )}
 
@@ -125,13 +125,13 @@ const ArticlePage: React.FC = () => {
         {/* קופסת פרטים נוספים עם פדינג ושבירת שורות */}
         <div className="bg-background p-4 rounded-md border border-primary/30 mb-6 text-sm break-words whitespace-pre-wrap space-y-2">
           <h3 className="text-lg font-semibold text-primary mb-2">Additional Info</h3>
-          <p><strong className="text-white">Category:</strong> {article.category}</p>
-          <p><strong className="text-white">Type:</strong> {article.type}</p>
-          <p><strong className="text-white">Status:</strong> {article.status}</p>
+          <p><strong className="text-white">Category:</strong> {article.categoryid}</p>
+          {/* <p><strong className="text-white">Type:</strong> {article.type}</p>
+          <p><strong className="text-white">Status:</strong> {article.status}</p> */}
           <p><strong className="text-white">Language:</strong> {article.metadata.language}</p>
         </div>
 
-        {article.downloadUrl && (
+        {/* {article.downloadUrl && (
           <a
             href={article.downloadUrl}
             target="_blank"
@@ -140,9 +140,9 @@ const ArticlePage: React.FC = () => {
           >
             Download File
           </a>
-        )}
+        )} */}
 
-        {article.externalUrl && (
+        {/* {article.externalUrl && (
           <a
             href={article.externalUrl}
             target="_blank"
@@ -151,7 +151,7 @@ const ArticlePage: React.FC = () => {
           >
             View External Source
           </a>
-        )}
+        )} */}
       </div>
     </div>
   );
