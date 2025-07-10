@@ -3,6 +3,9 @@ import { getAllContent, deleteContent } from '../services/contentServise';
 import { ContentItem } from '@base-project/shared/src/models/Content';
 import { Button } from '../components/UI/Button/button';
 import { useNavigate } from 'react-router-dom';
+import { PencilLine, Trash2 } from "lucide-react"; // למעלה בקובץ
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../components/UI/tooltip";
+
 
 const LoadingDots: React.FC = () => {
     return (
@@ -120,7 +123,7 @@ export const KnowledgeHubPage: React.FC = () => {
                         <div className="text-sm flex flex-col gap-1 mb-4 text-gray-200 break-words whitespace-pre-wrap">
                             <span>
                                 <span className="text-white font-semibold">Category:</span> {item.categoryid
-}
+                                }
                             </span>
                             <span>
                                 <span className="text-white font-semibold">Type:</span> {item.typeid}
@@ -131,40 +134,90 @@ export const KnowledgeHubPage: React.FC = () => {
                         </div>
 
                         <div className="flex justify-between items-center mt-auto">
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => navigate(`/article/${item.id}`)}
-                                className="text-white px-2 flex items-center"
-                            >
-                                <span className="font-medium text-sm">Read More</span>
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="ml-1 w-4 h-4"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                    strokeWidth={2}
-                                >
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M18 13v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6m3-3h6m0 0v6m0-6L10 14" />
-                                </svg>
-                            </Button>
+                            <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => navigate(`/article/${item.id}`)}
+                                            className="text-white px-2 flex items-center"
+                                        >
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                className="w-5 h-5"  // טיפה יותר גדול
+                                                fill="none"
+                                                viewBox="0 0 24 24"
+                                                stroke="currentColor"
+                                                strokeWidth={2}
+                                            >
+                                                <path
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    d="M18 13v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6m3-3h6m0 0v6m0-6L10 14"
+                                                />
+                                            </svg>
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent
+                                        side="bottom"
+                                        sideOffset={6}
+                                        className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
+                                    >
+                                        Read More
+                                    </TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+
+
+
                             <div className="flex gap-2">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => navigate(`/edit-article/${item.id}`)}
-                                >
-                                    Edit
-                                </Button>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    style={{ color: '#fff' }}
-                                    onClick={() => handleDelete(item.id)}
-                                >
-                                    Delete
-                                </Button>
+                                <div className="flex gap-2">
+                                    <TooltipProvider>
+                                        <div className="flex gap-2">
+                                            {/* Edit Icon with Tooltip */}
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        onClick={() => navigate(`/edit-article/${item.id}`)}
+                                                    >
+                                                        <PencilLine className="w-5 h-5 text-white" />
+                                                    </Button>
+                                                </TooltipTrigger>
+                                                <TooltipContent
+                                                    side="bottom"
+                                                    sideOffset={6}
+                                                    className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
+                                                >
+                                                    Edit
+                                                </TooltipContent>
+                                            </Tooltip>
+
+                                            {/* Delete Icon with Tooltip */}
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        onClick={() => handleDelete(item.id)}
+                                                    >
+                                                        <Trash2 className="w-5 h-5 text-white" />
+                                                    </Button>
+                                                </TooltipTrigger>
+                                                <TooltipContent
+                                                    side="bottom"
+                                                    sideOffset={6}
+                                                    className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
+                                                >
+                                                    Delete
+                                                </TooltipContent>
+                                            </Tooltip>
+                                        </div>
+                                    </TooltipProvider>
+
+                                </div>
                             </div>
                         </div>
                     </div>

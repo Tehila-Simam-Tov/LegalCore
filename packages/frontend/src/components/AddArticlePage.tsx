@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import {
   Form,
@@ -7,10 +8,18 @@ import {
   FormControl,
   FormMessage,
   FormField,
-} from "../components/UI/Forms/forms"; // Adjust this import path to your actual location
+} from "../components/UI/Forms/forms";
 import { Input } from "../components/UI/Input/input";
 import { Button } from "../components/UI/Button/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../components/UI/tooltip";
+import { ChevronLeft } from "lucide-react";
 
+// enums
 export enum ContentCategory {
   RESEARCH_PAPERS = "research_papers",
   INDUSTRY_NEWS = "industry_news",
@@ -18,13 +27,11 @@ export enum ContentCategory {
   TOOLKITS_GUIDES = "toolkits_guides",
   WEBINARS = "webinars",
 }
-
 export enum ContentStatus {
   DRAFT = "draft",
   PUBLISHED = "published",
   ARCHIVED = "archived",
 }
-
 export enum ContentType {
   ARTICLE = "article",
   LINK = "link",
@@ -44,6 +51,7 @@ type FormValues = {
 };
 
 export const AddArticlePage: React.FC = () => {
+  const navigate = useNavigate();
   const form = useForm<FormValues>({
     defaultValues: {
       category: ContentCategory.RESEARCH_PAPERS,
@@ -67,10 +75,7 @@ export const AddArticlePage: React.FC = () => {
       .map((t) => t.trim())
       .filter(Boolean);
 
-    const newArticle = {
-      ...data,
-      tags: tagsArray,
-    };
+    const newArticle = { ...data, tags: tagsArray };
 
     try {
       const response = await fetch("/api/content", {
@@ -79,9 +84,7 @@ export const AddArticlePage: React.FC = () => {
         body: JSON.stringify(newArticle),
       });
 
-      if (!response.ok) {
-        throw new Error("Failed to create content");
-      }
+      if (!response.ok) throw new Error("Failed to create content");
 
       await response.json();
       setSubmitSuccess("Article saved successfully!");
@@ -99,8 +102,26 @@ export const AddArticlePage: React.FC = () => {
         onSubmit={form.handleSubmit(onSubmit)}
         className="max-w-xl mx-auto p-6 bg-card/80 rounded-lg shadow-md space-y-6 text-white"
       >
+        {/* Back button with tooltip */}
+            <TooltipProvider delayDuration={0}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button variant="outline" size="sm">
+            <ChevronLeft className="w-5 h-5 text-white" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent
+          side="bottom"
+          sideOffset={6}
+          className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
+        >
+          Back
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
         <h1 className="text-2xl font-semibold mb-4">Add New Article</h1>
 
+        {/* Title */}
         <FormField
           control={form.control}
           name="title"
@@ -116,6 +137,7 @@ export const AddArticlePage: React.FC = () => {
           )}
         />
 
+        {/* Description */}
         <FormField
           control={form.control}
           name="description"
@@ -136,6 +158,7 @@ export const AddArticlePage: React.FC = () => {
           )}
         />
 
+        {/* Selects: Category, Type, Status */}
         {([
           { name: "category", label: "Category", options: ContentCategory },
           { name: "type", label: "Type", options: ContentType },
@@ -167,6 +190,7 @@ export const AddArticlePage: React.FC = () => {
           />
         ))}
 
+        {/* Tags */}
         <FormField
           control={form.control}
           name="tags"
@@ -180,6 +204,7 @@ export const AddArticlePage: React.FC = () => {
           )}
         />
 
+        {/* Language */}
         <FormField
           control={form.control}
           name="language"
@@ -195,6 +220,7 @@ export const AddArticlePage: React.FC = () => {
           )}
         />
 
+        {/* Messages */}
         {submitError && (
           <p className="text-destructive font-medium">{submitError}</p>
         )}
@@ -202,6 +228,7 @@ export const AddArticlePage: React.FC = () => {
           <p className="text-green-500 font-medium">{submitSuccess}</p>
         )}
 
+        {/* Submit */}
         <Button
           type="submit"
           variant="default"
