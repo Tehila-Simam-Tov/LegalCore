@@ -19,9 +19,20 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [healthStatus, setHealthStatus] = useState<string>('checking...');
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
   useEffect(() => {
-    // loadItems();
-    // checkHealth();
+    const checkAuth = () => {
+      const token = localStorage.getItem('jwtToken');
+      setIsLoggedIn(!!token);
+    };
+    checkAuth();
+    window.addEventListener('storage', checkAuth);
+    const interval = setInterval(checkAuth, 500);
+    return () => {
+      window.removeEventListener('storage', checkAuth);
+      clearInterval(interval);
+    };
   }, []);
   // const loadItems = async () => {
   //   try {
@@ -154,7 +165,7 @@ function App() {
       </main>  */}
       {/* <Scroll/> */}
       <Home />
-      <FileUploadButton></FileUploadButton>
+      {isLoggedIn && <FileUploadButton />}
     </div>
    
   );

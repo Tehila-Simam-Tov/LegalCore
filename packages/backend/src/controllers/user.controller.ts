@@ -48,8 +48,14 @@ export async function login(req: Request, res: Response) {
 
   const result = await loginUser(email, password);
 
-  if (!result) {
-    return res.status(401).json({ success: false, error: 'Invalid credentials' });
+  if (!result || result.error || !result.user) {
+    // החזרת הודעה מתאימה ללקוח
+    return res.status(401).json({
+      success: false,
+      error: result?.error,
+      attemptsLeft: result?.attemptsLeft,
+      blockedFor: result?.blockedFor
+    });
   }
 
   res.json({

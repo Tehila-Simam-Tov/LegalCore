@@ -215,9 +215,10 @@ function RegisterPage() {
         setEmail('');
         setPassword('');
 
-        setTimeout(() => {
-          navigate('/');
-        }, 2000); // 2000 milliseconds = 2 seconds
+        // שמירת שם המשתמש והמייל ב-localStorage
+        localStorage.setItem('userName', username);
+        localStorage.setItem('userEmail', email);
+        // הוסרה השורה של window.location.href = '/';
 
       }
     } catch (err) {
