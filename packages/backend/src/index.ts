@@ -47,7 +47,7 @@ import  EmailContactFormService  from './services/EmailContactFormService'; // I
 //נאוה מוסיפה בשביל איפוס סיסמא
 import resetRoutes from './routes/resetRoutes';
 import FormsRouter from './routes/Forms.routes';
-
+import DonationRoute from './routes/donationsRouter';
 
 
 import zoomRoutes from './routes/zoom.routes'; // Import the zoom routes  
@@ -119,7 +119,7 @@ app.use('/api/zoom', zoomRoutes); // <--- חיבור הראוטר של Zoom
 app.use("/api/cohort", cohortRoute); // <--- חיבור הראוטר של קוהורט לנתיב /api/cohort
 app.use("/api/cohortevent", cohortEventRoute); // <--- חיבור הראוטר של קוהורט לאירועים לנתיב /api/cohortevent
 app.use('/api/profile-search', profileSearchRoutes);
-
+app.use('/api/donations',DonationRoute)
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
