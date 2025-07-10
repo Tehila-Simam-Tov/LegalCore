@@ -19,7 +19,7 @@ export const AddContentTypeSelector: React.FC = () => {
         <Button
           variant="outline"
           className="w-full"
-          onClick={() => navigate("/add-link")}
+          onClick={() => navigate("/add-link-or-document")}
         >
           Document / Link
         </Button>
