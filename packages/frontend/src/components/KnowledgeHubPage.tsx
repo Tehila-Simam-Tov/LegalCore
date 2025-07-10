@@ -101,9 +101,10 @@ export const KnowledgeHubPage: React.FC = () => {
             </div>
 
             <div className="w-full max-w-7xl flex justify-end mb-6">
-                <Button onClick={() => navigate('/add-article')} variant="default">
+                <Button onClick={() => navigate('/add-content-type')} variant="default">
                     Add Article
                 </Button>
+
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-4 lg:grid-cols-6 gap-6 w-full max-w-7xl">
