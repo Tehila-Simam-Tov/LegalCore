@@ -39,14 +39,16 @@ const ThreePillars = () => {
                 </div>
                 <div className="grid grid-cols-1 xs:grid-cols-2 md:grid-cols-3 gap-4 xs:gap-6 md:gap-8 scroll-mx-2">
                     {pillars.map((p, index) => (
-                        <PillarCard
-                            key={index}
-                            title={p.title}
-                            description={p.description}
-                            items={p.items}
-                            icon={p.icon}
-                            link={p.link}
-                        />
+                        <div className="min-w-0 flex flex-col h-full">
+                            <PillarCard
+                                key={index}
+                                title={p.title}
+                                description={p.description}
+                                items={p.items}
+                                icon={p.icon}
+                                link={p.link}
+                            />
+                        </div>
                     ))}
                 </div>
             </div>

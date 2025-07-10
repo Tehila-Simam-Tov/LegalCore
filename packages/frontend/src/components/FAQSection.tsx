@@ -46,10 +46,10 @@ const FAQSection = () => {
           {faqs.map((faq, index) => (
             <div
               key={index}
-              className="border border-border rounded-2xl overflow-hidden shadow-sm"
+              className="border border-border rounded-2xl overflow-hidden shadow-sm min-w-0"
             >
               <button
-                className="w-full px-4 sm:px-8 py-4 sm:py-6 text-left flex items-center justify-between hover:bg-muted/50 transition-colors focus-visible:ring-2 focus-visible:ring-primary"
+                className="w-full px-4 sm:px-8 py-4 sm:py-6 text-left flex items-center justify-between hover:bg-muted/50 transition-colors focus-visible:ring-2 focus-visible:ring-primary break-words"
                 onClick={() => setOpenFAQ(openFAQ === index ? null : index)}
               >
                 <span className="text-base sm:text-lg font-semibold text-balance break-words">{faq.question}</span>

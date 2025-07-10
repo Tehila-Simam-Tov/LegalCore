@@ -19,9 +19,13 @@ const ContactSection = () => {
           </p>
         </div>
 
-        <div className="grid xs:grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-16">
-          <DynamicFormPage type="contact" />
-          <ContactInfo />
+        <div className="grid xs:grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-16 min-w-0">
+          <div className="min-w-0">
+            <DynamicFormPage type="contact" />
+          </div>
+          <div className="min-w-0">
+            <ContactInfo />
+          </div>
         </div>
       </div>
     </section>
