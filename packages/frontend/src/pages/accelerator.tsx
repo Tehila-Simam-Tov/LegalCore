@@ -6,11 +6,13 @@ import { faPlus, faMinus } from '@fortawesome/free-solid-svg-icons';
 import {Button} from '../components/UI/Button/button'
 import { Cohort } from '@base-project/shared';
 import { CreateCohortForm } from '../features/accelerator/CreateCohortForm';
+import EventModal from '../features/event/EventModal';
 
 const Accelerator = () => {
     const [isCohortFormOpen, setIsCohortFormOpen] = useState(false);
     const [isParticipantsFormOpen, setIsParticipantsFormOpen] = useState(false);
     const [createdCohort, setCreatedCohort] = useState<Cohort | null>(null);
+    const [isModalOpen, setModalOpen] = useState(false);
 
     //open or close add cohort form
     const toggleCohortForm = () => {
@@ -44,6 +46,12 @@ const Accelerator = () => {
                 <FontAwesomeIcon icon={faPlus} /> add participants to cohort
             </Button>
             }
+
+            <Button variant="default" size="default" onClick={() => setModalOpen(true)}>Access Past Events Recordings</Button>
+            {isModalOpen&&<EventModal
+                isOpen={isModalOpen}
+                onClose={() => setModalOpen(false)}
+            />}
 
             {isCohortFormOpen && <CreateCohortForm onSuccess={setCreatedCohort}  />} {/* show the form if isCohortFormOpen*/}
 

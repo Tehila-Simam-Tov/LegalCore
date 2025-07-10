@@ -489,6 +489,7 @@ import { User } from '@base-project/shared/src/types';
 import { v4 as uuidv4 } from 'uuid';
 import { createClient,SupabaseClient } from '@supabase/supabase-js';
 import nodemailer from 'nodemailer'; // ייבוא Nodemailer
+import camelcaseKeys from 'camelcase-keys';
 
 const SUPABASE_URL = process.env.SUPABASE_URL!;
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
@@ -798,9 +799,7 @@ async getAllUsers(): Promise<User[]> {
         console.error('DB error fetching users:', error)
         throw new Error('Failed to fetch users from database.')
       }
-    //   return (data || [])
-    // .map(row => camelcaseKeys(row, { deep: true })) as Cohort[]
-    return data
+      return (data || []).map(row => camelcaseKeys(row, { deep: true })) as unknown as User[]
     }
     catch (error) {
       console.error('Error in getAllUsers:', error);

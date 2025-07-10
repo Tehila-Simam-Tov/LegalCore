@@ -1,3 +1,4 @@
+import { AcceleratorApplication,ApplicationsResponse } from '@base-project/shared';
 import { apiClient as api } from './api';
 import apiClient  from './apiClient'
 import { User } from '@base-project/shared/src';
@@ -31,4 +32,14 @@ export async function addParticipantsToCohort(cohortId: string, userIds: string[
   if (!res.data.success) {
     throw new Error(res.data.error || 'Failed to add participants');
   }
+}
+
+
+//fetch participants for a cohort
+export async function fetchApplicationsByCohort(cohortId:string): Promise<AcceleratorApplication[]|undefined> {
+  const res = await apiClient.get<ApplicationsResponse>(`/applications/cohort/${cohortId}`);
+  if (!res.data.success) {
+    throw new Error(res.data.error || 'Failed to fetch users');
+  }
+  return res.data.data?.items;
 }

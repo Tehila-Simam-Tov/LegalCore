@@ -1,5 +1,6 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js'
 import { AcceleratorApplication, ApplicationStatus } from '@base-project/shared'
+import camelcaseKeys from 'camelcase-keys'
 
 export class AcceleratorService {
   private readonly tableName = 'accelerator_applications'
@@ -38,6 +39,30 @@ export class AcceleratorService {
     catch(error)
     {
       console.error('Error in getAllApplications:',error);
+      throw error;
+    }
+  }
+
+
+    //fetch all applications by cohort
+  async getApplicationsByCohort(cohortId:string): Promise<AcceleratorApplication[]> {
+    try{
+      console.log(cohortId)
+      const { data, error } = await this.getClient()
+        .from(this.tableName)
+        .select('*')
+        .eq('cohort_id', cohortId)
+        .order('created_at', { ascending: true })
+        
+      if (error) {
+        console.error('DB error fetching applications for cohort:', error)
+        throw new Error('Failed to fetch applications for cohorts from database.')
+      }
+      return (data || []).map(row => camelcaseKeys(row, { deep: true })) as unknown as AcceleratorApplication[]
+    }
+    catch(error)
+    {
+      console.error('Error in getApplicationsByCohort:',error);
       throw error;
     }
   }
