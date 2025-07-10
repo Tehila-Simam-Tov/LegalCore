@@ -34,7 +34,7 @@ const Footer = () => {
           <div>
             <h4 className="font-bold text-primary mb-4">Platform</h4>
             <ul className="space-y-3 text-muted-foreground">
-              <li><Link to="/coming-soon" className="hover:text-foreground transition-colors">Global Accelerator</Link></li>
+              <li><Link to="/accelerator" className="hover:text-foreground transition-colors">Global Accelerator</Link></li>
               <li><Link to="/coming-soon" className="hover:text-foreground transition-colors">Knowledge Hub</Link></li>
               <li><Link to="/coming-soon" className="hover:text-foreground transition-colors">Stakeholders Directory</Link></li>
               <li><Link to="/coming-soon" className="hover:text-foreground transition-colors">Apply Now</Link></li>
