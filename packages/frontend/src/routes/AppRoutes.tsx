@@ -17,6 +17,10 @@ import { Contact } from 'lucide-react';
 // import ContributeTime from "../pages/Contribute/ContributeTime";
 import ContributeFunding from "../pages/Contribute/ContributeFunding";
 
+////תיקון של פרופילים
+import ProfilesPage from '../features/profile/ProfilesPage';
+
+
 // import ContributeProblems from "../pages/Contribute/ContributeProblems";
 // import ContributeConnections from "../pages/Contribute/ContributeConnections";
 // import ContributionSection from '../components/ContributionSection';
@@ -32,6 +36,11 @@ import ComingSoon from '../components/ComingSoon'; // ייבוא רכיב Coming
 import Footer from '../components/Footer';
 // import RegisterPage from '../features/auth/RegisterPage'; // ייבוא רכיב רישום משתמשים
 import MainFormCeateProfile from '../features/profile/MainFormCeateProfile'; 
+
+
+
+
+
 
 /*
 import ContributeFunding from "../pages/Contribute/ContributeFunding";
@@ -69,7 +78,8 @@ export default function AppRoutes() {
         {/* <Route path="/contact" element={<EmailContactForm />} /> */}
         <Route path="/contribute/:type" element={<DynamicFormPage />} />
         <Route path="/Form/:type" element={<DynamicFormPage />} />
-        <Route path='/stakeholders-directory' element={<MainFormCeateProfile />} />
+        {/* <Route path='/stakeholders-directory' element={<MainFormCeateProfile />} /> */}
+        <Route path='/stakeholders-directory' element={<ProfilesPage />} />
         <Route path='/coming-soon' element={<ComingSoon />} />
 
        { /* <Route path="/signup" element={<SignupForm />} />
@@ -82,6 +92,9 @@ export default function AppRoutes() {
         <Route path='/coming-soon' element={<ComingSoon />} />
         <Route path="/contribute" element={<ContributeLanding />} />
         <Route path="/contribute/:type" element={<DynamicContributeFormPage />} /> */}
+          {/* //הצגת פרופילים */}
+        <Route path="/profiles" element={<ProfilesPage/>} />
+
 
       </Routes>
       <Footer />
