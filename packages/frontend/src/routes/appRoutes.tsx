@@ -16,14 +16,6 @@ import { Contact } from 'lucide-react';
 // import ContributeIdeas from '../pages/Contribute/ContributeIdeas';
 // import ContributeTime from "../pages/Contribute/ContributeTime";
 import ContributeFunding from "../pages/Contribute/ContributeFunding";
-<<<<<<< HEAD:packages/frontend/src/routes/AppRoutes.tsx
-
-////תיקון של פרופילים
-import ProfilesPage from '../features/profile/ProfilesPage';
-
-
-=======
->>>>>>> origin/main:packages/frontend/src/routes/appRoutes.tsx
 // import ContributeProblems from "../pages/Contribute/ContributeProblems";
 // import ContributeConnections from "../pages/Contribute/ContributeConnections";
 // import ContributionSection from '../components/ContributionSection';
@@ -37,15 +29,6 @@ import RegisterPage from '../features/auth/RegisterPage'; // ייבוא רכיב
 import ComingSoon from '../components/ComingSoon'; // ייבוא רכיב ComingSoon אם יש צורך
 import Footer from '../components/Footer';
 // import RegisterPage from '../features/auth/RegisterPage'; // ייבוא רכיב רישום משתמשים
-<<<<<<< HEAD:packages/frontend/src/routes/AppRoutes.tsx
-import MainFormCeateProfile from '../features/profile/MainFormCeateProfile'; 
-
-
-
-
-
-
-=======
 // import MainForm from '../features/profile/MainForm'; //
 import { KnowledgeHubPage } from '../components/KnowledgeHubPage';
 import { AddArticlePage } from '../components/AddArticlePage';
@@ -58,7 +41,6 @@ import Acclerator from '../components/Accelerator';
 import { Zoom } from '@mui/material';
 import MeetingComponent from '../components/Zoom';
 import { AddContentTypeSelector } from '../components/AddContentTypeSelector';
->>>>>>> origin/main:packages/frontend/src/routes/appRoutes.tsx
 /*
 import ContributeFunding from "../pages/Contribute/ContributeFunding";
 import ContributionSection from '../components/ContributionSection';
@@ -97,10 +79,6 @@ export default function AppRoutes() {
         <Route path="/contribute/:type" element={<DynamicFormPage />} />
         <Route path="/Form/:type" element={<DynamicFormPage />} />
         {/* <Route path='/stakeholders-directory' element={<MainFormCeateProfile />} /> */}
-<<<<<<< HEAD:packages/frontend/src/routes/AppRoutes.tsx
-        <Route path='/stakeholders-directory' element={<ProfilesPage />} />
-=======
->>>>>>> origin/main:packages/frontend/src/routes/appRoutes.tsx
         <Route path='/coming-soon' element={<ComingSoon />} />
        { /* <Route path="/signup" element={<SignupForm />} />
         <Route path="/login" element={<LoginPage />} />
@@ -112,21 +90,17 @@ export default function AppRoutes() {
         <Route path='/coming-soon' element={<ComingSoon />} />
         <Route path="/contribute" element={<ContributeLanding />} />
         <Route path="/contribute/:type" element={<DynamicContributeFormPage />} /> */}
-<<<<<<< HEAD:packages/frontend/src/routes/AppRoutes.tsx
-          {/* //הצגת פרופילים */}
-        <Route path="/profiles" element={<ProfilesPage/>} />
-
-
-=======
         <Route path="/knowledge-hub" element={<KnowledgeHubPage />} />
         <Route path="/add-article" element={<AddArticlePage />} />
         {/* <Route path="/edit-article/:id" element={<EditArticlePage />} />     */}
         <Route path="/article/:id" element={<ArticlePage />} />
         <Route path="/add-content-type" element={<AddContentTypeSelector />} />
         <Route path="/add-link-or-document" element={<AddLinkOrDocumentPage />} />
->>>>>>> origin/main:packages/frontend/src/routes/appRoutes.tsx
       </Routes>
       <Footer />
     </>
   );
 }
+
+
+
