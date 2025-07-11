@@ -45,6 +45,7 @@ const About = () => {
         const response = await fetch("http://localhost:3001/api/our-team");
         const data = await response.json();
         setTeamMembers(data.data);
+        // console.log(data);
       } catch (error) {
         console.error("Error fetching team members:", error);
       }
@@ -68,11 +69,11 @@ const About = () => {
         {/* Team Section */}
         <section className="my-16">
           <h2 className="text-3xl font-bold text-primary text-center mb-12">Our Team</h2>
-          {/* <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {teamMembers.map((member, index) => (
               <TeamMemberCard key={index} member={member} />
             ))}
-          </div> */}
+          </div>
         </section>
 
         {/* Barriers Section */}

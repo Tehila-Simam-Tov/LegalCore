@@ -1,4 +1,4 @@
-export class UserProfile {
+export class Profile {
   constructor(
     public id: string,
     public user_id: string,

@@ -40,4 +40,21 @@ const authMiddleware = (req: Request, res: Response, next: NextFunction): Respon
     }
 };
 
+
+export const isAdmin = (req: Request, res: Response, next: NextFunction) => {
+    if ( (req as any).user?.role === 'admin') return next();
+    return res.status(403).json({ error: 'Admin access required' });
+};
+
+export const isStaff = (req: Request, res: Response, next: NextFunction) => {
+    if ( (req as any).user?.role === 'staff' ||  (req as any).user?.role === 'admin') return next();
+    return res.status(403).json({ error: 'Staff access required' });
+};
+
+export const isUser = (req: Request, res: Response, next: NextFunction) => {
+    if ( (req as any).user?.role === 'participant') return next();
+    return res.status(403).json({ error: 'Participant access required' });
+};
+
+
 export default authMiddleware;

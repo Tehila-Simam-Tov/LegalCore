@@ -1,6 +1,6 @@
-create table if not exists user_profile (
+create table if not exists profile (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null,
+ user_id uuid not null references users(id) on delete cascade,
   full_name varchar(255) not null,
   role_description text not null,
   country_region varchar(100) not null,

@@ -1,6 +1,6 @@
 
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { ContentItem, ContentMetadata, ContentAnalytics, ContentType, ContentStatus, ContentCategory } from '../../../../types/content.type';
+import { ContentItem, ContentMetadata, ContentAnalytics, ContentType, ContentStatus, ContentCategory } from '@base-project/shared';
 
 export class DatabaseService {
   private readonly contentTableName = 'content';
@@ -31,7 +31,7 @@ export class DatabaseService {
       const { data, error } = await this.getClient()
         .from(this.contentTableName)
         .select('*')
-        .order('createdAt', { ascending: true });
+        .order('createdat', { ascending: true });
 
       if (error) {
         console.error('Database error fetching content items:', error);
@@ -116,15 +116,15 @@ export class DatabaseService {
           {
             title: 'Sample Article 1',
             description: 'Description for Sample Article 1',
-            categoryId:1,
-            typeId: 1,
-            statusId: 1,
-            authorId: 'author-1',
-            createdAt: new Date(),
-            updatedAt: new Date(),
+            categoryid:1,
+            typeid: 1,
+            statusid: 1,
+            authorid: 'author-1',
+            createdat: new Date(),
+            updatedat: new Date(),
             tags: [],
             metadata: {
-              contentid:"",
+              contentid:'m',
               language: 'english'
             }
           },
