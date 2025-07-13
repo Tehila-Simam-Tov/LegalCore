@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useUsers, useAddParticipants } from '../../hooks/useUsers';
 import { useCohorts } from '../../hooks/useCohort';
@@ -22,7 +22,13 @@ export const AddParticipantsForm = () => {
     if (done) {
       reset();
     }
-  }, [done, reset]);
+  }, [done, reset,selectedCohortId]);
+
+  useEffect(() => {
+  // Reset the selected userIds when the selected cohort changes
+  setValue('userIds', []);
+}, [selectedCohortId, setValue]);
+
 
   const onSubmit = (vals: FormValues) => addParticipants(vals.cohortId, vals.userIds);
 
@@ -46,8 +52,6 @@ export const AddParticipantsForm = () => {
       <h2>Add participants to Cohort</h2>
       <label></label>
 
-      {users && <UserCheckboxList users={users} value={selectedIds} onChange={onCheckboxChange} />}
-
       <label htmlFor="cohortId">*Select Cohort:</label>
       <select
         id="cohortId"
@@ -56,11 +60,20 @@ export const AddParticipantsForm = () => {
       >
         <option value="">Select a cohort</option>
         {cohorts && cohorts.map(cohort => (
+          <>
+          {cohort.isActive?(
           <option key={cohort.id} value={cohort.id}>
             {cohort.name}
-          </option>
+          </option>):
+          (<option key={cohort.id} value={cohort.id} disabled={true} style={{ display: 'flex', justifyContent: 'space-between', marginTop: '5px' }} >
+            {cohort.name} 🗑️ archived
+          </option>)}
+          </>
         ))}
       </select>
+
+      {selectedCohortId&&users&& 
+      <UserCheckboxList users={users} cohortId={selectedCohortId} value={selectedIds} onChange={onCheckboxChange} />}
 
       <button
         type="submit"
