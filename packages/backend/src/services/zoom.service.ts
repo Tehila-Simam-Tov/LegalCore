@@ -7,17 +7,12 @@ const EVENTS = 'cohort_events';
 const USER_AT_EVENTS = 'event_registrations';
 
 
-export async function getUserEvent(userId: UUID) {
+export async function getUserEvent(id: UUID) {
     debugger
     // יוצרים אינסטנס של סופבייס עם הרשאות אדמין
     const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
-    // // מביאים את כל האירועים שהמשתמש רשום אליהם, ומסננים רק את האירועים של היום
-    // const { data: registrations, error: regError } = await supabaseAdmin
-    //     .from(USER_AT_EVENTS)
-    //     .select('event_id, event:cohort_events(start_time)')
-    //     .eq('user_id', userId);
-
+    
     // מסננים רק את האירועים שהתחילו היום
     // זה נקרא לסנן דרך השאילתא (query), כי אנחנו מסננות את התוצאות כבר בבקשה לסופבייס ולא אחרי שהמידע חזר לקוד
     const today = new Date();
@@ -28,24 +23,27 @@ export async function getUserEvent(userId: UUID) {
 
 
 
-
     // First, get the event IDs the user is registered for
     const { data: registrations, error: regError } = await supabaseAdmin
         .from('event_registrations')
         .select('event_id')
-        .eq('user_id', userId);
-
+        .eq('user_id', id);
     if (regError) {
         console.error('Error fetching registrations:', regError);
         throw regError;
     }
+    console.log('cdcddcddc', registrations);
 
     const eventIds = registrations?.map(r => r.event_id) || [];
 
-    console.log('eventIds', eventIds);
+    console.log('eventIdsUpdated', eventIds);
+            console.log('gaejha',eventIds.length );
+
     if (eventIds.length === 0) {
+        
         return null;
     }
+    
 
     // Now, fetch the next event for those IDs
 const now = new Date();
@@ -63,10 +61,75 @@ const localIso = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISO
         console.error('Error fetching event:', error);
         throw error;
     }
-
     console.log('event[0]', event[0]);
-    return event && event.length > 0 ? event[0] : null;
+    return event && event.length>0 ? event : null;
 }
+
+export async function getAllUserEvent(id: UUID) {
+const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+const { data: registrations, error: regError } = await supabaseAdmin
+    .from('event_registrations')
+    .select('event_id')
+    .eq('user_id', id);
+if (regError) {
+    console.error('Error fetching registrations:', regError);
+    throw regError;
+}
+const eventIds = registrations?.map(r => r.event_id) || [];
+const now = new Date();
+
+// קביעת תאריך התחלה ותאריך סיום עבור היום
+const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+
+// השאילתה לאירועים עבור ה-ID's הנבחרים של היום
+const { data: events, error } = await supabaseAdmin
+    .from('cohort_events')
+    .select('*')
+    .in('id', eventIds)
+    .gte('start_time', startOfDay.toISOString()) // רק אירועים שמתחילים מהיום
+    .lt('start_time', endOfDay.toISOString()) // רק אירועים שמחוץ לסוף היום
+    .order('start_time', { ascending: true });
+
+console.log('events', events);
+if (error) {
+    console.error('Error fetching events:', error);
+    throw error;
+}
+    return events && events .length>0 ? events : null;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // const { data: registrations, error: regError } = await supabaseAdmin
     //     .from('event_registrations')
     //     // שולף את הפגישות ש:

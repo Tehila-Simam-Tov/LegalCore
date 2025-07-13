@@ -29,6 +29,7 @@ type Props = {
   formType: string;
 };
 
+
 const DynamicForm: React.FC<Props> = ({ fields, formType }) => {
   const defaultValues = Object.fromEntries(fields.map(f => [f.name, ""]));
   const form = useForm({ defaultValues });
@@ -53,6 +54,7 @@ const DynamicForm: React.FC<Props> = ({ fields, formType }) => {
       toast.success("Message sent successfully! We'll get back to you soon.");
     }
   };
+
 
   const handleConnectionsSubmit = async (data: Record<string, any>) => {
     const { error } = await supabase.from("connection_contributions").insert({
@@ -120,7 +122,9 @@ const DynamicForm: React.FC<Props> = ({ fields, formType }) => {
     }
   };
   const handleContactEmailSubmit = async (data: Record<string, any>) => {
-    data.preventDefault();
+
+    // data.preventDefault();
+
     await axios.post("http://localhost:3001/api/contact", data);
     alert("Message sent successfully!");
   };
@@ -147,6 +151,7 @@ const DynamicForm: React.FC<Props> = ({ fields, formType }) => {
       description: data.description,
     });
 
+
     if (error) {
       toast.error("Failed to submit your idea.");
     } else {
@@ -167,10 +172,13 @@ const DynamicForm: React.FC<Props> = ({ fields, formType }) => {
 
   const onSubmitHandler = async (data: Record<string, any>) => {
     const handler = formHandlers[formType];
+    console.log(handler,data);
+    
     if (handler) {
       try {
         await handler(data);
-        form.reset(); // ✅ ריקון השדות לאחר שליחה
+        form.reset(); // :white_check_mark: ריקון השדות לאחר שליחה
+
       } catch (error) {
         toast.error("אירעה שגיאה בשליחת הטופס.");
       }
@@ -187,7 +195,9 @@ const DynamicForm: React.FC<Props> = ({ fields, formType }) => {
             key={field.name}
             control={form.control}
             name={field.name}
+
             rules={field.validation || { required: "This field is required." }} // ✅ דרישת חובה אם לא סופקה
+
             render={({ field: rhfField }) => (
               <FormItem>
                 <FormLabel>{field.label}</FormLabel>

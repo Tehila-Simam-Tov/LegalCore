@@ -134,4 +134,5 @@ export type InterviewSlotsResponse  = ApiResponse<PaginatedResponse<InterviewSlo
 
 
 
-export type{ContentAnalytics,ContentCategory,ContentItem,ContentMetadata,ContentSearchFilters,ContentSearchResult,ContentStatus,ContentType} from './models'
+export type{ContentAnalytics,ContentCategory,ContentItem,ContentMetadata,ContentSearchFilters,ContentSearchResult,ContentStatus,ContentType, Cohort,CohortEvent,AcceleratorApplication,InterviewSlot} from './models'
+export {ApplicationStatus}from './models'
