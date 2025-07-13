@@ -65,6 +65,7 @@ const Step2_TheValueYouBring: React.FC<Step2Props> = ({
     control,
     formState: { errors },
     watch,
+    reset,
   } = useForm<FormValues>({
     resolver: yupResolver(schema),
     defaultValues: {
@@ -78,6 +79,20 @@ const Step2_TheValueYouBring: React.FC<Step2Props> = ({
           : [{ value: "" }],
     },
   })
+
+  // עדכון הטופס כשהנתונים משתנים (למשל אחרי רענון)
+  React.useEffect(() => {
+    reset({
+      role_description: initialData.role_description ?? "",
+      countryRegion: initialData.countryRegion ?? "",
+      valueSentence: initialData.valueSentence ?? "",
+      currentChallenge: initialData.currentChallenge ?? "",
+      keywords:
+        initialData.keywords && initialData.keywords.length > 0
+          ? initialData.keywords.map((k) => ({ value: k }))
+          : [{ value: "" }],
+    })
+  }, [initialData, reset])
 
   const { fields, append, remove } = useFieldArray({
     name: "keywords",
@@ -120,7 +135,19 @@ const Step2_TheValueYouBring: React.FC<Step2Props> = ({
           Role Description <span className="text-red-600">*</span>
         </label>
         <Input
-          {...register("role_description")}
+          {...register("role_description", {
+            onChange: (e) => {
+              // שמירה מיידית בכל שינוי
+              const currentData = {
+                role_description: e.target.value,
+                countryRegion: initialData.countryRegion || "",
+                valueSentence: initialData.valueSentence || "",
+                currentChallenge: initialData.currentChallenge || "",
+                keywords: initialData.keywords || [],
+              }
+              handleDataChange(currentData)
+            }
+          })}
           type="text"
           id="roleDescription"
           placeholder="Enter your role description"
@@ -137,7 +164,19 @@ const Step2_TheValueYouBring: React.FC<Step2Props> = ({
           Country / Region <span className="text-red-600">*</span>
         </label>
         <Input
-          {...register("countryRegion")}
+          {...register("countryRegion", {
+            onChange: (e) => {
+              // שמירה מיידית בכל שינוי
+              const currentData = {
+                role_description: initialData.role_description || "",
+                countryRegion: e.target.value,
+                valueSentence: initialData.valueSentence || "",
+                currentChallenge: initialData.currentChallenge || "",
+                keywords: initialData.keywords || [],
+              }
+              handleDataChange(currentData)
+            }
+          })}
           type="text"
           id="countryRegion"
           placeholder="Enter your country or region"
