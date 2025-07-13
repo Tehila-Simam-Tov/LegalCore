@@ -33,6 +33,7 @@ import eventRegistrationRouter from './routes/eventsRegistrationRoutes';
 import cohortRoute from './routes/cohortRoutes';
 import cohortEventRoute from './routes/cohortEventRoutes';
 import profileSearchRoutes from './routes/profileSearchRoutes';
+import createDonationRouter from './routes/donationRoutes'; 
 
 import path from 'path';
 //  import uploadFileRoutes from './routes/uploadFile'; // Import the upload file routes
@@ -48,6 +49,8 @@ import  EmailContactFormService  from './services/EmailContactFormService'; // I
 import resetRoutes from './routes/resetRoutes';
 import FormsRouter from './routes/Forms.routes';
 import DonationRoute from './routes/donationsRouter';
+import getPaypalClient from './utils/paypalClient'; 
+
 
 
 import zoomRoutes from './routes/zoom.routes'; // Import the zoom routes  
@@ -106,8 +109,8 @@ app.use('/api/cohorts', cohortRoutes);
 app.use('/api/applications', applicationRoutes);
 app.use('/api/forms', FormsRouter);
 
-// app.use('/picture', express.static(path.join(__dirname, '../picture')));
-// app.use('/api/contribution-forms', contributionFormsRouter);
+app.use('/picture', express.static(path.join(__dirname, '../picture')));
+app.use('/api/contribution-forms', contributionFormsRouter);
 
 
 //נאוה מוסיפה בשביל איפוס סיסמא
@@ -142,4 +145,16 @@ app.listen(PORT, async () => {
   } else {
     console.log('📝 Using mock data - Supabase not configured');
   }
+  try {
+        const paypalClientInstance = getPaypalClient(); 
+        console.log('✅ PayPal client initialized successfully!');
+
+        app.use('/api/donations', createDonationRouter(paypalClientInstance)); 
+        console.log('✅ Donation routes initialized.');
+
+    } catch (error: any) {
+        console.error('❌ Failed to initialize PayPal client:', error.message);
+        console.error('Please check PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET in your .env file.');
+    }
 });
+
