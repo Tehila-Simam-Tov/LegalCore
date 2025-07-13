@@ -3,7 +3,8 @@ import { sendReceiptEmail } from './email';
 //צריל לשנות קובץ זה ע"מ לקבל נתונים מהשרת !!!!!
 const test = async () => {
   await sendReceiptEmail(
-    'shoham2051@gmail.com', // שנה לכתובת שלך!
+    //צריך לשנות את הכתובת
+    '???@gmail.com', // שנה לכתובת שלך!
     {
       donorName: 'ישראל ישראלי',
       amount: 180,
