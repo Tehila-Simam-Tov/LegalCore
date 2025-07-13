@@ -1,0 +1,46 @@
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000; /* לוודא שהמודל מעל שאר התוכן */
+}
+
+.modal-content {
+    display: flex;
+    flex-direction: column; /* סידור התוכן בעמודה */
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    width: 300px; /* או כל גודל שתרצי */
+    max-height: 80vh; /* הגבלת גובה המודל */
+    overflow-y: auto; /* אפשרות לגלול אם התוכן עולה על הגובה */
+    position: relative; /* למקם את הכפתור יחסית למודל */
+}
+
+.cohort-content {
+    padding: 10px;
+    margin: 50px 0;
+    background-color: #f9f9f9;
+    color: rgb(15 44 77);
+}
+
+h2 {
+    font-size: 1.5em;
+    margin: 0 0 10px 0;
+}
+
+.close-button {
+    cursor: pointer;
+    margin-top: auto; /* דוחף את הכפתור לתחתית המודל */
+    align-self: flex-end; /* ממקם את הכפתור בקצה הימני */
+    z-index: 1001;
+    position: fixed;
+}
+

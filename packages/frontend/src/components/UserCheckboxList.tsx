@@ -1,21 +1,37 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { User } from '@base-project/shared';
+import { useApplicationsByCohort } from '../hooks/useUsers';
 
 type Props = {
   users: User[];
+  cohortId:string;
   value?: string[];
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
 };
 
-export const UserCheckboxList: React.FC<Props> = ({ users, value = [], onChange }) => {
+export const UserCheckboxList: React.FC<Props> = ({ users,cohortId, value = [], onChange }) => {
+  const { data: applications, loading:loadingApplications, error:errorApplications } = useApplicationsByCohort(cohortId);
+  const [applicationsIds,setApplicationsIds]=useState<string[]>([]);
+
+    useEffect(() => {
+      if(applications){
+        setApplicationsIds(applications.map(application=>application.userId));
+      }
+    }, [applications]);
+
+    useEffect(() => {
+    // כאשר cohortId משתנה, ה-hook יתעדכן אוטומטית
+  }, [cohortId]);
+  
   return (
     <div style={userCheckboxList}>
-      {users && users.map(user => (
+      {users &&applications&& users.map(user => (
         <label key={user.id} style={userCheckbox}>
           <input
             type="checkbox"
             value={user.id}
             checked={value.includes(user.id)}
+            disabled={applicationsIds.includes(user.id)}
             onChange={onChange}
           />
           <span style={userUsername}>{user.username}</span>
@@ -46,3 +62,4 @@ const userUsername: React.CSSProperties = {
   fontSize: '14px',
   color: '#333',
 };
+

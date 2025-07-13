@@ -32,6 +32,7 @@ import eventRegistrationRouter from './routes/eventsRegistrationRoutes';
 // import interviewSlotsRoute from './routes/interviewSlotsRoutes';
 import cohortRoute from './routes/cohortRoutes';
 import cohortEventRoute from './routes/cohortEventRoutes';
+import EventRoute from './routes/events'
 import profileSearchRoutes from './routes/profileSearchRoutes';
 
 import path from 'path';
@@ -118,6 +119,7 @@ app.use('/api/zoom', zoomRoutes); // <--- חיבור הראוטר של Zoom
 // app.use('/api/interviewslots', interviewSlotsRoute);
 app.use("/api/cohort", cohortRoute); // <--- חיבור הראוטר של קוהורט לנתיב /api/cohort
 app.use("/api/cohortevent", cohortEventRoute); // <--- חיבור הראוטר של קוהורט לאירועים לנתיב /api/cohortevent
+app.use("/api/events", EventRoute);
 app.use('/api/profile-search', profileSearchRoutes);
 app.use('/api/donations',DonationRoute)
 app.listen(PORT, async () => {
