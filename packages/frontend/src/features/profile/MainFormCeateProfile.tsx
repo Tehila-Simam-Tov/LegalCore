@@ -1,8 +1,10 @@
+// שרהלה
 import React, { useState } from "react"
 import Step1 from "./Step1-BasicInfo"
 import Step2 from "./Step2-TheValueYouBring"
 import Step3 from "./Step3-theconnectionYouAreSeeking"
 import ReviewAndSubmitStep from "./step4-ReviewAndSubmitStep"
+import { useAutoSave } from "../../hooks/useAutoSave"
 
 type FormData = {
   step1: {
@@ -31,27 +33,35 @@ type FormData = {
   }
 }
 
+// נתונים ראשוניים לטופס
+const initialFormData: FormData = {
+  step1: { name: "", projectLink: "", image: undefined },
+  step2: {
+    role_description: "",
+    countryRegion: "",
+    valueSentence: "",
+    keywords: [],
+    currentChallenge: "",
+  },
+  step3: {
+    connectionTypes: [],
+    engagementTypes: [],
+    contactInfo: {
+      phone: "",
+      linkedInUrl: "",
+      websiteUrl: "",
+      other: "",
+    },
+    isVisible: false,
+  },
+}
+
 const MainFormCeateProfile: React.FC = () => {
-  const [formData, setFormData] = useState<FormData>({
-    step1: { name: "", projectLink: "", image: undefined },
-    step2: {
-      role_description: "",
-      countryRegion: "",
-      valueSentence: "",
-      keywords: [],
-      currentChallenge: "",
-    },
-    step3: {
-      connectionTypes: [],
-      engagementTypes: [],
-      contactInfo: {
-        phone: "",
-        linkedInUrl: "",
-        websiteUrl: "",
-        other: "",
-      },
-      isVisible: false,
-    },
+  // שימוש ב-hook לשמירה אוטומטית כל 30 שניות
+  const { data: formData, setData: setFormData } = useAutoSave(initialFormData, {
+    key: "profile_form_draft",
+    interval: 30000, // 30 שניות
+    debounceMs: 1000, // 1 שנייה
   })
 
   const [currentStep, setCurrentStep] = useState<number>(1)
@@ -61,6 +71,7 @@ const MainFormCeateProfile: React.FC = () => {
   const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 1))
   const goToStep = (step: number) => setCurrentStep(step)
 
+  // פונקציה לעדכון נתונים של שלב ספציפי
   const handleDataChange = (data: any) => {
     setFormData((prev) => ({
       ...prev,
@@ -151,6 +162,11 @@ const MainFormCeateProfile: React.FC = () => {
 
   return (
     <div className="max-w-3xl mx-auto px-4 pt-32 pb-10">
+      {/* הודעה על שמירה אוטומטית */}
+      <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700">
+        💾 הנתונים נשמרים אוטומטית כל 30 שניות. תוכל/י לרענן את הדף בכל עת והנתונים יישמרו.
+      </div>
+      
       {renderStepIndicator()}
       {renderCurrentStep()}
     </div>
