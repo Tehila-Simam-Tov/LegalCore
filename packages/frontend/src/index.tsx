@@ -8,6 +8,11 @@ import AppRoutes from './routes/appRoutes';
 import { EventsProvider } from './contexts/EventContext';
 // import TreatySignRouts from './routes/TreatySignRouts';
 
+// ייבוא כלי Debug לשמירה אוטומטית (רק בפיתוח)
+if (process.env.NODE_ENV === 'development') {
+  import('./utils/debugAutoSave');
+}
+
 
 const root = ReactDOM.createRoot(
   

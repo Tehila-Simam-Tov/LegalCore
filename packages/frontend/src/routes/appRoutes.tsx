@@ -35,7 +35,7 @@ import { AddArticlePage } from '../components/AddArticlePage';
 import { AddLinkOrDocumentPage } from '../components/AddLinkOrDocumentPage';
 // import { EditArticlePage } from '../components/EditArticlePage';
 import ArticlePage from '../components/ArticlePage';
-// import MainFormCeateProfile from '../features/profile/MainFormCeateProfile';
+import MainFormCeateProfile from '../features/profile/MainFormCeateProfile';
 // import MainForm from '../features/profile/MainForm'; //
 import Acclerator from '../components/Accelerator';
 import { Zoom } from '@mui/material';
@@ -102,6 +102,7 @@ export default function AppRoutes() {
         <Route path="/add-content-type" element={<AddContentTypeSelector />} />
         <Route path="/add-link-or-document" element={<AddLinkOrDocumentPage />} />
         <Route path='/stakeholders-directory' element={<ProfilesPage />} />
+        <Route path='/create-profile' element={<MainFormCeateProfile />} />
       </Routes>
       <Footer />
     </>
