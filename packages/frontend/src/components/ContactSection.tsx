@@ -2,6 +2,7 @@
 import ContactForm from "./ContactForm";
 import ContactInfo from "./ContactInfo";
 import DynamicFormPage from "../pages/DynamicFormPage";
+import NewsletterSubscription from "./NewsletterSubscription";
 const ContactSection = () => {
   return (
     <section id="contact" className="py-20 px-6">
@@ -19,6 +20,9 @@ const ContactSection = () => {
           <DynamicFormPage type="contact" />
           <ContactInfo />
         </div>
+      </div>
+      <div className="max-w-md mx-auto">
+        <NewsletterSubscription />
       </div>
     </section>
   );
