@@ -131,7 +131,7 @@ const ATJTreaty = () => {
           </div>
         )}
       </main>
-      <Footer />
+     
     </div>
   );
 };

@@ -11,6 +11,9 @@ export const profileSearchHandler = async (req: Request, res: Response) => {
     const connection_types = req.query.connection_types as string[] | undefined;
     const engagement_types = req.query.engagement_types as string[] | undefined;
     const keywords = req.query.keywords as string[] | undefined;
+     
+    const page = parseInt(req.query.page as string) || 1; // ✅ תמיכה בפרמטר page
+    const pageSize = parseInt(req.query.pageSize as string) || 20; // ✅ תמיכה בפרמטר pageSize
 
     const filters = {
       keyword: q,
@@ -18,6 +21,7 @@ export const profileSearchHandler = async (req: Request, res: Response) => {
       connection_types,
       engagement_types,
       keywords,
+      
     };
 
     const isAuthenticated = !!req.user;
