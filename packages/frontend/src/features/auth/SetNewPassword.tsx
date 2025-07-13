@@ -9,6 +9,8 @@
 //   onPasswordReset: () => void;
 // }
 
+
+
 // const SetNewPassword: React.FC<SetNewPasswordProps> = ({ email, onPasswordReset }) => {
 //   const [newPassword, setNewPassword] = useState<string>('');
 //   const [confirmPassword, setConfirmPassword] = useState<string>('');

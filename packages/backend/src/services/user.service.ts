@@ -665,6 +665,7 @@ export const upsertUser = async (userData: {
         console.log(`[upsertUser] No 'password' field in userData. password_hash will NOT be updated for ${processedEmail}.`);
     }
 
+    
     // Execute the update only if there's actual data to update (beyond just the ID)
     // This check can prevent unnecessary DB writes if only the Google ID is the same and no password/username changed.
     const hasChanges = Object.keys(updateData).some(key => {

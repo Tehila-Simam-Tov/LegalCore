@@ -496,6 +496,7 @@ function ResetPasswordPage() {
               onClick={() => navigate('/login')}
               className="w-full h-9 sm:h-10 px-4 py-2 sm:px-5 sm:py-3 bg-primary hover:bg-primary/90 text-white font-medium rounded-md transition-colors text-base sm:text-lg"
             >
+              
               Go to Login
             </button>
           </div>

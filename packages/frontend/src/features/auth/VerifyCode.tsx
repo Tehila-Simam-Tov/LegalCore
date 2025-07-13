@@ -425,6 +425,7 @@ interface VerifyCodeProps {
   onBackToForgot: () => void; // Callback to go back to the forgot password request page
 }
 
+
 const VerifyCode: React.FC<VerifyCodeProps> = ({ email, onCodeVerified, onResendCode, onBackToForgot }) => {
   // States for managing the verification code, messages, loading status, etc.
   const [code, setCode] = useState<string>('');

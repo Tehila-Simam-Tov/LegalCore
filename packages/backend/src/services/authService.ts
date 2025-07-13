@@ -251,11 +251,12 @@ export const verifyGoogleTokenAndCreateJwt = async (googleIdToken: string) => {
         const name = payload.name;
         const emailVerified = payload.email_verified;
 
+        
         // 3. עדכון או יצירת רשומת משתמש במסד הנתונים באמצעות upsertUser
         // שימו לב: user.service.ts (גרסת Supabase) מצפה ל-password עבור גיבוב.
         // עבור התחברות גוגל, אנו משתמשים באימייל כסיסמה "מדומה" שתגוּבָּב.
         // *** הקריאה ל-upsertUser מתאימה לגרסת Supabase המחזירה { user: User } ***
-        
+
         const userRecordResult = await upsertUser({ googleId, email, name });
         // const userRecordResult = await upsertUser({ googleId, email, name, password: email });
 
