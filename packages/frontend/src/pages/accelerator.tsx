@@ -7,6 +7,7 @@ import {Button} from '../components/UI/Button/button'
 import { Cohort } from '@base-project/shared';
 import { CreateCohortForm } from '../features/accelerator/CreateCohortForm';
 import EventModal from '../features/event/EventModal';
+import CohortList from '../components/CohortList';
 
 const Accelerator = () => {
     const [isCohortFormOpen, setIsCohortFormOpen] = useState(false);
@@ -56,7 +57,8 @@ const Accelerator = () => {
             {isCohortFormOpen && <CreateCohortForm onSuccess={setCreatedCohort}  />} {/* show the form if isCohortFormOpen*/}
 
             {isParticipantsFormOpen && <AddParticipantsForm  />} {/* show the form if isParticipantFormOpen*/}
-        </div>
+     <CohortList/>
+     </div>
         </>
     );
 };
