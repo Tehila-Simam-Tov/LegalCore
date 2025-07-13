@@ -1,8 +1,8 @@
 import dotenv from 'dotenv';
 
+import 'dotenv/config';
 
-
-
+import don from './routes/donations'
 // Load environment variables
 import formsRouter from './routes/Forms.routes';
 
@@ -87,7 +87,7 @@ app.use('/api/contact', EmailContactFrmRouter)
 // חיבור הראוטים של הרשמה לאירועים לנתיב /api/eventsregistration
 //** */
 app.use('/api/eventsregistration', eventRegistrationRouter);
-
+app.use('api/don', don); // חיבור הראוטים של התרומות לנתיב /api/don
 
 //** */
 // חיבור הראוטים של האימות לנתיב /auth
@@ -120,6 +120,7 @@ app.use("/api/cohort", cohortRoute); // <--- חיבור הראוטר של קוה
 app.use("/api/cohortevent", cohortEventRoute); // <--- חיבור הראוטר של קוהורט לאירועים לנתיב /api/cohortevent
 app.use('/api/profile-search', profileSearchRoutes);
 app.use('/api/donations',DonationRoute)
+app.use('/api/don',don)
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);

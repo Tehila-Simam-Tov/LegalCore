@@ -54,6 +54,7 @@ import ContributeLanding from '../pages/Contribute/ContributeLanding';
 
 
 import ProfilesPage from '../features/profile/ProfilesPage';
+import DonorDashboard from '../components/DonorDashbord';
 
 
 export default function AppRoutes() {
@@ -102,11 +103,9 @@ export default function AppRoutes() {
         <Route path="/add-content-type" element={<AddContentTypeSelector />} />
         <Route path="/add-link-or-document" element={<AddLinkOrDocumentPage />} />
         <Route path='/stakeholders-directory' element={<ProfilesPage />} />
+        <Route path="/DonorDashboard" element={<DonorDashboard/>} />
       </Routes>
       <Footer />
     </>
   );
 }
-
-
-
