@@ -4,28 +4,30 @@ import { useApplicationsByCohort } from '../hooks/useUsers';
 
 type Props = {
   users: User[];
-  cohortId:string;
+  cohortId: string;
   value?: string[];
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
 };
 
-export const UserCheckboxList: React.FC<Props> = ({ users,cohortId, value = [], onChange }) => {
-  const { data: applications, loading:loadingApplications, error:errorApplications } = useApplicationsByCohort(cohortId);
-  const [applicationsIds,setApplicationsIds]=useState<string[]>([]);
+export const UserCheckboxList: React.FC<Props> = ({ users, cohortId, value = [], onChange }) => {
+  const { data: applications, loading: loadingApplications, error: errorApplications } = useApplicationsByCohort(cohortId);
+  const [applicationsIds, setApplicationsIds] = useState<string[]>([]);
 
-    useEffect(() => {
-      if(applications){
-        setApplicationsIds(applications.map(application=>application.userId));
-      }
-    }, [applications]);
+  useEffect(() => {
+    if (applications) {
+      setApplicationsIds(applications.map(application => application.userId));
+    }
+  }, [applications]);
 
-    useEffect(() => {
-    // כאשר cohortId משתנה, ה-hook יתעדכן אוטומטית
+  useEffect(() => {
+    // when cohortId changes, the hook automatically updated
   }, [cohortId]);
-  
+
   return (
+    <>
+    <label>*Select Participants:</label>
     <div style={userCheckboxList}>
-      {users &&applications&& users.map(user => (
+       {users &&applications&& users.map(user => (
         <label key={user.id} style={userCheckbox}>
           <input
             type="checkbox"
@@ -34,20 +36,24 @@ export const UserCheckboxList: React.FC<Props> = ({ users,cohortId, value = [], 
             disabled={applicationsIds.includes(user.id)}
             onChange={onChange}
           />
-          <span style={userUsername}>{user.username}</span>
+          <span style={userCheckbox}>{user.username}</span>
         </label>
-      ))}
+     ))}
     </div>
+    </>
   );
 };
-
 const userCheckboxList: React.CSSProperties = {
   maxHeight: '250px',
   overflowY: 'auto',
-  border: '1px solid #ccc',
-  borderRadius: '5px',
+  border: 'solid',
+  borderRadius: '15px',
+  borderWidth: '1px',
+  borderColor: '#ff338f', 
   padding: '10px',
-  backgroundColor: '#f9f9f9',
+  backgroundColor: 'rgb(15 44 77)', 
+  marginTop: '10px',
+  marginBottom: '10px'
 };
 
 const userCheckbox: React.CSSProperties = {
@@ -55,11 +61,5 @@ const userCheckbox: React.CSSProperties = {
   alignItems: 'center',
   marginBottom: '8px',
   cursor: 'pointer',
+  color: 'white', 
 };
-
-const userUsername: React.CSSProperties = {
-  marginLeft: '10px',
-  fontSize: '14px',
-  color: '#333',
-};
-
