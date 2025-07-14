@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ContentItem } from '@base-project/shared';
 import { getAllContent } from '../services/contentServise';
 import { Button } from '../components/UI/Button/button';
-import { PencilLine, Trash2 } from "lucide-react"; // למעלה בקובץ
+import { PencilLine, Trash2 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../components/UI/tooltip";
 
 const LoadingDots: React.FC = () => {
@@ -75,45 +75,56 @@ const ArticlePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-card/80 text-white px-6 py-10">
       <div className="max-w-4xl mx-auto">
-<TooltipProvider>
-  <Tooltip>
-    <TooltipTrigger asChild>
-      <Button
-        variant="ghost"
-        onClick={() => navigate(-1)}
-        className="mb-6 px-2"
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="40"
-          height="40"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2.5}
-          className="text-white"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" d="M19 12H5" />
-          <path strokeLinecap="round" strokeLinejoin="round" d="M11 18l-6-6 6-6" />
-        </svg>
-      </Button>
-    </TooltipTrigger>
-    <TooltipContent
-      side="bottom"
-      sideOffset={6}
-      className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
-    >
-      Back
-    </TooltipContent>
-  </Tooltip>
-</TooltipProvider>
-
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                onClick={() => navigate(-1)}
+                className="mb-6 px-2"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="40"
+                  height="40"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2.5}
+                  className="text-white"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 12H5" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M11 18l-6-6 6-6" />
+                </svg>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent
+              side="bottom"
+              sideOffset={6}
+              className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
+            >
+              Back
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
 
         <h1 className="text-3xl font-bold text-primary mb-4 break-words">{article.title}</h1>
 
         {article.publishedat && (
-          <p className="text-sm text-gray-400 mb-5">
+          <p className="text-sm text-gray-400 mb-2">
             Published on: {new Date(article.publishedat).toLocaleDateString()}
+          </p>
+        )}
+
+        {article.authorid && (
+          <p className="text-sm text-gray-400 mb-4">
+            Author ID: {article.authorid}
+          </p>
+        )}
+
+        {article.description && (
+          <p className="text-base text-gray-200 mb-6 whitespace-pre-wrap">
+            {article.description}
           </p>
         )}
 
@@ -138,36 +149,37 @@ const ArticlePage: React.FC = () => {
           />
         )}
 
-        {/* קופסת פרטים נוספים עם פדינג ושבירת שורות */}
         <div className="bg-background p-4 rounded-md border border-primary/30 mb-6 text-sm break-words whitespace-pre-wrap space-y-2">
           <h3 className="text-lg font-semibold text-primary mb-2">Additional Info</h3>
-          <p><strong className="text-white">Category:</strong> {article.categoryid}</p>
-          {/* <p><strong className="text-white">Type:</strong> {article.type}</p>
-          <p><strong className="text-white">Status:</strong> {article.status}</p> */}
-          <p><strong className="text-white">Language:</strong> {article.metadata.language}</p>
+          <p><strong className="text-white">Category ID:</strong> {article.categoryid}</p>
+          <p><strong className="text-white">Language:</strong> {article.metadata?.language}</p>
         </div>
 
-        {/* {article.downloadUrl && (
-          <a
-            href={article.downloadUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block mt-4 bg-primary text-white px-4 py-2 rounded-md hover:bg-primary/90"
-          >
-            Download File
-          </a>
-        )} */}
+        {article.attachmenturls && article.attachmenturls.length > 0 && (
+          <div className="mb-6">
+            <h3 className="text-lg font-semibold text-primary mb-2">Attachments</h3>
+            <ul className="list-disc list-inside text-sm space-y-1">
+              {article.attachmenturls.map((url, index) => (
+                <li key={index}>
+                  <a href={url} target="_blank" rel="noopener noreferrer" className="underline text-blue-300 hover:text-blue-100">
+                    Attachment {index + 1}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
-        {/* {article.externalUrl && (
+        {article.externalurl && (
           <a
-            href={article.externalUrl}
+            href={article.externalurl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block mt-4 ml-4 underline text-primary hover:text-primary/80 break-all"
+            className="inline-block mt-4 underline text-primary hover:text-primary/80 break-all"
           >
             View External Source
           </a>
-        )} */}
+        )}
       </div>
     </div>
   );

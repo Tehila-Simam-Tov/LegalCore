@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import * as contentService from '../services/contentService';
 import { ContentItem } from '@base-project/shared/src/models/Content';
+import * as databaseService from '../services/database';
 
 // get all content
 export const getAllContent = async (req: Request, res: Response) => {

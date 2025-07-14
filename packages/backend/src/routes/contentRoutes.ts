@@ -5,22 +5,22 @@ import * as contentController from '../controllers/contentController';
 
 const router = express.Router();
 
-// הגדרת המסלול לשמירת תוכן עם Middleware לאימות
+// Define route for saving content with authentication middleware
 router.post('/', authenticateJWT, saveContent);
-// קבלת כל התכנים
+
+// Get all content
 router.get('/', contentController.getAllContent);
 
-// קבלת תוכן לפי מזהה
+// Get content by ID
 router.get('/:id', contentController.getContentById);
 
-// יצירת תוכן חדש (למנהל)
+// Create new content (admin)
 router.post('/', contentController.createContent);
 
-// עדכון תוכן לפי מזהה (למנהל)
+// Update content by ID (admin)
 router.put('/:id', contentController.updateContent);
 
-// מחיקת תוכן לפי מזהה (למנהל)
+// Delete content by ID (admin)
 router.delete('/:id', contentController.deleteContent);
+
 export default router;
-
-
