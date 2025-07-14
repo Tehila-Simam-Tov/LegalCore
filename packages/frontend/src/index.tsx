@@ -20,6 +20,7 @@ const root = ReactDOM.createRoot(
 );
 root.render(
   <React.StrictMode>
+    
     <EventsProvider>
     <BrowserRouter>
       <AppRoutes /> 
