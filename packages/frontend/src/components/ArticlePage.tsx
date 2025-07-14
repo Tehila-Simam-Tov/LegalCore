@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ContentItem } from '@base-project/shared';
 import { getAllContent } from '../services/contentServise';
 import { Button } from '../components/UI/Button/button';
+import { PencilLine, Trash2 } from "lucide-react"; // למעלה בקובץ
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../components/UI/tooltip";
 
 const LoadingDots: React.FC = () => {
   return (
@@ -73,25 +75,39 @@ const ArticlePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-card/80 text-white px-6 py-10">
       <div className="max-w-4xl mx-auto">
-        <Button
-          variant="ghost"
-          onClick={() => navigate(-1)}
-          className="mb-6 px-2"
+<TooltipProvider>
+  <Tooltip>
+    <TooltipTrigger asChild>
+      <Button
+        variant="ghost"
+        onClick={() => navigate(-1)}
+        className="mb-6 px-2"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="40"
+          height="40"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={2.5}
+          className="text-white"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="40"
-            height="40"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2.5}
-            className="text-white"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M19 12H5" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M11 18l-6-6 6-6" />
-          </svg>
-        </Button>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M19 12H5" />
+          <path strokeLinecap="round" strokeLinejoin="round" d="M11 18l-6-6 6-6" />
+        </svg>
+      </Button>
+    </TooltipTrigger>
+    <TooltipContent
+      side="bottom"
+      sideOffset={6}
+      className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
+    >
+      Back
+    </TooltipContent>
+  </Tooltip>
+</TooltipProvider>
+
 
         <h1 className="text-3xl font-bold text-primary mb-4 break-words">{article.title}</h1>
 

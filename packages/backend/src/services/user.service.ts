@@ -489,6 +489,7 @@ import { User } from '@base-project/shared/src/types';
 import { v4 as uuidv4 } from 'uuid';
 import { createClient,SupabaseClient } from '@supabase/supabase-js';
 import nodemailer from 'nodemailer'; // ייבוא Nodemailer
+import camelcaseKeys from 'camelcase-keys';
 
 const SUPABASE_URL = process.env.SUPABASE_URL!;
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
@@ -842,7 +843,7 @@ export async function loginUser(email: string, password: string): Promise<{
         updates.failed_login_attempts = 0; // איפוס מונה
         errorMsg = "Your account has been temporarily blocked due to multiple requests\nPlease try again in 05:00";
         attemptsLeft = 0;
-      }
+      }//
 
       // עדכון ב-db
       await supabase
@@ -993,9 +994,7 @@ async getAllUsers(): Promise<User[]> {
         console.error('DB error fetching users:', error)
         throw new Error('Failed to fetch users from database.')
       }
-    //   return (data || [])
-    // .map(row => camelcaseKeys(row, { deep: true })) as Cohort[]
-    return data
+      return (data || []).map(row => camelcaseKeys(row, { deep: true })) as unknown as User[]
     }
     catch (error) {
       console.error('Error in getAllUsers:', error);

@@ -100,25 +100,8 @@ export const AddArticlePage: React.FC = () => {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="max-w-xl mx-auto p-6 bg-card/80 rounded-lg shadow-md space-y-6 text-white"
+        className="max-w-xl mx-auto p-6 bg-card/80 rounded-lg shadow-md space-y-6 text-white mb-20"
       >
-        {/* Back button with tooltip */}
-            <TooltipProvider delayDuration={0}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button variant="outline" size="sm">
-            <ChevronLeft className="w-5 h-5 text-white" />
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent
-          side="bottom"
-          sideOffset={6}
-          className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
-        >
-          Back
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
         <h1 className="text-2xl font-semibold mb-4">Add New Article</h1>
 
         {/* Title */}
