@@ -2,75 +2,82 @@ import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { Button } from '../tempSH/button';
 import { useEvents, Meeting } from '../contexts/EventContext';
-
-
-
+import { FaDoorOpen, FaRocket } from 'react-icons/fa';
+import PinkCircle from './Circle'; // ודא שהנתיב נכון
 function MeetingComponent() {
-
   const allEvents: Meeting[] = useEvents().allEvents;
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [currentMeeting, setCurrentMeeting] = useState<Meeting>(allEvents[currentIndex]);
   const [isButtonEnabled, setButtonEnabled] = useState<boolean>(false);
-
+const FaDoorOpenIcon = FaDoorOpen as unknown as React.FC<React.SVGProps<SVGSVGElement>>;
+const FaRocketIcon = FaRocket as unknown as React.FC<React.SVGProps<SVGSVGElement>>;
   const getNextMeeting = () => {
-    debugger
-    setCurrentIndex(() => currentIndex + 1);
-    setCurrentMeeting({ ...allEvents[currentIndex] });
+    setCurrentIndex((prevIndex) => prevIndex + 1);
+    setCurrentMeeting(allEvents[currentIndex + 1]);
   }
   useEffect(() => {
     const checkMeetingTime = () => {
       const now = new Date();
-      const startTime = new Date(currentMeeting.start_time);
-      const oneHourBefore = new Date(startTime.getTime() - 60 * 60 * 1000); // שעה לפני
-
+      const startTime = new Date(currentMeeting?.start_time);
+      const oneHourBefore = new Date(startTime.getTime() - 60 * 60 * 1000);
       setButtonEnabled(now >= oneHourBefore);
     };
-
     checkMeetingTime();
-
-    // בדוק שוב כל 60 שניות
     const interval = setInterval(checkMeetingTime, 60000);
     return () => clearInterval(interval);
-  }, [currentMeeting.start_time]);
-
-
-  const hasMeeting =
-    currentMeeting &&
-    Object.values(currentMeeting).some((value) => value !== null && value !== '');
+  }, [currentMeeting?.start_time]);
+  const hasMeeting = currentMeeting && Object.values(currentMeeting).some((value) => value !== null && value !== '');
   return (
     <div style={styles.container}>
-      <Button variant="ghost" className="text-foreground transition-colors" onClick={() => getNextMeeting()}>
-        Next Meeting
-      </Button>
-      {/* <button style={styles.narrowButton} onClick={getNextMeeting}>Next Meeting</button> */}
+      <div style={styles.headerContainer}>
+        <div style={{ ...styles.headerContainer, border: 'none', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+          <h1 style={{ ...styles.title, display: 'flex', alignItems: 'center',fontFamily:'class="text-3xl font-bold text-primary mb-4"' }}>
+            <PinkCircle />
+            JustLaw Global Jusricetech Accelerator
+          </h1>
+        </div>
+        <h3 style={styles.subtitle}>Empowering the next generation of Jusricetech innovators through mentorship,collaboration, </h3>
+        <h3 style={styles.subtitle}>and cutting-edge resources. </h3>
+        <div style={{ ...styles.headerContainer, border: 'none', display: 'flex', justifyContent: 'center' }}>
+          <Button
+            variant="ghost"
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground hover:bg-primary/90 h-11 rounded-md px-8 w-full"
+            onClick={getNextMeeting}
+            style={{ border: 'none', borderRadius: '20px', width: '50%', display: 'flex', justifyContent: 'center',fontFamily:'class="text-3xl font-bold text-primary mb-4'}} // רוחב חצי
+          >
+            <FaRocketIcon style={{ marginRight: '8px' }} /> {/* אייקון חללית */}
+            Apply to the Next Cohort</Button>
+        </div>
+      </div>
       {hasMeeting ? (
         <div style={styles.card}>
-          <h2 style={styles.header}>📅 Next Meeting</h2>
-          {currentMeeting?.title && <p><strong>Title:</strong> {currentMeeting.title}</p>}
-          {currentMeeting?.start_time && <p><strong>Start:</strong> {formatDate(currentMeeting.start_time)}</p>}
-          {currentMeeting?.end_time && <p><strong>End:</strong> {formatDate(currentMeeting.end_time)}</p>}
-          {currentMeeting?.description && <p><strong>Description:</strong> {currentMeeting.description}</p>}
+          <h2 style={styles.meetingHeader}> Next Meeting</h2>
+        {currentMeeting?.title && <p style={{margin: '5px 0'}}><strong>Title:</strong> {currentMeeting.title}</p>}
+        {currentMeeting?.start_time && <p style={{margin: '10px 0'}}><strong>:stopwatch: Start:</strong> {formatDate(currentMeeting?.start_time)}</p>}
+        {currentMeeting?.end_time && <p style={{margin: '10px 0'}}><strong>:stopwatch: End:</strong> {formatDate(currentMeeting.end_time)}</p>}
+        {currentMeeting?.description && <p style={{margin: '5px 0'}}><strong>Description:</strong> {currentMeeting.description}</p>}
           {currentMeeting?.zoom_join_url && (
-
-            <Button
-              onClick={() => window.open(currentMeeting.zoom_join_url, '_blank')}
-              variant="ghost" className="text-foreground transition-colors"
-              disabled={!isButtonEnabled}
-            >
-              Join the Meeting
-
-            </Button>
+            <div style={{ ...styles.headerContainer, border: 'none', display: 'flex', justifyContent: 'center' }}>
+              <Button
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground hover:bg-primary/90 h-11 rounded-md px-8 w-full"
+                onClick={() => window.open(currentMeeting.zoom_join_url, '_blank')}
+                variant="ghost"
+                disabled={!isButtonEnabled}
+                style={{ border: 'none', borderRadius: '20px', width: '50%', display: 'flex', justifyContent: 'center' }} // רוחב חצי
+              >
+                <FaDoorOpenIcon style={{ color: 'white' }} /> Enter Live Meeting
+              </Button>
+            </div>
           )}
         </div>
       ) : (
         <div style={styles.card}>
-          <h2 style={styles.header}>Click "Next Meeting" to see the next meeting</h2>
+          <h2 style={styles.meetingHeader}>you have no more meeting for today</h2>
         </div>
       )}
     </div>
   );
 }
-
 // Date formatting function
 function formatDate(dateStr: string): string {
   const date = new Date(dateStr);
@@ -82,12 +89,11 @@ function formatDate(dateStr: string): string {
     minute: '2-digit',
   });
 }
-
 // Styles
 const styles: { [key: string]: React.CSSProperties } = {
   container: {
     padding: '2rem',
-    fontFamily: 'sans-serif',
+    // fontFamily: "text-muted-foreground mb-6", // הגדרת הפונט כאן
     direction: 'ltr',
     textAlign: 'left',
     color: '#FFFFFF',
@@ -98,41 +104,59 @@ const styles: { [key: string]: React.CSSProperties } = {
     alignItems: 'center',
     justifyContent: 'center',
   },
+  headerContainer: {
+    width: '90%',
+    margin: '20px auto',
+    textAlign: 'left',
+    backgroundColor: '#003366',
+    padding: '20px',
+    borderRadius: '8px',
+    border: '2px solid hsl(var(--primary))', // הוספת מסגרת וורודה
+  },
   card: {
     backgroundColor: '#003366',
     color: '#FFFFFF',
-    border: '1px solid #FF69B4',
+    border: '2px solid hsl(var(--primary))', // הוספת מסגרת וורודה
     borderRadius: '8px',
-    maxWidth: '500px',
-    margin: '0 auto',
+    width: '90%',
+    margin: '20px auto',
     padding: '1.5rem',
     boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
+    textAlign: 'center',
   },
-  header: {
+  title:
+  {
+    color: 'hsl(var(--primary))',
+    fontSize: '2rem',
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontFamily:'class="text-3xl font-bold text-primary mb-4',
+    color: '#FFFFFF',
+    fontSize: '1.5rem',
+    textAlign: 'center',
+  },
+  meetingHeader: {
+        fontFamily:'class="text-3xl font-bold text-primary mb-4',
+    // fontFamily:"text-2xl font-bold mb-4",
     marginBottom: '1rem',
-    color: '#FF69B4',
+    color: 'hsl(var(--primary))',
   },
-  narrowButton: {
-    marginTop: '1rem',
-    padding: '0.5rem 1rem', // Adjusted padding for a narrower button
-    backgroundColor: '#FF69B4',
-    color: '#fff',
-    border: '1px solid #FF69B4',
-    borderRadius: '6px',
-    cursor: 'pointer',
-    width: 'auto', // Set to auto for a narrower fixed width
+  wideButton: {
+        fontFamily:'class="text-3xl font-bold text-primary mb-4',
+    width: '100%', // Full width for the button
   },
-  button: {
-    marginTop: '1rem',
-    padding: '0.75rem 1.5rem',
-    backgroundColor: '#FF69B4',
-    color: '#fff',
-    border: '1px solid #FF69B4',
-    borderRadius: '6px',
-    cursor: 'pointer',
-    width: '100%', // Full width for buttons
-  },
+  meetingContent:
+  {
+    textAlign: 'center', // מרכז את הטקסט בדיב
+        fontFamily:'class="text-3xl font-bold text-primary mb-4',
+},
+ meetingText: {
+      fontFamily:'class="text-3xl font-bold text-primary mb-4',
+    display: 'block', // שורות נפרדות
+    margin: '0', // הוספת רווח אפס כדי לשמור על יישור אחיד
+    padding: '5px 0', // הוספת רווח בין השורות
+    whiteSpace: 'nowrap', // מונע שבר שורות
+}
 };
-
 export default MeetingComponent;
-
