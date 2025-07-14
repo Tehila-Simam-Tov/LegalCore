@@ -1,11 +1,13 @@
 import React, { useEffect } from 'react';
+import Select from 'react-select';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { useForm } from 'react-hook-form';
 import { useUsers, useAddParticipants } from '../../hooks/useUsers';
 import { useCohorts } from '../../hooks/useCohort';
 import { UserCheckboxList } from '../../components/UserCheckboxList';
+import { Button } from '../../components/UI/Button/button';
 
 type FormValues = { userIds: string[], cohortId: string };
-type Props = { cohorts: { id: string; name: string }[] };
 
 export const AddParticipantsForm = () => {
   const { data: users, loading, error } = useUsers();
@@ -24,9 +26,12 @@ export const AddParticipantsForm = () => {
     }
   }, [done, reset]);
 
+  useEffect(() => {
+    setValue('userIds', []);
+  }, [selectedCohortId, setValue]);
+
   const onSubmit = (vals: FormValues) => addParticipants(vals.cohortId, vals.userIds);
 
-  //handle checking a user
   const onCheckboxChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { value, checked } = event.target;
     const currentIds = watch('userIds');
@@ -41,43 +46,59 @@ export const AddParticipantsForm = () => {
   if (loading) return <p>Loading users…</p>;
   if (error) return <p>Error: {error}</p>;
 
+  const options = cohorts?.map(cohort => ({
+    value: cohort.id,
+    label: (
+      <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
+        <span>{cohort.name}</span>
+        {!cohort.isActive && <span>archived <DeleteIcon /></span>}
+      </div>
+    ),
+    isDisabled: !cohort.isActive,
+  })) || [];
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} style={{ maxWidth: 480, margin: '2rem auto' }}>
       <h2>Add participants to Cohort</h2>
-      <label></label>
-
-      {users && <UserCheckboxList users={users} value={selectedIds} onChange={onCheckboxChange} />}
-
       <label htmlFor="cohortId">*Select Cohort:</label>
-      <select
-        id="cohortId"
-        {...register('cohortId', { required: true })}
-        style={{ padding: '0.5rem', fontSize: '1rem', width: '100%',color:'#0f2c4d' }} // עיצוב לבחירת הקבוצה
-      >
-        <option value="">Select a cohort</option>
-        {cohorts && cohorts.map(cohort => (
-          <option key={cohort.id} value={cohort.id}>
-            {cohort.name}
-          </option>
-        ))}
-      </select>
 
-      <button
-        type="submit"
-        disabled={isLoading || loadCohorts || selectedIds.length === 0 || !selectedCohortId}
-        style={{
-          padding: '0.75rem',
-          fontSize: '1rem',
-          backgroundColor: '#ff338f',
-          color: '#fff',
-          border: 'none',
-          borderRadius: 4,
-          cursor: 'pointer',
-          marginTop: '1rem', 
+      <Select
+        id="cohortId"
+        options={options}
+        onChange={(selectedOption) => setValue('cohortId', selectedOption?.value || '')}
+        styles={{
+          control: (provided) => ({
+            ...provided,
+            display: 'flex',
+            borderColor: '#ccc',
+            '&:hover': {
+              borderColor: '#888',
+            },
+          }),
+          singleValue: (provided) => ({
+            ...provided,
+            color: 'rgb(15 44 77)', 
+          }),
+          option: (provided, state) => ({
+            ...provided,
+            display: 'flex',
+            justifyContent: 'space-between',
+            backgroundColor: state.isFocused ? '#e0e0e0' : '#fff', 
+            color: '#333', 
+            '&:active': {
+              backgroundColor: '#c0c0c0', 
+            },
+          }),
         }}
-      >
+      />
+
+
+      {selectedCohortId && users &&
+        <UserCheckboxList users={users} cohortId={selectedCohortId} value={selectedIds} onChange={onCheckboxChange} />}
+
+      <Button variant="default" size="default" type="submit" disabled={isLoading || loadCohorts || selectedIds.length === 0 || !selectedCohortId} className="bg-primary hover:bg-primary/90 text-white w-full py-3 rounded-lg mt-3">
         {isLoading || loadCohorts ? 'adding…' : 'Add Selected'}
-      </button>
+      </Button>
 
       {apiError && <p style={{ color: '#c00' }}>{apiError}</p>}
       {done && <p style={{ color: '#080' }}>Participants added successfully to the cohort!</p>}

@@ -85,6 +85,29 @@ export const applicationController = {
     }
   },
 
+
+    //get applications by cohort id
+  async fetchApplicationsByCohortId(req: Request, res: Response) {
+    try {
+      const cohortId=req.params.id;
+      console.log(req.params)
+      const applications = await acceleratorService.getApplicationsByCohort(cohortId);
+      const response: ApplicationsResponse = {
+        success: true,
+        data: {
+          items: applications,
+          total: applications.length
+        }
+      };
+      res.json(response);
+    } catch (error: unknown) {
+      res.status(500).json({
+        success: false,
+        error: error instanceof Error ? error.message : 'An unknown error occurred'
+      } as ApplicationsResponse);
+    }
+  },
+
   //update an applicator status to be approved
   async approveApplication(req: Request, res: Response) {
     const { id } = req.params;

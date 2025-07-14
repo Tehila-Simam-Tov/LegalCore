@@ -28,7 +28,7 @@ export class CohortService {
     const { data, error } = await this.getClient()
       .from(this.tableName)
       .select('*')
-      .eq('is_active', true)
+      // .eq('is_active', true)
       .order('created_at', { ascending: true });
       
     if (error) {
@@ -102,6 +102,7 @@ async getCohortById(id: string): Promise<Cohort | null> {
         .from(this.tableName)
         .update(payload)
         .eq('id', id)
+        .select()
         .single()
 
       if (error) {
