@@ -56,43 +56,50 @@ const CohortUpdateForm = ({
   );
 };
 
-const CohortList: React.FC = () => {
-  const [cohorts, setCohorts] = useState<Cohort[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+interface CohortListProps {
+  cohorts: Cohort[];
+  loading: boolean;
+  error: string | null;
+  onClose?: () => void;
+  onRefresh?: (updatedCohort?: Cohort) => void;
+}
+
+const CohortList: React.FC<CohortListProps> = ({ cohorts, loading, error, onClose, onRefresh }) => {
   const [editingCohort, setEditingCohort] = useState<Cohort | null>(null);
-
-  useEffect(() => {
-    loadCohorts();
-  }, []);
-
-  const loadCohorts = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await apiService.getCohorts();
-      setCohorts(res.data.items || []);
-    } catch (err) {
-      setError('Failed to load cohorts');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleEdit = (cohort: Cohort) => setEditingCohort(cohort);
 
   const handleUpdate = async (updated: Cohort) => {
     try {
-      await apiService.updateCohort(updated.id, { name: updated.name, startDate: updated.startDate });
+      await require('../services/api').apiService.updateCohort(updated.id, { name: updated.name, startDate: updated.startDate });
       setEditingCohort(null);
-      loadCohorts();
+      if (onRefresh) await onRefresh(updated);
     } catch {
       alert('Failed to update cohort');
     }
   };
 
   return (
-    <div className='bg-background' style={{ maxWidth: 600, margin: '40px auto', borderRadius: 8, boxShadow: '0 2px 8px #eee', padding: 24 }}>
+    <div className='bg-background' style={{ maxWidth: 600, margin: '40px auto', borderRadius: 8, boxShadow: '0 2px 8px #eee', padding: 24, position: 'relative' }}>
+      {/* Close (X) Button */}
+      {onClose && (
+        <button
+          onClick={onClose}
+          style={{
+            position: 'absolute',
+            top: 8,
+            right: 12,
+            background: 'none',
+            border: 'none',
+            fontSize: 22,
+            cursor: 'pointer',
+            zIndex: 10,
+          }}
+          aria-label="Close"
+        >
+          ×
+        </button>
+      )}
       <h2 style={{ marginBottom: 24 }}>Cohorts</h2>
       {loading && <div>Loading...</div>}
       {error && <div style={{ color: 'red', marginBottom: 16 }}>{error}</div>}
@@ -106,7 +113,6 @@ const CohortList: React.FC = () => {
               <button 
               className='bg-primary'
                 style={{
-                 
                   color: 'white',
                   border: 'none',
                   borderRadius: 4,
