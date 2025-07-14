@@ -4,7 +4,7 @@ import './index.css';
 import App from './App';
 // import reportWebVitals from './reportWebVitals';
 import { BrowserRouter } from 'react-router-dom';
-import AppRoutes from './routes/AppRoutes'; 
+import AppRoutes from './routes/appRoutes'; 
 import { EventsProvider } from './contexts/EventContext';
 // import TreatySignRouts from './routes/TreatySignRouts';
 
@@ -15,6 +15,7 @@ const root = ReactDOM.createRoot(
 );
 root.render(
   <React.StrictMode>
+    
     <EventsProvider>
     <BrowserRouter>
       <AppRoutes /> 
