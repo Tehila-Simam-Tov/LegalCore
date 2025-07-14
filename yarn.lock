@@ -1096,7 +1096,7 @@
     "@babel/helper-string-parser" "^7.27.1"
     "@babel/helper-validator-identifier" "^7.27.1"
 
-"@base-project/backend@file:C:\\Users\\user\\דסי\\הנדסאים\\שנה ב\\פרקטיקום\\tryy\\legalcore\\packages\\backend":
+"@base-project/backend@file:C:\\ruti\\DiversiTech\\פרויקט דיברסיטק\\legalcore\\packages\\backend":
   version "1.0.0"
   resolved "file:packages/backend"
   dependencies:
