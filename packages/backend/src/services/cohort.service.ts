@@ -102,6 +102,7 @@ async getCohortById(id: string): Promise<Cohort | null> {
         .from(this.tableName)
         .update(payload)
         .eq('id', id)
+        .select()
         .single()
 
       if (error) {
