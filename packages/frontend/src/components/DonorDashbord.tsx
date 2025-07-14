@@ -133,7 +133,7 @@ function DonorDashboard() {
 
       <div style={{ background: "#fff", borderRadius: 8, padding: 16, boxShadow: "0 2px 8px #eee" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-          <h3 style={{ margin: 0 }}>סכום תרומות לפי תאריך</h3>
+          <h3 style={{ margin: 0, color: "#FE328E" }}>סכום תרומות לפי תאריך</h3>
           <span style={{ fontWeight: "bold", color: "#FE328E", fontSize: 18 }}>
             סה"כ: {totalAmount.toLocaleString()} ₪
           </span>
