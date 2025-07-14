@@ -51,7 +51,7 @@ import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import DynamicForm from "../components/DynamicForm";
 import Header from "../components/Header";
-import Footer from "../components/Footer";
+
 type DynamicFormPageProps = {
   type?: string;
 };
@@ -75,7 +75,7 @@ const DynamicFormPage: React.FC<DynamicFormPageProps> = (props) => {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header framed={false} />
-      <main className="flex-1 pt-32 pb-20 px-6 container mx-auto">
+      <main className="flex-1  pb-20 px-6 container mx-auto">
         <div className="text-center mb-12">
           <h1 className="text-5xl font-bold mb-4 text-white">{formDef.title}</h1>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">{formDef.description}</p>
@@ -86,7 +86,7 @@ const DynamicFormPage: React.FC<DynamicFormPageProps> = (props) => {
           {/* <DynamicForm fields={formDef.fields} onSubmit={formHandlers[formDef.id]} /> */}
         </div>
       </main>
-      <Footer />
+     
     </div>
   );
 };

@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 
 
 // Load environment variables
-
+import formsRouter from './routes/Forms.routes';
 
 import  EmailContactFrmRouter  from './routes/EmailContactFormRouter'; 
 import faqRouter from './routes/faqRouter';
@@ -32,7 +32,9 @@ import eventRegistrationRouter from './routes/eventsRegistrationRoutes';
 // import interviewSlotsRoute from './routes/interviewSlotsRoutes';
 import cohortRoute from './routes/cohortRoutes';
 import cohortEventRoute from './routes/cohortEventRoutes';
+import EventRoute from './routes/events'
 import profileSearchRoutes from './routes/profileSearchRoutes';
+import createDonationRouter from './routes/donationRoutes'; 
 
 import path from 'path';
 //  import uploadFileRoutes from './routes/uploadFile'; // Import the upload file routes
@@ -47,6 +49,8 @@ import  EmailContactFormService  from './services/EmailContactFormService'; // I
 //נאוה מוסיפה בשביל איפוס סיסמא
 import resetRoutes from './routes/resetRoutes';
 import FormsRouter from './routes/Forms.routes';
+import DonationRoute from './routes/donationsRouter';
+import getPaypalClient from './utils/paypalClient'; 
 
 
 
@@ -67,7 +71,7 @@ app.use(cors({
 
 // ⬅️ השורה החשובה שהוספנו
 app.use(express.json());
-//app.use('/api/forms',formsRouter)
+app.use('/api/forms',formsRouter)
 // Routes
 app.use('/api/health', healthRoutes);
 
@@ -106,8 +110,8 @@ app.use('/api/cohorts', cohortRoutes);
 app.use('/api/applications', applicationRoutes);
 app.use('/api/forms', FormsRouter);
 
-// app.use('/picture', express.static(path.join(__dirname, '../picture')));
-// app.use('/api/contribution-forms', contributionFormsRouter);
+app.use('/picture', express.static(path.join(__dirname, '../picture')));
+app.use('/api/contribution-forms', contributionFormsRouter);
 
 
 //נאוה מוסיפה בשביל איפוס סיסמא
@@ -118,8 +122,9 @@ app.use('/api/zoom', zoomRoutes); // <--- חיבור הראוטר של Zoom
 // app.use('/api/interviewslots', interviewSlotsRoute);
 app.use("/api/cohort", cohortRoute); // <--- חיבור הראוטר של קוהורט לנתיב /api/cohort
 app.use("/api/cohortevent", cohortEventRoute); // <--- חיבור הראוטר של קוהורט לאירועים לנתיב /api/cohortevent
+app.use("/api/events", EventRoute);
 app.use('/api/profile-search', profileSearchRoutes);
-
+app.use('/api/donations',DonationRoute)
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
@@ -142,4 +147,16 @@ app.listen(PORT, async () => {
   } else {
     console.log('📝 Using mock data - Supabase not configured');
   }
+  try {
+        const paypalClientInstance = getPaypalClient(); 
+        console.log('✅ PayPal client initialized successfully!');
+
+        app.use('/api/donations', createDonationRouter(paypalClientInstance)); 
+        console.log('✅ Donation routes initialized.');
+
+    } catch (error: any) {
+        console.error('❌ Failed to initialize PayPal client:', error.message);
+        console.error('Please check PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET in your .env file.');
+    }
 });
+

@@ -5,7 +5,8 @@ import { ContentItem } from '@base-project/shared/src/models/Content';
 import { Button } from '../components/UI/Button/button';
 import { useNavigate } from 'react-router-dom';
 import CategoryArticles from './FilterByCategory';
-
+import { PencilLine, Trash2, Download } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../components/UI/tooltip";
 export const KnowledgeHubPage: React.FC = () => {
     const [contentItems, setContentItems] = useState<ContentItem[]>([]);
     const [selectedCategories, setSelectedCategories] = useState<string[]>(['ALL']);
@@ -91,7 +92,7 @@ export const KnowledgeHubPage: React.FC = () => {
             </div>
 
             <div className="w-full max-w-7xl flex justify-end mb-6">
-                <Button onClick={() => navigate('/add-article')} variant="default">
+                <Button onClick={() => navigate('/add-content-type')} variant="default">
                     Add Article
                 </Button>
             </div>
@@ -134,21 +135,52 @@ export const KnowledgeHubPage: React.FC = () => {
                                 <span className="font-medium text-sm">Read More</span>
                             </Button>
                             <div className="flex gap-2">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => navigate(`/edit-article/${item.id}`)}
-                                >
-                                    Edit
-                                </Button>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    style={{ color: '#fff' }}
-                                    onClick={() => handleDelete(item.id)}
-                                >
-                                    Delete
-                                </Button>
+                                <div className="flex gap-2">
+                                    <TooltipProvider>
+                                        <div className="flex gap-2">
+                                            {/* Edit Icon with Tooltip */}
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        onClick={() => navigate(`/edit-article/${item.id}`)}
+                                                    >
+                                                        <PencilLine className="w-5 h-5 text-white" />
+                                                    </Button>
+                                                </TooltipTrigger>
+                                                <TooltipContent
+                                                    side="bottom"
+                                                    sideOffset={6}
+                                                    className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
+                                                >
+                                                    Edit
+                                                </TooltipContent>
+                                            </Tooltip>
+
+                                            {/* Delete Icon with Tooltip */}
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        onClick={() => handleDelete(item.id)}
+                                                    >
+                                                        <Trash2 className="w-5 h-5 text-white" />
+                                                    </Button>
+                                                </TooltipTrigger>
+                                                <TooltipContent
+                                                    side="bottom"
+                                                    sideOffset={6}
+                                                    className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
+                                                >
+                                                    Delete
+                                                </TooltipContent>
+                                            </Tooltip>
+                                        </div>
+                                    </TooltipProvider>
+
+                                </div>
                             </div>
                         </div>
                     </div>

@@ -3,6 +3,10 @@ import { Button } from '../tempSH/button';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { Meeting, useEvents } from '../contexts/EventContext';
+import { FaPlayCircle } from 'react-icons/fa';
+import { FaVideo } from 'react-icons/fa';
+import { FaCalendarAlt  } from 'react-icons/fa';
+import EventModal from '../features/event/EventModal';
 // פונקציה של פורמט של שעה
 function formatDate(dateStr: string): string {
     const date = new Date(dateStr);
@@ -14,12 +18,14 @@ function formatDate(dateStr: string): string {
         minute: '2-digit',
     });
 }
-const Acclerator = () => {
-    const [currentMeeting, setCurrentMeeting] = useState<Meeting | null>(null);//פגישה נוכחית
-    const token = localStorage.getItem('jwtToken');//טוקן לאימות המשתמש הנוכחי
-    const allEvents: Meeting[] = useEvents().allEvents;//שליפה מהקונטקסט
+const Accelerator = () => {
+        const [isModalOpen, setModalOpen] = useState(false);
+    const [currentMeeting, setCurrentMeeting] = useState<Meeting | null>(null);
+    const token = localStorage.getItem('jwtToken');
+    const allEvents: Meeting[] = useEvents().allEvents;
     const setallEvents = useEvents().setAllEvents;
-
+const FaPlayCircleIcon = FaPlayCircle as unknown as React.FC<React.SVGProps<SVGSVGElement>>;
+const FaCalendarAltIcon = FaCalendarAlt as unknown as React.FC<React.SVGProps<SVGSVGElement>>;
     const getNextMeetings = () => {
         axios.post('http://localhost:3001/api/zoom/All', {}, {
             headers: {
@@ -38,31 +44,23 @@ const Acclerator = () => {
                 console.error('Error fetching the meeting:', error);
             });
     };
-
     useEffect(() => {
-
         getNextMeetings(); // הפונקציה שלך שתרצה להפעיל
-
         const now = new Date();
         const midnight = new Date();
         midnight.setHours(24, 0, 0, 0); // הגדרת הזמן ל-12 בלילה של היום הבא
-
         const timeUntilMidnight = midnight.getTime() - now.getTime();
-
         // טוען את הפונקציה ב-12 בלילה של היום
         const timerId = setTimeout(() => {
             getNextMeetings(); // הפונקציה שלך שתרצה להפעיל
             const intervalId = setInterval(getNextMeetings, 24 * 60 * 60 * 1000); // כל 24 שעות
-
             // פונקציית ניקוי שתנקה את ה-interval
             return () => clearInterval(intervalId);
         }, timeUntilMidnight);
-
         return () => {
             clearTimeout(timerId); // לנקות את ה-timer
         };
     }, []);
-
     return (
         <>
             <div style={containerStyle}>
@@ -95,22 +93,24 @@ const Acclerator = () => {
                     <h3 style={{ color: 'white' }}>Winter 2024: Community Mediation Technologies (View Recordings)</h3>
                     <h3 style={{ color: 'white' }}>Spring 2024: Regulatory Sandboxes in Justicetech (View Recordings)</h3>
                     <Link to="/">
-                        <Button variant="ghost" className="text-foreground transition-colors">
-                            📆 View Cohort Schedule
-                        </Button>
-                    </Link>
-                    <br />
+    <Button className="w-full py-3 bg-primary text-gray-800 rounded text-center font-semibold">
+        <FaCalendarAltIcon style={{ marginRight: '8px', color: 'white' }} /> View Cohort Schedule
+    </Button>
+</Link>
                     <Link to="/">
-                        <Button variant="ghost" className="text-foreground transition-colors">
-                            Access Past Recordings
-                        </Button>
-                    </Link>
+    <Button className="w-full py-3 bg-primary text-gray-800 rounded text-center font-semibold">
+        <FaPlayCircleIcon style={{ marginRight: '8px',color:'white' }} /> Access Past Recordings
+    </Button>
+</Link>
                 </div>
+            {isModalOpen&&<EventModal
+                isOpen={isModalOpen}
+                onClose={() => setModalOpen(false)}
+            />}
             </div>
         </>
     );
 }
-
 const cardStyle = {
     backgroundColor: 'hsl(var(--background))',
     color: 'hsl(var(--primary))',
@@ -126,7 +126,4 @@ const cardStyle = {
         justifyContent: 'space-around',
         margin: '20px',
     };
-
-
-export default Acclerator;
-
+export default Accelerator;
