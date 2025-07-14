@@ -8,6 +8,7 @@ import MissionSection from "../components/MissionSection";
 import PillarSection from "../components/PillarSection";
 import SectionDivider from "../components/SectionDivider";
 
+
 const Home = () => {
   return (
     <>
