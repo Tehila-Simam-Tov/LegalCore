@@ -9,6 +9,12 @@ import Draft from './features/content/Draft';
 import Home from './pages/Home';
 import { FileUpload } from '@mui/icons-material';
 import FileUploadButton from './components/UploadFailes';
+// import { createClient } from '@supabase/supabase-js'; // הוסיפי שורה זו
+
+// const supabase = createClient(
+//   process.env.REACT_APP_SUPABASE_URL!,
+//   process.env.REACT_APP_SUPABASE_ANON_KEY!
+// );
 
 // import UpdateProfileForm from './services/updateProfile'
 // import DeleteProfileForm from './services/deleteProfile'
@@ -65,6 +71,8 @@ function App() {
   const clearSelection = () => {
     setSelectedItem(null);
   };
+
+   
   return (
     <div className="App">
       {/* <header className="App-header">
@@ -74,7 +82,7 @@ function App() {
             color: healthStatus === 'healthy' ? 'lightgreen' : 'salmon',
             fontWeight: 'bold'
           }}>{healthStatus}</span>
-        =
+        
         </div>
      {/* <UpdateProfileForm></UpdateProfileForm>
      <DeleteProfileForm></DeleteProfileForm> */}
@@ -164,10 +172,17 @@ function App() {
         )}
       </main>  */}
       {/* <Scroll/> */}
+    
       <Home />
-      {isLoggedIn && <FileUploadButton />}
+       <Draft />
+      {/* <UserList/> */}
+      {/* <UpdateProfileForm/> */}
+      {/* <DeleteProfileForm/> */}
+      {/* <Header /> */}
+      <FileUploadButton></FileUploadButton>
     </div>
    
   );
 }
 export default App;
+//for commit
