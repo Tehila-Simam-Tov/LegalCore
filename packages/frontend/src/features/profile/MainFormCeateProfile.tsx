@@ -5,6 +5,8 @@ import Step2 from "./Step2-TheValueYouBring"
 import Step3 from "./Step3-theconnectionYouAreSeeking"
 import ReviewAndSubmitStep from "./step4-ReviewAndSubmitStep"
 import { useAutoSave } from "../../hooks/useAutoSave"
+import { useNavigate } from "react-router-dom"
+
 
 type FormData = {
   step1: {
@@ -71,6 +73,14 @@ const MainFormCeateProfile: React.FC = () => {
   const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 1))
   const goToStep = (step: number) => setCurrentStep(step)
 
+  const navigate = useNavigate()
+
+
+  const handleSkip = () => {
+    navigate("/")  // או כל כתובת אחרת שתרצי שיקח את המשתמש אליה
+  }
+
+
   // פונקציה לעדכון נתונים של שלב ספציפי
   const handleDataChange = (data: any) => {
     setFormData((prev) => ({
@@ -95,8 +105,8 @@ const MainFormCeateProfile: React.FC = () => {
                 ${isActive
                   ? "bg-pink-500 text-white"
                   : isCompleted
-                  ? "bg-pink-300 text-white"
-                  : "bg-gray-200 text-gray-600"
+                    ? "bg-pink-300 text-white"
+                    : "bg-gray-200 text-gray-600"
                 }`}
             >
               {step}
@@ -166,9 +176,17 @@ const MainFormCeateProfile: React.FC = () => {
       <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700">
         💾 הנתונים נשמרים אוטומטית כל 30 שניות. תוכל/י לרענן את הדף בכל עת והנתונים יישמרו.
       </div>
-      
+
       {renderStepIndicator()}
       {renderCurrentStep()}
+
+      <button
+        onClick={handleSkip}
+        className="mt-8 px-6 py-3 bg-pink-500 hover:bg-pink-600 text-white font-semibold rounded-md transition-colors duration-200"
+      >
+        Skip and Complete Later
+      </button>
+
     </div>
   )
 }
