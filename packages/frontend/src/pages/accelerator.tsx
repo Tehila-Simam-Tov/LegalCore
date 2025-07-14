@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-// import { CohortWizardPage } from './CohortWizardPage';
 import { AddParticipantsForm } from '../features/accelerator/AddParticipantsForm';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus, faMinus } from '@fortawesome/free-solid-svg-icons';
 import {Button} from '../components/UI/Button/button'
 import { Cohort } from '@base-project/shared';
 import { CreateCohortForm } from '../features/accelerator/CreateCohortForm';
-import EventModal from '../features/event/EventModal';
+
+
 import CohortList from '../components/CohortList';
+
+
 
 const Accelerator = () => {
     const [cohorts, setCohorts] = useState<Cohort[]>([]);
@@ -32,8 +34,11 @@ const Accelerator = () => {
     const [isCohortFormOpen, setIsCohortFormOpen] = useState(false);
     const [isParticipantsFormOpen, setIsParticipantsFormOpen] = useState(false);
     const [createdCohort, setCreatedCohort] = useState<Cohort | null>(null);
-    const [isModalOpen, setModalOpen] = useState(false); // for EventModal only
+
+    
     const [isCohortModalOpen, setCohortModalOpen] = useState(false); // for CohortList modal
+
+
 
     //open or close add cohort form
     const toggleCohortForm = () => {
@@ -48,7 +53,6 @@ const Accelerator = () => {
         <>
         <main className="flex-1 pt-32 pb-1 px-6 container mx-auto"></main>
         <div>
-            <h1>accelerator</h1>
                 
             {isCohortFormOpen ? 
             <Button variant="default" size="default" onClick={toggleCohortForm}>
@@ -67,12 +71,6 @@ const Accelerator = () => {
                 <FontAwesomeIcon icon={faPlus} /> add participants to cohort
             </Button>
             }
-
-            <Button variant="default" size="default" onClick={() => setModalOpen(true)}>Access Past Events Recordings</Button>
-            {isModalOpen&&<EventModal
-                isOpen={isModalOpen}
-                onClose={() => setModalOpen(false)}
-            />}
 
             {isCohortFormOpen && <CreateCohortForm onSuccess={setCreatedCohort}  />} {/* show the form if isCohortFormOpen*/}
 

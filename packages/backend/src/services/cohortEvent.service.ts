@@ -43,35 +43,46 @@ export class CohortEventService {
       throw e
     }
   }
-
-
-async fetchActiveCohortEvents():Promise<{ cohort: Cohort; events: CohortEvent[] }> {
-  try{
+//fetch all past recordings for the active cohort
+async fetchActiveCohortEvents(): Promise<{ cohort: Cohort; events: CohortEvent[] }> {
+  try {
     const { data, error } = await this.getClient()
-                .from('cohort')
-        .select(`
-            *,
-            cohort_events ( id, google_event_id, title, description, start_time, end_time, zoom_meeting_id, zoom_join_url, zoom_password, is_required )
-        `)
-        .eq('is_active', true)
-        .gte('start_date', new Date(new Date().setDate(new Date().getDate() - 30)).toISOString())
-        .single(); // Assuming there's only one active cohort
+      .from('cohort')
+      .select(`
+          *,
+          cohort_events ( id, google_event_id, title, description, start_time, end_time, zoom_meeting_id, zoom_join_url, zoom_password, is_required )
+      `)
+      .eq('is_active', true)
+      .single(); // Assuming there's only one active cohort
 
-        if (error) {
-          console.error('DB error listing past events:', error)
-          throw new Error('Failed to fetch past events')
-        }
-         console.log("data:",data)
-         const { cohort_events, ...cohort } = data;
-        return {
-        cohort: camelcaseKeys(cohort, { deep: true }) as unknown as Cohort , 
-        events: (data?.cohort_events || []).map((row: any) => camelcaseKeys(row, { deep: true })) as unknown as CohortEvent[],
-      };
+    if (error) {
+      console.error('DB error listing cohort:', error);
+      throw new Error('Failed to fetch cohort');
     }
-    catch(error){
-      console.error('Error fetching events:', error);
-      throw error;
-    }
+
+    const { cohort_events, ...cohort } = data;
+
+    // חישוב התאריך של חודש אחורה
+    const oneMonthAgo = new Date();
+    oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
+    
+    // תאריך נוכחי
+    const now = new Date();
+
+    // סינון האירועים מהחודש האחרון ומהעבר
+    const events = (cohort_events || []).filter((event: any) => {
+      const eventStartTime = new Date(event.start_time);
+      return eventStartTime >= oneMonthAgo && eventStartTime < now; // אירועים מהחודש האחרון ומהעבר
+    }).map((row: any) => camelcaseKeys(row, { deep: true })) as unknown as CohortEvent[];
+
+    return {
+      cohort: camelcaseKeys(cohort, { deep: true }) as unknown as Cohort,
+      events: events,
+    };
+  } catch (error) {
+    console.error('Error fetching events:', error);
+    throw error;
+  }
 }
 
   async getCohortEventById(id: string): Promise<CohortEvent | null> {

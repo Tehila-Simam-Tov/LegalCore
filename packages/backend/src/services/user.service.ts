@@ -528,60 +528,187 @@ export const findUserByEmail = async (email: string): Promise<User | null> => {
   }
 };
 
+// /**
+//  * מוסיף משתמש חדש או מעדכן משתמש קיים במסד הנתונים ב-Supabase.
+//  * @param userData אובייקט המכיל את נתוני המשתמש (googleId, email, name, password).
+//  * @returns Promise של אובייקט User (החדש או המעודכן).
+//  */
+// export const upsertUser = async (userData: {
+//   googleId: string;
+//   email: string;
+//   name: string;
+//   password?: string;
+// }): Promise<{ user: User }> => {
+//   const now = new Date().toISOString();
+//   const processedEmail = userData.email.toLowerCase(); // המרה לאותיות קטנות לפני טיפול
+
+//   // בדיקה אם המשתמש כבר קיים באמצעות המייל המעובד
+//   const { data: existingUser, error: fetchError } = await supabase
+//     .from('users')
+//     .select('*')
+//     .eq('email', processedEmail)
+//     .maybeSingle();
+
+//   if (fetchError) throw fetchError;
+
+//   let user: User;
+
+//   if (existingUser) {
+//     // === משתמש קיים ===
+//     const updateData: any = {
+//       username: userData.name,
+//       updated_at: now,
+//       google_id: existingUser.google_id || userData.googleId, // שמור את הקיים, או עדכן
+//     };
+//     if (userData.password) {
+//       updateData.password_hash = await bcrypt.hash(userData.password, 10);
+//     }
+    
+//     // ודא שה-id של המשתמש תואם את ה-id של השורה שאתה רוצה לעדכן
+//     const { data: updatedUser, error: updateError } = await supabase
+//       .from('users')
+//       .update(updateData)
+//       .eq('id', existingUser.id) // עדכון לפי ה-ID של המשתמש הקיים
+//       .select()
+//       .single();
+
+//     if (updateError) throw updateError;
+//     user = updatedUser;
+//   } else {
+//     // === משתמש חדש (לרוב התחברות ראשונה דרך גוגל) ===
+//     const passwordHash = await bcrypt.hash(userData.email, 10); // גיבוב האימייל כסיסמה ראשונית
+//     const newUser = {
+//       id: uuidv4(),
+//       email: processedEmail, // שמירת המייל באותיות קטנות
+//       username: userData.name,
+//       password_hash: passwordHash,
+//       google_id: userData.googleId,
+//       role: UserRole.USER,
+//       created_at: now,
+//       updated_at: now,
+//     };
+
+//     const { data: insertedUser, error: insertError } = await supabase
+//       .from('users')
+//       .insert(newUser)
+//       .select()
+//       .single();
+
+//     if (insertError) throw insertError;
+//     user = insertedUser;
+//   }
+//   return { user };
+// };
+
+
+// זוהי רק הפונקציה upsertUser המעודכנת. יש להשלים אותה לתוך הקובץ user.service.ts
+// ולוודא שכל הייבואים והקבועים (כמו SupabaseClient, uuidv4, bcrypt, UserRole) זמינים.
+
 /**
- * מוסיף משתמש חדש או מעדכן משתמש קיים במסד הנתונים ב-Supabase.
- * @param userData אובייקט המכיל את נתוני המשתמש (googleId, email, name, password).
- * @returns Promise של אובייקט User (החדש או המעודכן).
+ * Adds a new user or updates an existing user in the Supabase database.
+ * Crucially, prevents overwriting password_hash for existing Google logins.
+ * @param userData Object containing user data (googleId, email, name, password).
+ * @returns Promise of a User object (new or updated).
  */
 export const upsertUser = async (userData: {
   googleId: string;
   email: string;
   name: string;
-  password?: string;
+  password?: string; // Only present if explicitly provided (e.g., manual password set/reset)
 }): Promise<{ user: User }> => {
   const now = new Date().toISOString();
-  const processedEmail = userData.email.toLowerCase(); // המרה לאותיות קטנות לפני טיפול
+  const processedEmail = userData.email.toLowerCase();
+  console.log(`[upsertUser] Called for email: ${processedEmail}, googleId: ${userData.googleId || 'N/A'}`);
 
-  // בדיקה אם המשתמש כבר קיים באמצעות המייל המעובד
   const { data: existingUser, error: fetchError } = await supabase
     .from('users')
     .select('*')
     .eq('email', processedEmail)
     .maybeSingle();
 
-  if (fetchError) throw fetchError;
+  if (fetchError) {
+    console.error(`[upsertUser] Error fetching existing user ${processedEmail}:`, fetchError);
+    throw fetchError;
+  }
 
   let user: User;
 
   if (existingUser) {
     // === משתמש קיים ===
-    const updateData: any = {
-      username: userData.name,
-      updated_at: now,
-      google_id: existingUser.google_id || userData.googleId, // שמור את הקיים, או עדכן
-    };
-    if (userData.password) {
-      updateData.password_hash = await bcrypt.hash(userData.password, 10);
-    }
-    
-    // ודא שה-id של המשתמש תואם את ה-id של השורה שאתה רוצה לעדכן
-    const { data: updatedUser, error: updateError } = await supabase
-      .from('users')
-      .update(updateData)
-      .eq('id', existingUser.id) // עדכון לפי ה-ID של המשתמש הקיים
-      .select()
-      .single();
+    console.log(`[upsertUser] Existing user found: ${processedEmail} (ID: ${existingUser.id}). Preparing update data.`);
 
-    if (updateError) throw updateError;
-    user = updatedUser;
+    const updateData: {
+        username: string;
+        updated_at: string;
+        google_id?: string;
+        password_hash?: string;
+    } = {
+        username: userData.name,
+        updated_at: now,
+    };
+
+    // Update google_id only if it's new or different
+    if (userData.googleId && userData.googleId !== existingUser.google_id) {
+        updateData.google_id = userData.googleId;
+        console.log(`[upsertUser] Updating google_id for ${processedEmail} from ${existingUser.google_id || 'N/A'} to ${userData.googleId}.`);
+    } else if (existingUser.google_id) {
+        // Ensure google_id remains if already set and not changed
+        updateData.google_id = existingUser.google_id;
+    }
+
+
+    // **הנקודה הקריטית:** הוסף password_hash רק אם הוא סופק ב-userData
+    // For Google logins, userData.password will be undefined.
+    if (userData.password) {
+        console.log(`[upsertUser] 'password' field found in userData. Hashing and updating password_hash for ${processedEmail}.`);
+        updateData.password_hash = await bcrypt.hash(userData.password, 10);
+    } else {
+        console.log(`[upsertUser] No 'password' field in userData. password_hash will NOT be updated for ${processedEmail}.`);
+    }
+
+    
+    // Execute the update only if there's actual data to update (beyond just the ID)
+    // This check can prevent unnecessary DB writes if only the Google ID is the same and no password/username changed.
+    const hasChanges = Object.keys(updateData).some(key => {
+        // Simple check: if a key is present in updateData and its value is different from existingUser
+        if (key === 'username' && updateData.username !== existingUser.username) return true;
+        if (key === 'google_id' && updateData.google_id !== existingUser.google_id) return true;
+        if (key === 'password_hash' && updateData.password_hash !== existingUser.password_hash) return true;
+        return false;
+    });
+    
+    // We *always* update updated_at, so if there's *any* change, we update.
+    // Or if updateData has more than just updated_at, we update.
+    if (Object.keys(updateData).length > 1 || (Object.keys(updateData).length === 1 && updateData.updated_at)) {
+        console.log(`[upsertUser] Executing DB update for existing user ${processedEmail} with data:`, updateData);
+        const { data: updatedUser, error: updateError } = await supabase
+            .from('users')
+            .update(updateData)
+            .eq('id', existingUser.id)
+            .select()
+            .single();
+
+        if (updateError) {
+            console.error('[upsertUser] Error updating existing user:', updateError);
+            throw updateError;
+        }
+        user = updatedUser;
+        console.log(`[upsertUser] Successfully updated user: ${user.email}`);
+    } else {
+        console.log(`[upsertUser] No significant changes detected for existing user ${processedEmail}. Returning existing user.`);
+        user = existingUser; // No update needed, return the existing user data
+    }
+
+
   } else {
     // === משתמש חדש (לרוב התחברות ראשונה דרך גוגל) ===
-    const passwordHash = await bcrypt.hash(userData.email, 10); // גיבוב האימייל כסיסמה ראשונית
+    console.log(`[upsertUser] New user detected: ${processedEmail}. Creating with email as initial password hash.`);
+    const passwordHash = await bcrypt.hash(userData.email, 10); // Hash the email as initial password
     const newUser = {
       id: uuidv4(),
-      email: processedEmail, // שמירת המייל באותיות קטנות
+      email: processedEmail, // Store email in lowercase
       username: userData.name,
-      password_hash: passwordHash,
+      password_hash: passwordHash, // Initial password is the hashed email
       google_id: userData.googleId,
       role: UserRole.USER,
       created_at: now,
@@ -594,8 +721,12 @@ export const upsertUser = async (userData: {
       .select()
       .single();
 
-    if (insertError) throw insertError;
+    if (insertError) {
+      console.error('[upsertUser] Error inserting new user:', insertError);
+      throw insertError;
+    }
     user = insertedUser;
+    console.log(`[upsertUser] Successfully created new user: ${user.email}`);
   }
   return { user };
 };

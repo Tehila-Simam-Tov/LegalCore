@@ -54,6 +54,10 @@ const ContributionSection = () => {
     setAmount(presetAmount);
   };
 
+  const handleCustomDonation = () => {
+    window.open("https://mrng.to/6nlI1B5gGx");
+  };
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -79,19 +83,19 @@ const ContributionSection = () => {
           </p>
         </div>
 
-       
-       <div className="space-y-12">
-  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-    {items.slice(0, 2).map((item, idx) => (
-      <ContributionCard key={idx} {...item} />
-    ))}
-  </div>
-  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
-    {items.slice(2).map((item, idx) => (
-      <ContributionCard key={idx + 2} {...item} />
-    ))}
-  </div>
-</div>
+
+        <div className="space-y-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {items.slice(0, 2).map((item, idx) => (
+              <ContributionCard key={idx} {...item} />
+            ))}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
+            {items.slice(2).map((item, idx) => (
+              <ContributionCard key={idx + 2} {...item} />
+            ))}
+          </div>
+        </div>
 
 
         <div id="donation-form" className="max-w-2xl mx-auto bg-card border border-border rounded-3xl p-8">
@@ -100,43 +104,36 @@ const ContributionSection = () => {
               <svg className="w-6 h-6 text-primary mr-2" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
               </svg>
-              <h3 className="text-2xl font-bold">Make a Direct Impact</h3>
+              <h3 className="text-2xl font-bold">Fund the <span className="text-pink-500">Future</span> of Justice</h3>
             </div>
             <p className="text-muted-foreground">
               Your support helps us accelerate justice technology solutions worldwide
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 mb-6">
-            {["50", "100", "250"].map((value) => (
-              <Button
-                key={value}
-                variant={amount === value ? 'default' : 'outline'}
-                onClick={() => handlePresetClick(value)}
-                className="border-primary text-primary data-[variant=default]:bg-primary data-[variant=default]:text-white hover:bg-primary hover:text-white py-3"
-              >
-                €{value}
-              </Button>
-            ))}
+          <div className="grid grid-cols-3 gap-4">
+            <Button
+              variant="outline"
+              onClick={() => handlePresetClick('https://mrng.to/802pZaGd0p')}
+              className="border-primary text-primary hover:bg-primary hover:text-white py-3"
+            >
+              £2,500
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => handlePresetClick('https://mrng.to/OR2M8DRQy2')}
+              className="border-primary text-primary hover:bg-primary hover:text-white py-3"
+            >
+              £5,000
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleCustomDonation}
+              className="border-primary text-primary hover:bg-primary hover:text-white py-3"
+            >
+              Custom
+            </Button>
           </div>
-
-          <div className="mb-6">
-            <input
-              type="number"
-              placeholder="Custom amount (€)"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              className="w-full px-4 py-3 bg-background border border-border rounded-lg text-foreground placeholder-muted-foreground"
-            />
-          </div>
-
-          <Button
-            onClick={handleDonate}
-            disabled={isLoading}
-            className="bg-primary hover:bg-primary/90 text-white w-full py-3 rounded-lg text-lg"
-          >
-            {isLoading ? 'Processing...' : 'Donate Now'}
-          </Button>
         </div>
       </div>
     </section>
