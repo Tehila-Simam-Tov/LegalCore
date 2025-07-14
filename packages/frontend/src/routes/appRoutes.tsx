@@ -55,7 +55,6 @@ import ContributeLanding from '../pages/Contribute/ContributeLanding';
 
 import ProfilesPage from '../features/profile/ProfilesPage';
 
-import Accelerator from '../components/Accelerator';
 
 export default function AppRoutes() {
   return (
