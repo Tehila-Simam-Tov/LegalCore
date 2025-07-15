@@ -58,7 +58,7 @@ const HomeContent = () => {
       <SectionDivider question="What questions do people commonly ask about JustLaw?" />
       {role?.toLowerCase() === 'admin' && (
         <div className="flex justify-center my-4">
-          <Button onClick={handleOnClick}>Admin</Button>
+          <Button onClick={handleOnClick}>Donor Dashboard</Button>
         </div>
       )}
       <FAQSection />
