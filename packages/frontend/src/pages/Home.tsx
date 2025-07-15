@@ -7,11 +7,12 @@ import HeroSection from "../components/HeroSection";
 import MissionSection from "../components/MissionSection";
 import PillarSection from "../components/PillarSection";
 import SectionDivider from "../components/SectionDivider";
+// import PayPalTestPage from "./payPalButton";
 
 const Home = () => {
   return (
     <>
-
+      {/* <PayPalTestPage /> */}
       <HeroSection />
       <SectionDivider question="What are the foundational pillars of justice transformation?" />
       <PillarSection />
