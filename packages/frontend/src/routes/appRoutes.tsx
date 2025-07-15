@@ -56,7 +56,7 @@ import ProfilesPage from '../features/profile/ProfilesPage';
 
 
 import Accelerator from '../components/Accelerator';
-import DonorDashboard from '../components/DonorDashbord';
+import DonorDashboard from '../components/DonorDashboard';
 
 // כאן אמור להיות המשתמש מהקונטקסט/סטייט, כרגע דוגמה:
 const user = { role: 'admin' };
