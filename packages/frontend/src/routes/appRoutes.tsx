@@ -52,10 +52,14 @@ import DynamicContributeFormPage from '../pages/Contribute/DynamicContributeForm
 import ContributeLanding from '../pages/Contribute/ContributeLanding';
 */
 
-
 import ProfilesPage from '../features/profile/ProfilesPage';
 
 
+import Accelerator from '../components/Accelerator';
+import DonorDashboard from '../components/DonorDashbord';
+
+// כאן אמור להיות המשתמש מהקונטקסט/סטייט, כרגע דוגמה:
+const user = { role: 'admin' };
 export default function AppRoutes() {
   return (
     <>
@@ -108,6 +112,3 @@ export default function AppRoutes() {
     </>
   );
 }
-
-
-
