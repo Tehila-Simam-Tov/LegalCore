@@ -41,10 +41,6 @@ import Acclerator from '../components/Accelerator';
 import { Zoom } from '@mui/material';
 import MeetingComponent from '../components/Zoom';
 import { AddContentTypeSelector } from '../components/AddContentTypeSelector';
-import AdminRoute from './AdminRoute';
-import DonorDashbord from '../components/DonorDashbord';
-import Unauthorized from '../pages/Unauthorized';
-
 /*
 import ContributeFunding from "../pages/Contribute/ContributeFunding";
 import ContributionSection from '../components/ContributionSection';
@@ -57,6 +53,7 @@ import ContributeLanding from '../pages/Contribute/ContributeLanding';
 */
 
 import ProfilesPage from '../features/profile/ProfilesPage';
+
 
 import Accelerator from '../components/Accelerator';
 import DonorDashboard from '../components/DonorDashbord';
@@ -110,19 +107,6 @@ export default function AppRoutes() {
         <Route path="/add-link-or-document" element={<AddLinkOrDocumentPage />} />
         <Route path='/stakeholders-directory' element={<ProfilesPage />} />
         <Route path='/create-profile' element={<MainFormCeateProfile />} />
-        <Route path="/DonorDashboard" element={<DonorDashboard/>} />
-         {/* ראוט ללוח התרומות - רק למנהל */}
-        <Route
-          path="/DonorDashboard"
-          element={
-            <AdminRoute user={user}>
-              <DonorDashboard />
-            </AdminRoute>
-          }
-        />
-        {/* ראוט לדף אין הרשאה */}
-        <Route path="/unauthorized" element={<Unauthorized />} />
-      
       </Routes>
       <Footer />
     </>
