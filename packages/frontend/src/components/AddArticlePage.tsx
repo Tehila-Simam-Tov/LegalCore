@@ -12,7 +12,6 @@ import {
 import { Input } from "../components/UI/Input/input";
 import { Button } from "../components/UI/Button/button";
 
-// אפשרויות דמה לשדות קטגוריה, סוג וסטטוס
 const categoryOptions = [
   { id: 1, name: "Research Papers" },
   { id: 2, name: "Industry News" },
@@ -36,6 +35,7 @@ const statusOptions = [
 ];
 
 type FormValues = {
+  id?: string;
   title: string;
   description: string;
   content?: string;
@@ -49,7 +49,8 @@ type FormValues = {
   attachmenturls?: string;
   thumbnailurl?: string;
   tags: string;
-  language: string;
+  createdat?: Date;
+  updatedat?: Date;
 };
 
 export const AddArticlePage: React.FC = () => {
@@ -59,7 +60,10 @@ export const AddArticlePage: React.FC = () => {
       categoryid: 1,
       typeid: 1,
       statusid: 1,
-      language: "en",
+      title: "",
+      description: "",
+      authorid: "",
+      tags: "",
     },
   });
 
@@ -74,12 +78,13 @@ export const AddArticlePage: React.FC = () => {
 
     const newArticle = {
       ...data,
-      tags: data.tags.split(",").map((t) => t.trim()).filter(Boolean),
+      tags: data.tags?.split(",").map((t) => t.trim()).filter(Boolean) ?? [],
       attachmenturls: data.attachmenturls
         ? data.attachmenturls.split(",").map((a) => a.trim())
         : [],
       publishedat: data.publishedat ? new Date(data.publishedat) : undefined,
       createdat: new Date(),
+      updatedat: new Date(),
     };
 
     try {
@@ -92,12 +97,7 @@ export const AddArticlePage: React.FC = () => {
 
       await response.json();
       setSubmitSuccess("Article saved successfully!");
-      form.reset({
-        categoryid: 1,
-        typeid: 1,
-        statusid: 1,
-        language: "en",
-      });
+      form.reset({ categoryid: 1, typeid: 1, statusid: 1, title: "", description: "", authorid: "", tags: "" });
     } catch (error: any) {
       setSubmitError(error.message || "Error saving article");
     } finally {
@@ -120,15 +120,14 @@ export const AddArticlePage: React.FC = () => {
           <FormControl>
             <select
               {...field}
-              className="w-full p-2 rounded bg-white/10 text-white border border-input
-                         focus:outline-none focus:ring-2 focus:ring-primary
-                         appearance-none"
+              value={typeof field.value === "number" || typeof field.value === "string" ? field.value : ""}
+              className="w-full p-2 rounded bg-white/10 text-white border border-input focus:outline-none focus:ring-2 focus:ring-primary appearance-none"
               style={{ color: "white" }}
             >
               <option value="" disabled style={{ color: "gray" }}>
                 Select {label}
               </option>
-              {options.map((option) => (
+              {options?.map((option) => (
                 <option
                   key={option.id}
                   value={option.id}
@@ -153,7 +152,6 @@ export const AddArticlePage: React.FC = () => {
       >
         <h1 className="text-2xl font-semibold mb-4">Add New Article</h1>
 
-        {/* Title */}
         <FormField
           control={form.control}
           name="title"
@@ -169,7 +167,6 @@ export const AddArticlePage: React.FC = () => {
           )}
         />
 
-        {/* Description */}
         <FormField
           control={form.control}
           name="description"
@@ -190,7 +187,6 @@ export const AddArticlePage: React.FC = () => {
           )}
         />
 
-        {/* Content */}
         <FormField
           control={form.control}
           name="content"
@@ -205,20 +201,15 @@ export const AddArticlePage: React.FC = () => {
                   {...field}
                 />
               </FormControl>
+              <FormMessage />
             </FormItem>
           )}
         />
 
-        {/* Category */}
         {renderSelect("categoryid", "Category", categoryOptions)}
-
-        {/* Type */}
         {renderSelect("typeid", "Type", typeOptions)}
-
-        {/* Status */}
         {renderSelect("statusid", "Status", statusOptions)}
 
-        {/* Author ID */}
         <FormField
           control={form.control}
           name="authorid"
@@ -234,7 +225,34 @@ export const AddArticlePage: React.FC = () => {
           )}
         />
 
-        {/* Published At */}
+        <FormField
+          control={form.control}
+          name="thumbnailurl"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Thumbnail URL</FormLabel>
+              <FormControl>
+                <Input placeholder="https://example.com/image.jpg" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="tags"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Tags (comma separated)</FormLabel>
+              <FormControl>
+                <Input placeholder="AI, Capital Markets, Tech" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
         <FormField
           control={form.control}
           name="publishedat"
@@ -253,93 +271,6 @@ export const AddArticlePage: React.FC = () => {
           )}
         />
 
-        {/* External URL */}
-        <FormField
-          control={form.control}
-          name="externalurl"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>External URL</FormLabel>
-              <FormControl>
-                <Input placeholder="https://example.com" {...field} />
-              </FormControl>
-            </FormItem>
-          )}
-        />
-
-        {/* Download URL */}
-        <FormField
-          control={form.control}
-          name="downloadurl"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Download URL</FormLabel>
-              <FormControl>
-                <Input placeholder="https://example.com/file.pdf" {...field} />
-              </FormControl>
-            </FormItem>
-          )}
-        />
-
-        {/* Attachment URLs (comma separated) */}
-        <FormField
-          control={form.control}
-          name="attachmenturls"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Attachment URLs (comma separated)</FormLabel>
-              <FormControl>
-                <Input placeholder="https://example.com/file1.pdf, https://example.com/file2.pdf" {...field} />
-              </FormControl>
-            </FormItem>
-          )}
-        />
-
-        {/* Thumbnail URL */}
-        <FormField
-          control={form.control}
-          name="thumbnailurl"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Thumbnail URL</FormLabel>
-              <FormControl>
-                <Input placeholder="https://example.com/image.jpg" {...field} />
-              </FormControl>
-            </FormItem>
-          )}
-        />
-
-        {/* Tags */}
-        <FormField
-          control={form.control}
-          name="tags"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Tags (comma separated)</FormLabel>
-              <FormControl>
-                <Input placeholder="AI, Capital Markets, Tech" {...field} />
-              </FormControl>
-            </FormItem>
-          )}
-        />
-
-        {/* Language */}
-        <FormField
-          control={form.control}
-          name="language"
-          rules={{ required: "Language is required" }}
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Language</FormLabel>
-              <FormControl>
-                <Input placeholder="en / he" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        {/* Error / Success Messages */}
         {submitError && (
           <p className="text-destructive font-medium">{submitError}</p>
         )}
@@ -347,7 +278,6 @@ export const AddArticlePage: React.FC = () => {
           <p className="text-green-500 font-medium">{submitSuccess}</p>
         )}
 
-        {/* Submit */}
         <Button
           type="submit"
           variant="default"

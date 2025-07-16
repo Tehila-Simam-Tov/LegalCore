@@ -10,16 +10,11 @@ import {
   TooltipTrigger,
 } from '../components/UI/tooltip';
 
-// Loading animation component
 const LoadingDots: React.FC = () => {
   return (
     <div className="flex justify-center items-center gap-3 py-10">
       {[0, 1, 2].map((i) => (
-        <span
-          key={i}
-          className="dot"
-          style={{ animationDelay: `${i * 0.3}s` }}
-        />
+        <span key={i} className="dot" style={{ animationDelay: `${i * 0.3}s` }} />
       ))}
       <style>{`
         .dot {
@@ -57,7 +52,12 @@ const EditArticlePage: React.FC = () => {
         const all = await getAllContent();
         const found = all.find((item) => item.id === id);
         if (found) {
-          setFormData(found);
+          setFormData({
+            ...found,
+            tags: Array.isArray(found.tags) ? found.tags : [],
+            attachmenturls: Array.isArray(found.attachmenturls) ? found.attachmenturls : [],
+            metadata: found.metadata || {}, // הגנה למטאדאטה
+          });
         } else {
           setError('Article not found');
         }
@@ -99,7 +99,6 @@ const EditArticlePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-card/80 text-white px-6 py-10">
       <div className="max-w-4xl mx-auto space-y-4">
-        {/* Back Button */}
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -118,7 +117,7 @@ const EditArticlePage: React.FC = () => {
 
         <h1 className="text-3xl font-bold text-primary mb-4">Edit Content</h1>
 
-        {/* Form Fields */}
+        {/* טופס שדות */}
         {[
           { label: 'Title', name: 'title', placeholder: 'Enter title', type: 'input' },
           { label: 'Description', name: 'description', placeholder: 'Enter description', type: 'textarea' },
@@ -132,7 +131,9 @@ const EditArticlePage: React.FC = () => {
             {field.type === 'textarea' ? (
               <textarea
                 name={field.name}
-                value={field.name === 'metadata.language' ? formData.metadata?.language || '' : (formData as any)[field.name] || ''}
+                value={field.name === 'metadata.language'
+                  ? formData.metadata?.language || ''
+                  : (formData as any)[field.name] || ''}
                 onChange={(e) =>
                   field.name === 'metadata.language'
                     ? setFormData({
@@ -149,7 +150,9 @@ const EditArticlePage: React.FC = () => {
               <input
                 type="text"
                 name={field.name}
-                value={field.name === 'metadata.language' ? formData.metadata?.language || '' : (formData as any)[field.name] || ''}
+                value={field.name === 'metadata.language'
+                  ? formData.metadata?.language || ''
+                  : (formData as any)[field.name] || ''}
                 onChange={(e) =>
                   field.name === 'metadata.language'
                     ? setFormData({
@@ -165,7 +168,7 @@ const EditArticlePage: React.FC = () => {
           </label>
         ))}
 
-        {/* Date Field */}
+        {/* Published At */}
         <label className="block font-medium text-white">
           Published At:
           <input
@@ -182,9 +185,12 @@ const EditArticlePage: React.FC = () => {
           Tags (comma-separated):
           <input
             name="tags"
-            value={formData.tags.join(',')}
+            value={Array.isArray(formData.tags) ? formData.tags.join(', ') : ''}
             onChange={(e) =>
-              setFormData({ ...formData, tags: e.target.value.split(',').map((t) => t.trim()) })
+              setFormData({
+                ...formData,
+                tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean),
+              })
             }
             placeholder="e.g. technology, design, UX"
             className="w-full p-2 mt-1 rounded bg-white/10 text-white placeholder-white/50"

@@ -128,7 +128,7 @@ const ArticlePage: React.FC = () => {
           </p>
         )}
 
-        {article.tags.length > 0 && (
+        {Array.isArray(article.tags) && article.tags.length > 0 && (
           <div className="mb-6 flex flex-wrap gap-2">
             <span className="text-sm text-gray-300">Tags:</span>
             {article.tags.map((tag) => (
@@ -155,7 +155,7 @@ const ArticlePage: React.FC = () => {
           <p><strong className="text-white">Language:</strong> {article.metadata?.language}</p>
         </div>
 
-        {article.attachmenturls && article.attachmenturls.length > 0 && (
+        {Array.isArray(article.attachmenturls) && article.attachmenturls.length > 0 && (
           <div className="mb-6">
             <h3 className="text-lg font-semibold text-primary mb-2">Attachments</h3>
             <ul className="list-disc list-inside text-sm space-y-1">
