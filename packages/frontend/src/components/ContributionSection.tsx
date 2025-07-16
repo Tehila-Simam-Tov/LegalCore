@@ -53,6 +53,10 @@ const ContributionSection = () => {
     setAmount(presetAmount);
   };
 
+  const handleCustomDonation = () => {
+    window.open("https://mrng.to/6nlI1B5gGx");
+  };
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -76,16 +80,6 @@ const ContributionSection = () => {
         <div className="text-center mb-6 sm:mb-10">
           <h2 className="text-balance break-words font-bold mb-3 sm:mb-5 text-xl xs:text-2xl sm:text-3xl md:text-4xl" style={{ fontSize: 'clamp(1.2rem, 3vw, 2.2rem)' }}>
             Join Our <span className="text-primary">Mission</span>
-            <style>{`
-              @media (max-width: 400px) {
-                .contributionsection-h2 {
-                  font-size: 1rem !important;
-                  word-break: break-word !important;
-                  overflow-wrap: anywhere !important;
-                  max-width: 100% !important;
-                }
-              }
-            `}</style>
           </h2>
           <p className="text-balance break-words text-muted-foreground max-w-xs xs:max-w-md sm:max-w-2xl mx-auto text-sm xs:text-base sm:text-lg" style={{ fontSize: 'clamp(0.8rem, 2vw, 1.1rem)' }}>
             There are many ways to contribute to our vision of democratizing access to justice. Every contribution makes a difference.
@@ -93,9 +87,14 @@ const ContributionSection = () => {
         </div>
 
         <div className="space-y-6 md:space-y-8">
-          <div className="grid grid-cols-1 gap-4 xs:gap-6 min-w-0">
-            {items.map((item, idx) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {items.slice(0, 2).map((item, idx) => (
               <ContributionCard key={idx} {...item} />
+            ))}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {items.slice(2).map((item, idx) => (
+              <ContributionCard key={idx + 2} {...item} />
             ))}
           </div>
         </div>
@@ -110,14 +109,14 @@ const ContributionSection = () => {
               <svg className="w-6 h-6 text-primary mr-2" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
               </svg>
-              <h3 className="text-balance font-bold" style={{ fontSize: 'clamp(1.2rem, 2.5vw, 2rem)' }}>Make a Direct Impact</h3>
+              <h3 className="text-2xl font-bold">Fund the <span className="text-pink-500">Future</span> of Justice</h3>
             </div>
             <p className="text-muted-foreground text-balance" style={{ fontSize: 'clamp(1rem, 2vw, 1.15rem)' }}>
               Your support helps us accelerate justice technology solutions worldwide
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 xs:gap-4 mb-6">
+          <div className="grid grid-cols-3 gap-4 mb-6">
             {["50", "100", "250"].map((value) => (
               <Button
                 key={value}

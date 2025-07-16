@@ -1,141 +1,5 @@
-// import React, { useState } from 'react';
-// import { useNavigate } from 'react-router-dom';
 
-// function RegisterPage() {
-//   const [username, setUsername] = useState('');
-//   const [email, setEmail] = useState('');
-//   const [password, setPassword] = useState('');
-//   const [message, setMessage] = useState<string | null>(null);
-//   const [error, setError] = useState<string | null>(null);
-//   const [loading, setLoading] = useState(false);
-
-//   const navigate = useNavigate();
-
-//   const handleSubmit = async (e: React.FormEvent) => {
-//     e.preventDefault();
-//     setMessage(null);
-//     setError(null);
-
-//     // Check if all fields are filled
-//     if (!username || !email || !password) {
-//       setError('Please fill in username, email, and password.');
-//       return;
-//     }
-
-//     // Validate email format
-//     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-//     if (!emailRegex.test(email)) {
-//       setError('Invalid email address');
-//       return;
-//     }
-
-//     // Validate password length
-//     if (password.length < 6) {
-//       setError('Password must be at least 6 characters long');
-//       return;
-//     }
-
-//     try {
-//       setLoading(true);
-//       const response = await fetch('http://localhost:3001/api/users/register', {
-//         method: 'POST',
-//         headers: { 'Content-Type': 'application/json' },
-//         body: JSON.stringify({ username, email, password }),
-//       });
-
-//       const data = await response.json();
-
-//       if (!response.ok) {
-//         setError(data.error || 'General registration error');
-//       } else {
-//         setMessage('Registration successful!');
-//         setUsername('');
-//         setEmail('');
-//         setPassword('');
-
-//         setTimeout(() => {
-//           navigate('/');
-//         }, 2000); // 2000 milliseconds = 2 seconds
-
-//       }
-//     } catch (err) {
-//       setError('Server connection error');
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   const isFormValid = username && email && password;
-
-//   return (
-//     <div style={{ maxWidth: '400px', margin: '40px auto', padding: '20px', border: '1px solid #ddd', borderRadius: '8px' }}>
-//       <h2 style={{ textAlign: 'center' }}>Register</h2>
-//       <form onSubmit={handleSubmit}>
-//         <div style={{ marginBottom: '10px' }}>
-//           <label>Username:</label>
-//           <input
-//             type="text"
-//             value={username}
-//             onChange={(e) => setUsername(e.target.value)}
-//             style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc' }}
-//           />
-//         </div>
-//         <div style={{ marginBottom: '10px' }}>
-//           <label>Email:</label>
-//           <input
-//             type="text"
-//             value={email}
-//             onChange={(e) => setEmail(e.target.value)}
-//             style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc' }}
-//           />
-//         </div>
-//         <div style={{ marginBottom: '10px' }}>
-//           <label>Password:</label>
-//           <input
-//             type="password"
-//             value={password}
-//             onChange={(e) => setPassword(e.target.value)}
-//             style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc' }}
-//           />
-//         </div>
-
-//         <button
-//           type="submit"
-//           disabled={loading || !isFormValid}
-//           style={{
-//             width: '100%',
-//             padding: '10px',
-//             backgroundColor: !isFormValid ? '#ccc' : (loading ? '#aaa' : '#007bff'),
-//             color: 'white',
-//             border: 'none',
-//             borderRadius: '4px',
-//             cursor: !isFormValid || loading ? 'not-allowed' : 'pointer',
-//             fontWeight: 'bold',
-//           }}
-//         >
-//           {loading ? 'Loading...' : 'Register'}
-//         </button>
-
-//       </form>
-
-//       {message && (
-//         <div style={{ marginTop: '15px', color: 'green', fontWeight: 'bold', textAlign: 'center' }}>
-//           ✅ {message}
-//         </div>
-//       )}
-
-//       {error && (
-//         <div style={{ marginTop: '15px', color: 'red', fontWeight: 'bold', textAlign: 'center' }}>
-//           ❌ {error}
-//         </div>
-//       )}
-//     </div>
-//   );
-// }
-
-// export default RegisterPage;
-
-
+//בלי ררוחים מלמעלה ומלמטה
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -149,6 +13,7 @@ function RegisterPage() {
 
   const navigate = useNavigate();
 
+  
   // Regex for strong password: at least 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special char
   const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+])[A-Za-z\d!@#$%^&*()_+]{8,}$/;
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -232,74 +97,107 @@ function RegisterPage() {
   const isFormValid = username && emailRegex.test(email) && passwordRegex.test(password);
 
   return (
-    <div style={{ maxWidth: '400px', margin: '40px auto', padding: '20px', border: '1px solid #ddd', borderRadius: '8px' }}>
-      <h2 style={{ textAlign: 'center' }}>Register</h2>
-      <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: '10px' }}>
-          <label>Username:</label>
-          <input
-            type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc' }}
-          />
-        </div>
-        <div style={{ marginBottom: '10px' }}>
-          <label>Email:</label>
-          <input
-            type="text"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc' }}
-          />
-        </div>
-        <div style={{ marginBottom: '10px' }}>
-          <label>Password:</label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc' }}
-          />
-          {/* Password Requirements Hint */}
-          {/* This hint is added to guide the user about the new password rules */}
-          <p style={{ fontSize: '12px', color: '#555', marginTop: '5px' }}>
-            Password must be at least 8 characters, with uppercase, lowercase, number, and special character.
-          </p>
+    // Changed pb-8 sm:pb-12 to pb-4 sm:pb-8 to reduce bottom padding for mobile.
+    // The top padding (pt-4 sm:pt-8) remains the same for consistency with the LoginPage.
+    <div className="min-h-screen flex flex-col items-center bg-background px-4 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-4 sm:pb-8">
+      <div className="w-full sm:max-w-md md:max-w-lg lg:max-w-xl xl:max-w-screen-md 2xl:max-w-screen-lg space-y-5 sm:space-y-7 p-6 sm:p-8 md:p-10 rounded-lg shadow-xl bg-card text-card-foreground">
+        <div className="text-center">
+          <div className="flex items-center justify-center space-x-2 mb-3 sm:mb-5">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center">
+              <img
+                src="/company_logo.png"
+                alt="JustLaw Logo"
+                className="w-full h-full object-contain brightness-0 invert"
+              />
+            </div>
+            <span className="text-lg sm:text-xl md:text-2xl font-bold text-primary">JustLaw</span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-bold leading-tight">Create your account</h2>
+          <p className="mt-1 sm:mt-2 text-sm sm:text-base text-muted-foreground">Join JustLaw today!</p>
         </div>
 
-        <button
-          type="submit"
-          disabled={loading || !isFormValid}
-          style={{
-            width: '100%',
-            padding: '10px',
-            backgroundColor: !isFormValid ? '#ccc' : (loading ? '#aaa' : '#007bff'),
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: !isFormValid || loading ? 'not-allowed' : 'pointer',
-            fontWeight: 'bold',
-          }}
-        >
-          {loading ? 'Loading...' : 'Register'}
-        </button>
+        <form className="space-y-4 sm:space-y-5" onSubmit={handleSubmit}>
+          <div>
+            <label htmlFor="username" className="block text-sm font-medium mb-1 sm:mb-2">Username:</label>
+            <input
+              id="username"
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+              className="w-full px-3 py-2 sm:px-4 sm:py-3 bg-background border border-border rounded-md text-foreground placeholder-muted-foreground focus:ring-2 focus:ring-primary focus:border-transparent text-base sm:text-lg"
+              placeholder="Enter your username"
+            />
+          </div>
+          <div>
+            <label htmlFor="email" className="block text-sm font-medium mb-1 sm:mb-2">Email:</label>
+            <input
+              id="email"
+              type="text"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="w-full px-3 py-2 sm:px-4 sm:py-3 bg-background border border-border rounded-md text-foreground placeholder-muted-foreground focus:ring-2 focus:ring-primary focus:border-transparent text-base sm:text-lg"
+              placeholder="Enter your email"
+            />
+          </div>
+          <div>
+            <label htmlFor="password" className="block text-sm font-medium mb-1 sm:mb-2">Password:</label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="w-full px-3 py-2 sm:px-4 sm:py-3 bg-background border border-border rounded-md text-foreground placeholder-muted-foreground focus:ring-2 focus:ring-primary focus:border-transparent text-base sm:text-lg"
+              placeholder="Create a strong password"
+            />
+            <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-muted-foreground">
+              Password must be at least 8 characters, with uppercase, lowercase, number, and special character.
+            </p>
+          </div>
 
-      </form>
+          <button
+            type="submit"
+            disabled={loading || !isFormValid}
+            className="w-full h-9 sm:h-10 px-4 py-2 bg-primary hover:bg-primary/90 text-white font-medium rounded-md disabled:bg-primary/50 disabled:cursor-not-allowed transition-colors duration-200 text-base sm:text-lg"
+          >
+            {loading ? 'Loading...' : 'Register'}
+          </button>
+        </form>
 
-      {message && (
-        <div style={{ marginTop: '15px', color: 'green', fontWeight: 'bold', textAlign: 'center' }}>
-          ✅ {message}
+        {message && (
+          <div className="text-center text-green-500 font-semibold text-sm sm:text-base mt-3 sm:mt-4">
+            ✅ {message}
+          </div>
+        )}
+
+        {error && (
+          <div className="text-center text-red-500 font-semibold text-sm sm:text-base mt-3 sm:mt-4">
+            ❌ {error}
+          </div>
+        )}
+
+        <div className="text-center text-sm sm:text-base mt-4 sm:mt-6">
+          <button type="button"
+            onClick={() => navigate('/login')}
+            className="text-primary hover:text-primary/90">
+            Already have an account? Sign in
+          </button>
         </div>
-      )}
-
-      {error && (
-        <div style={{ marginTop: '15px', color: 'red', fontWeight: 'bold', textAlign: 'center' }}>
-          ❌ {error}
+        <div className="text-center mt-3 sm:mt-4">
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 sm:h-10 px-4 py-2 w-full rounded-md text-muted-foreground transition-colors duration-200"
+          >
+            Back to Home
+          </button>
         </div>
-      )}
+      </div>
     </div>
   );
 }
 
 export default RegisterPage;
+

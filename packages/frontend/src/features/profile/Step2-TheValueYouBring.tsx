@@ -7,21 +7,19 @@ import { yupResolver } from "@hookform/resolvers/yup"
 import { X } from "lucide-react"
 import { Button } from "../../components/UI/Button/button"
 
-type KeywordItem = { value: string }
-
 type FormValues = {
   role_description: string
   countryRegion: string
   valueSentence: string
-  keywords: KeywordItem[]
+  keywords: { value: string }[]
   currentChallenge: string
 }
 
 const schema = yup.object({
-  role_description: yup.string().required("Required"),
-  countryRegion: yup.string().required("Required"),
-  valueSentence: yup.string().required("Required"),
-  currentChallenge: yup.string().required("Required"),
+  role_description: yup.string().required("Role description is required"),
+  countryRegion: yup.string().required("Country / region is required"),
+  valueSentence: yup.string().required("Value sentence is required"),
+  currentChallenge: yup.string().required("Current challenge is required"),
   keywords: yup
     .array()
     .of(yup.object({ value: yup.string().required("Keyword is required") }))
@@ -30,18 +28,44 @@ const schema = yup.object({
     .required(),
 })
 
-const Step2_TheValueYouBring: React.FC<{
+type Step2Props = {
   nextStep: () => void
   prevStep: () => void
-  handleDataChange: (data: FormValues) => void
-  initialData: Partial<FormValues>
-}> = ({ nextStep, prevStep, handleDataChange, initialData }) => {
+  handleDataChange: (data: {
+    role_description: string
+    countryRegion: string
+    valueSentence: string
+    keywords: string[]
+    currentChallenge: string
+  }) => void
+  initialData: {
+    role_description?: string
+    countryRegion?: string
+    valueSentence?: string
+    keywords?: string[]
+    currentChallenge?: string
+  }
+  editingFromReview?: number | null
+  setStep?: (step: number) => void
+  setEditingFromReview?: (val: number | null) => void
+}
+
+const Step2_TheValueYouBring: React.FC<Step2Props> = ({
+  nextStep,
+  prevStep,
+  handleDataChange,
+  initialData,
+  editingFromReview,
+  setStep,
+  setEditingFromReview,
+}) => {
   const {
     register,
     handleSubmit,
     control,
     formState: { errors },
     watch,
+    reset,
   } = useForm<FormValues>({
     resolver: yupResolver(schema),
     defaultValues: {
@@ -51,18 +75,24 @@ const Step2_TheValueYouBring: React.FC<{
       currentChallenge: initialData.currentChallenge ?? "",
       keywords:
         initialData.keywords && initialData.keywords.length > 0
-          ? initialData.keywords.map((k) => ({ value: k.value }))
+          ? initialData.keywords.map((k) => ({ value: k }))
           : [{ value: "" }],
     },
   })
 
-  const onSubmit = (data: FormValues) => {
-    handleDataChange({
-      ...data,
-      keywords: data.keywords.map((k) => ({ value: k.value.trim() })),
+  // עדכון הטופס כשהנתונים משתנים (למשל אחרי רענון)
+  React.useEffect(() => {
+    reset({
+      role_description: initialData.role_description ?? "",
+      countryRegion: initialData.countryRegion ?? "",
+      valueSentence: initialData.valueSentence ?? "",
+      currentChallenge: initialData.currentChallenge ?? "",
+      keywords:
+        initialData.keywords && initialData.keywords.length > 0
+          ? initialData.keywords.map((k) => ({ value: k }))
+          : [{ value: "" }],
     })
-    nextStep()
-  }
+  }, [initialData, reset])
 
   const { fields, append, remove } = useFieldArray({
     name: "keywords",
@@ -73,50 +103,93 @@ const Step2_TheValueYouBring: React.FC<{
   const canAddMore =
     fields.length < 3 && keywords.every((k) => k.value.trim().length > 0)
 
+  const onSubmit = (data: FormValues) => {
+    handleDataChange({
+      role_description: data.role_description,
+      countryRegion: data.countryRegion,
+      valueSentence: data.valueSentence,
+      currentChallenge: data.currentChallenge,
+      keywords: data.keywords.map((k) => k.value.trim()),
+    })
+
+    if (editingFromReview && setEditingFromReview) {
+      setEditingFromReview(null)
+    }
+
+    nextStep()
+  }
+
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="max-w-md mx-auto p-8 bg-sky-50 rounded-2xl shadow-lg space-y-6"
+      className="container bg-card text-card-foreground rounded-2xl shadow-xl p-8 space-y-6 animate-fade-in"
       dir="rtl"
     >
-      <h2 className="text-3xl font-bold text-sky-700 text-center mb-4">
+      <h2 className="text-3xl font-oswald text-primary text-center font-bold">
         The value you bring
       </h2>
 
-      <div className="flex flex-col">
-        <label className="text-sky-800 font-semibold mb-2" htmlFor="roleDescription">
+      {/* Role Description */}
+      <div className="flex flex-col space-y-1">
+        <label htmlFor="roleDescription" className="font-medium text-lg text-foreground">
           Role Description <span className="text-red-600">*</span>
         </label>
         <Input
-          {...register("role_description")}
+          {...register("role_description", {
+            onChange: (e) => {
+              // שמירה מיידית בכל שינוי
+              const currentData = {
+                role_description: e.target.value,
+                countryRegion: initialData.countryRegion || "",
+                valueSentence: initialData.valueSentence || "",
+                currentChallenge: initialData.currentChallenge || "",
+                keywords: initialData.keywords || [],
+              }
+              handleDataChange(currentData)
+            }
+          })}
           type="text"
           id="roleDescription"
           placeholder="Enter your role description"
-          className="bg-gray-100 border-sky-300 focus:ring-sky-400 focus:border-sky-600"
+          className="bg-input border border-border focus:ring-ring focus:border-primary"
         />
         {errors.role_description && (
           <p className="text-red-500 text-sm mt-1">{errors.role_description.message}</p>
         )}
       </div>
 
-      <div className="flex flex-col">
-        <label className="text-sky-800 font-semibold mb-2" htmlFor="countryRegion">
+      {/* Country / Region */}
+      <div className="flex flex-col space-y-1">
+        <label htmlFor="countryRegion" className="font-medium text-lg text-foreground">
           Country / Region <span className="text-red-600">*</span>
         </label>
         <Input
-          {...register("countryRegion")}
+          {...register("countryRegion", {
+            onChange: (e) => {
+              // שמירה מיידית בכל שינוי
+              const currentData = {
+                role_description: initialData.role_description || "",
+                countryRegion: e.target.value,
+                valueSentence: initialData.valueSentence || "",
+                currentChallenge: initialData.currentChallenge || "",
+                keywords: initialData.keywords || [],
+              }
+              handleDataChange(currentData)
+            }
+          })}
           type="text"
           id="countryRegion"
           placeholder="Enter your country or region"
-          className="bg-gray-100 border-sky-300 focus:ring-sky-400 focus:border-sky-600"
+          className="bg-input border border-border focus:ring-ring focus:border-primary"
         />
         {errors.countryRegion && (
-          <p className="text-red-500 text-sm mt-1">{errors.countryRegion.message}</p>
+          <p className="text-red-600 text-sm mt-1">{errors.countryRegion.message}</p>
         )}
       </div>
 
-      <div className="flex flex-col">
-        <label className="text-sky-800 font-semibold mb-2" htmlFor="valueSentence">
+      {/* Value Sentence */}
+      <div className="flex flex-col space-y-1">
+        <label htmlFor="valueSentence" className="font-medium text-lg text-foreground">
           Value Sentence <span className="text-red-600">*</span>
         </label>
         <Input
@@ -124,15 +197,16 @@ const Step2_TheValueYouBring: React.FC<{
           type="text"
           id="valueSentence"
           placeholder="Enter your value sentence"
-          className="bg-gray-100 border-sky-300 focus:ring-sky-400 focus:border-sky-600"
+          className="bg-input border border-border focus:ring-ring focus:border-primary"
         />
         {errors.valueSentence && (
-          <p className="text-red-500 text-sm mt-1">{errors.valueSentence.message}</p>
+          <p className="text-red-600 text-sm mt-1">{errors.valueSentence.message}</p>
         )}
       </div>
 
-      <div className="flex flex-col">
-        <label className="text-sky-800 font-semibold mb-2" htmlFor="currentChallenge">
+      {/* Current Challenge */}
+      <div className="flex flex-col space-y-1">
+        <label htmlFor="currentChallenge" className="font-medium text-lg text-foreground">
           Current Challenge <span className="text-red-600">*</span>
         </label>
         <Input
@@ -140,24 +214,26 @@ const Step2_TheValueYouBring: React.FC<{
           type="text"
           id="currentChallenge"
           placeholder="Enter your current challenge"
-          className="bg-gray-100 border-sky-300 focus:ring-sky-400 focus:border-sky-600"
+          className="bg-input border border-border focus:ring-ring focus:border-primary"
         />
         {errors.currentChallenge && (
-          <p className="text-red-500 text-sm mt-1">{errors.currentChallenge.message}</p>
+          <p className="text-red-600 text-sm mt-1">{errors.currentChallenge.message}</p>
         )}
       </div>
 
+      {/* Keywords */}
       <div className="flex flex-col space-y-2">
-        <label className="text-sky-800 font-semibold mb-1">Keywords (max 3) <span className="text-red-600">*</span></label>
+        <label className="font-medium text-lg text-foreground">
+          Keywords (max 3) <span className="text-red-600">*</span>
+        </label>
 
         {fields.map((field, index) => (
           <div key={field.id} className="flex items-center gap-2">
             <Input
               {...register(`keywords.${index}.value` as const)}
               type="text"
-              id={`keyword-${index}`}
               placeholder="Enter a keyword"
-              className="bg-gray-100 border-sky-300 focus:ring-sky-400 focus:border-sky-600 flex-1"
+              className="bg-input border border-border focus:ring-ring focus:border-primary"
             />
             <Button
               type="button"
@@ -173,7 +249,7 @@ const Step2_TheValueYouBring: React.FC<{
         ))}
 
         {typeof errors.keywords?.message === "string" && (
-          <p className="text-red-500 text-sm mt-1">{errors.keywords.message}</p>
+          <p className="text-red-600 text-sm mt-1">{errors.keywords.message}</p>
         )}
 
         {canAddMore && (
@@ -189,6 +265,7 @@ const Step2_TheValueYouBring: React.FC<{
         )}
       </div>
 
+      {/* Navigation Buttons */}
       <div className="flex flex-row-reverse justify-between pt-4">
         <Button
           type="button"
@@ -197,11 +274,10 @@ const Step2_TheValueYouBring: React.FC<{
           size="lg"
           className="px-6 py-2 rounded-xl"
         >
-          Back
-          
+          ← Back
         </Button>
         <Button
-        type="submit"
+          type="submit"
           variant="default"
           size="lg"
           className="px-6 py-2 rounded-xl"

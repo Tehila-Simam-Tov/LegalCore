@@ -10,8 +10,8 @@ type TeamMember = {
 };
 
 const TeamMemberCard = ({ member }: { member: TeamMember }) => (
-  <Card className="bg-card/80 text-center border-primary/20 p-4">
-    <CardHeader className="pb-4">
+  <Card className="bg-card/80 text-center border-primary/20 p-4 flex flex-col h-full">
+    <CardHeader className="pb-4 flex-1">
       <div className="flex justify-center mb-6">
         <Avatar className="w-32 h-32">
           {member.image && <AvatarImage src={member.image} alt={member.name} />}
@@ -21,9 +21,10 @@ const TeamMemberCard = ({ member }: { member: TeamMember }) => (
         </Avatar>
       </div>
       <CardTitle className="text-xl text-primary mb-2">{member.name}</CardTitle>
-      <p className="text-base text-gray-300">{member.title}</p>
+      {/* זהו התיקון המומלץ: גובה מינימלי ויישור לטקסט התפקיד */}
+      <p className="text-base text-gray-300 min-h-[48px] flex items-center justify-center">{member.title}</p>
     </CardHeader>
-    <CardContent className="pt-0">
+    <CardContent className="pt-0 mt-auto">
       <a
         href={member.linkedinUrl}
         target="_blank"
