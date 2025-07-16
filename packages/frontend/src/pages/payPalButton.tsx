@@ -83,23 +83,26 @@ export default function PayPalTestPage() {
                   receiptNumber: Math.floor(Math.random() * 1000000).toString(),
                   transactionId,
                   isAnonymous,
+                  currency: 'USD', // הוסף את זה
+                  timeZone: 'Asia/Jerusalem' // הוסף גם את זה או תחשב לפי המיקום של המשתמש
                 }),
               });
 
               const receipt = await receiptRes.json();
 
               if (receipt.success) {
-                alert('🎉 תשלום וקבלה נשלחו!');
+                alert('🎉 Payment and receipt sent successfully!');
               } else {
-                alert('⚠️ התשלום הצליח אבל הקבלה לא נשלחה');
+                alert('⚠️ Payment succeeded but the receipt was not sent');
                 console.error(receipt);
               }
 
             } catch (err) {
-              console.error('❌ תקלה בתשלום או בשליחת הקבלה:', err);
-              alert('❌ התשלום נכשל או לא ניתן ללכוד אותו');
+              console.error('❌ Error during payment or sending receipt:', err);
+              alert('❌ Payment failed or could not be captured');
             }
           }}
+
         />
       </div>
     </PayPalScriptProvider>

@@ -83,12 +83,12 @@ app.use('/api/contribution-forms', contributionFormsRouter);
 app.use('/api/donations', DonationRoute);
 app.use('/api/donations/receipt', receiptRouter);
 // app.use('/api/uploadFile', uploadFileRoutes); // אם תרצי להפעיל, תוציאי את הקומנט
-
+ const paypalClientInstance = getPaypalClient();
+    app.use('/api/donations', createDonationRouter(paypalClientInstance));
 // אתחול PayPal ושימוש בנתיב ה-donations עם האינסטנס שלו
 (async () => {
   try {
-    const paypalClientInstance = getPaypalClient();
-    app.use('/api/donations', createDonationRouter(paypalClientInstance));
+
     console.log('✅ PayPal client and donation routes initialized.');
 
     app.listen(PORT, async () => {
