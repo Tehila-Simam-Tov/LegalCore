@@ -35,7 +35,7 @@ import { AddArticlePage } from '../components/AddArticlePage';
 import { AddLinkOrDocumentPage } from '../components/AddLinkOrDocumentPage';
 import  EditArticlePage  from '../components/EditArticlePage';
 import ArticlePage from '../components/ArticlePage';
-// import MainFormCeateProfile from '../features/profile/MainFormCeateProfile';
+import MainFormCeateProfile from '../features/profile/MainFormCeateProfile';
 // import MainForm from '../features/profile/MainForm'; //
 import Acclerator from '../components/Accelerator';
 import { Zoom } from '@mui/material';
@@ -52,10 +52,14 @@ import DynamicContributeFormPage from '../pages/Contribute/DynamicContributeForm
 import ContributeLanding from '../pages/Contribute/ContributeLanding';
 */
 
-
 import ProfilesPage from '../features/profile/ProfilesPage';
 
 
+import Accelerator from '../components/Accelerator';
+import DonorDashboard from '../components/DonorDashboard';
+
+// כאן אמור להיות המשתמש מהקונטקסט/סטייט, כרגע דוגמה:
+const user = { role: 'admin' };
 export default function AppRoutes() {
   return (
     <>
@@ -67,7 +71,7 @@ export default function AppRoutes() {
         {/* <Route path="/contact" element={<LoginPage/>} /> */}
         <Route path="/treaty" element={<ATJTreaty />} />
         <Route path="/" element={<App />} />
-<Route path='/accelerator'  element={<Acclerator/>}></Route>
+<Route path='/accelerator'  element={<Accelerator/>}></Route>
 // Pass an empty array or the correct meetings data as a prop
 <Route path='/zoom' element={<MeetingComponent  />}></Route>
         <Route path="/signup" element={<SignupForm />} />
@@ -102,11 +106,9 @@ export default function AppRoutes() {
         <Route path="/add-content-type" element={<AddContentTypeSelector />} />
         <Route path="/add-link-or-document" element={<AddLinkOrDocumentPage />} />
         <Route path='/stakeholders-directory' element={<ProfilesPage />} />
+        <Route path='/create-profile' element={<MainFormCeateProfile />} />
       </Routes>
       <Footer />
     </>
   );
 }
-
-
-

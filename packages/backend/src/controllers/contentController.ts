@@ -18,6 +18,66 @@ export const getAllContent = async (req: Request, res: Response) => {
   }
 };
 
+// קבלת מזהה קטגוריה לפי שם (שימוש פנימי בלבד)
+
+
+// export const getCategoryIdByName = async (categoryName: string) => { const { data, error } = await contentService.supabase
+//         .from('contentcategory')
+//         .select('id')
+//         .eq('name', categoryName)
+//         .single();
+
+//     if (error) {
+//         throw new Error(error.message);
+//     }
+
+//     if (!data) {
+//         throw new Error('Category not found');
+//     }
+
+//     return data.id; }
+//     // קבלת תוכן לפי קטגוריה (שימוש פנימי בלבד)
+
+// export const getByCategoryId = async (categoryId: string) => {  const { data, error } = await contentService.supabase
+//         .from('content')
+//         .select('*')
+//         .eq('categoryid', categoryId);
+
+//     if (error) {
+//         throw new Error(error.message);
+//     }
+
+//     return data; }
+// קבלת תוכן לפי שם קטגוריה (endpoint ל-API)
+export const getByCategoryName = async (req: Request, res: Response) => {
+    let categoryNames: string[] = [];
+    if (Array.isArray(req.body.categoryNames)) {
+      categoryNames = req.body.categoryNames;
+    } else if (typeof req.body.categoryNames === 'string') {
+      categoryNames = [req.body.categoryNames];
+    } else {
+      return res.status(400).json({ error: 'יש לספק categoryNames (מערך או מחרוזת)' });
+    }
+    try {
+      const categories = await Promise.all(
+        categoryNames.map((name) => contentService.getCategoryIdByName(name))
+      );
+      const itemsArr = await Promise.all(
+        categories.map((catId) => contentService.getByCategoryId(catId))
+      );
+      const allItems = itemsArr.flat();
+      res.json(allItems);
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        res.status(404).json({ error: err.message });
+      } else {
+        res.status(500).json({ error: 'An unexpected error occurred' });
+      }
+    }
+};
+
+
+
 // קבלת תוכן לפי מזהה
 export const getContentById = async (req: Request, res: Response) => {
   const { id } = req.params;
@@ -35,6 +95,7 @@ export const getContentById = async (req: Request, res: Response) => {
     return res.status(500).json({ success: false, message: 'Server error' });
   }
 };
+
 
 // // יצירת תוכן חדש (למנהל)
 // export const createContent = async (req: Request, res: Response) => {

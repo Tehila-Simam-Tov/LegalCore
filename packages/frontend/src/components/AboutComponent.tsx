@@ -95,7 +95,7 @@ const About = () => {
           </div>
         </section>
 
-        {/* Tools Section */}
+        {/* Tools Section
         <section className="my-16 text-center bg-card/80 p-8 rounded-lg border border-primary/20">
           <h2 className="text-3xl font-bold text-primary mb-4">Our JusticeTech Tools</h2>
           <p className="text-gray-200 mb-6 max-w-2xl mx-auto">
@@ -104,7 +104,18 @@ const About = () => {
           <a href="https://justlawisrael.com" target="_blank" rel="noopener noreferrer">
             <Button size="lg">Explore Our Tools</Button>
           </a>
-        </section>
+        </section> */}
+         <div className="max-w-6xl mx-auto mb-20">
+        <h2 className="text-3xl font-bold text-center mb-12 text-primary">Our B2C JusticeTech Tools</h2>
+        <p className="text-lg text-center text-white mb-12">
+          We actively develop and support innovative technology tools designed to simplify legal processes for consumers and expand access to justice worldwide.
+        </p>
+        <a href="https://justlawisrael.com" target="_blank" rel="noopener noreferrer">
+          <Button size="lg">
+            Explore Our Tools
+          </Button>
+        </a>
+      </div>
       </main>
 
       {/* <Footer /> */}

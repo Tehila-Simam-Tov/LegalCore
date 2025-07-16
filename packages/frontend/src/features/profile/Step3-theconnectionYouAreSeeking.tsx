@@ -67,6 +67,7 @@ const Step3_TheConnectionYouAreSeeking: React.FC<{
     register,
     handleSubmit,
     formState: { errors },
+    reset,
   } = useForm<FormValues>({
     resolver: yupResolver(schema),
     defaultValues: {
@@ -81,6 +82,21 @@ const Step3_TheConnectionYouAreSeeking: React.FC<{
       isVisible: initialData.isVisible ?? false,
     },
   })
+
+  // עדכון הטופס כשהנתונים משתנים (למשל אחרי רענון)
+  React.useEffect(() => {
+    reset({
+      connectionTypes: initialData.connectionTypes ?? [],
+      engagementTypes: initialData.engagementTypes ?? [],
+      contactInfo: {
+        phone: initialData.contactInfo?.phone ?? "",
+        linkedInUrl: initialData.contactInfo?.linkedInUrl ?? "",
+        websiteUrl: initialData.contactInfo?.websiteUrl ?? "",
+        other: initialData.contactInfo?.other ?? "",
+      },
+      isVisible: initialData.isVisible ?? false,
+    })
+  }, [initialData, reset])
 
   const onSubmit = (data: FormValues) => {
     handleDataChange(data)
@@ -179,7 +195,26 @@ const Step3_TheConnectionYouAreSeeking: React.FC<{
       <div className="space-y-3">
         <div>
           <label htmlFor="phone" className="font-medium text-lg text-foreground">Phone</label>
-          <Input {...register("contactInfo.phone")} placeholder="Enter phone number" />
+          <Input 
+            {...register("contactInfo.phone", {
+              onChange: (e) => {
+                // שמירה מיידית בכל שינוי
+                const currentData = {
+                  connectionTypes: initialData.connectionTypes || [],
+                  engagementTypes: initialData.engagementTypes || [],
+                  contactInfo: {
+                    phone: e.target.value,
+                    linkedInUrl: initialData.contactInfo?.linkedInUrl || "",
+                    websiteUrl: initialData.contactInfo?.websiteUrl || "",
+                    other: initialData.contactInfo?.other || "",
+                  },
+                  isVisible: initialData.isVisible || false,
+                }
+                handleDataChange(currentData)
+              }
+            })} 
+            placeholder="Enter phone number" 
+          />
         </div>
 
         <div>

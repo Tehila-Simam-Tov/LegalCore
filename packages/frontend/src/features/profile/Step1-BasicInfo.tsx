@@ -44,6 +44,7 @@ const Step1_BasicInfo: React.FC<Step1Props> = ({
     handleSubmit,
     formState: { errors },
     setValue,
+    reset,
   } = useForm<FormValues>({
     resolver: yupResolver(schema),
     defaultValues: {
@@ -53,6 +54,16 @@ const Step1_BasicInfo: React.FC<Step1Props> = ({
       previewUrl: initialData.previewUrl || "",
     },
   })
+
+  // עדכון הטופס כשהנתונים משתנים (למשל אחרי רענון)
+  useEffect(() => {
+    reset({
+      name: initialData.name || "",
+      projectLink: initialData.projectLink || "",
+      image: initialData.image || undefined,
+      previewUrl: initialData.previewUrl || "",
+    })
+  }, [initialData, reset])
 
   useEffect(() => {
     const storedUser = localStorage.getItem("user")
@@ -134,7 +145,17 @@ const Step1_BasicInfo: React.FC<Step1Props> = ({
         <Input
           type="text"
           id="name"
-          {...register("name")}
+          {...register("name", {
+            onChange: (e) => {
+              // שמירה מיידית בכל שינוי
+              handleDataChange({
+                name: e.target.value,
+                projectLink: initialData.projectLink || "",
+                image: initialData.image,
+                previewUrl: initialData.previewUrl,
+              })
+            }
+          })}
           placeholder="Enter your full name"
           className="bg-input border border-border focus:ring-ring focus:border-primary"
         />
@@ -163,7 +184,17 @@ const Step1_BasicInfo: React.FC<Step1Props> = ({
         <Input
           type="text"
           id="projectLink"
-          {...register("projectLink")}
+          {...register("projectLink", {
+            onChange: (e) => {
+              // שמירה מיידית בכל שינוי
+              handleDataChange({
+                name: initialData.name || "",
+                projectLink: e.target.value,
+                image: initialData.image,
+                previewUrl: initialData.previewUrl,
+              })
+            }
+          })}
           placeholder="https://yourproject.com"
           className="bg-input border border-border focus:ring-ring focus:border-primary"
         />
