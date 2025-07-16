@@ -30,7 +30,7 @@ import ComingSoon from '../components/ComingSoon'; // ייבוא רכיב Coming
 import Footer from '../components/Footer';
 // import RegisterPage from '../features/auth/RegisterPage'; // ייבוא רכיב רישום משתמשים
 // import MainForm from '../features/profile/MainForm'; //
-import { KnowledgeHubPage } from '../components/KnowledgeHubPage';
+import  KnowledgeHubPage  from '../components/KnowledgeHubPage';
 import { AddArticlePage } from '../components/AddArticlePage';
 import { AddLinkOrDocumentPage } from '../components/AddLinkOrDocumentPage';
 import  EditArticlePage  from '../components/EditArticlePage';
