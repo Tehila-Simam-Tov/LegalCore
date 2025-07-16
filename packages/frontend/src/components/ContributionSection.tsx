@@ -144,6 +144,9 @@
 
 
 import { useNavigate } from "react-router-dom"; // Import useNavigate
+
+import { Link } from "react-router-dom";
+
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { supabase } from "../tempSH/integrations/supabase/client";
@@ -191,31 +194,47 @@ const ContributionSection = () => {
   }, []);
 
   return (
-    <section className="py-20 px-6">
-      <div className="container mx-auto">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold mb-6">
+    <section
+      className="py-6 xs:py-8 sm:py-10 md:py-12 px-1 xs:px-2 sm:px-3 md:px-4 bg-gradient-to-b from-background via-background/90 to-primary/10 rounded-xl shadow-md overflow-x-hidden min-h-[60vh] mb-4 xs:mb-8 sm:mb-12 animate-fade-in scroll-snap-align-start"
+      tabIndex={-1}
+      style={{ scrollPaddingTop: '5rem', wordBreak: 'break-word' }}
+    >
+      <div className="container mx-auto max-w-full px-0 xs:px-1 sm:px-2">
+        <div className="text-center mb-6 sm:mb-10">
+          <h2 className="text-balance break-words font-bold mb-3 sm:mb-5 text-xl xs:text-2xl sm:text-3xl md:text-4xl" style={{ fontSize: 'clamp(1.2rem, 3vw, 2.2rem)' }}>
             Join Our <span className="text-primary">Mission</span>
           </h2>
-          <p className="text-xl text-muted-foreground max-w-4xl mx-auto">
+          <p className="text-balance break-words text-muted-foreground max-w-xs xs:max-w-md sm:max-w-2xl mx-auto text-sm xs:text-base sm:text-lg" style={{ fontSize: 'clamp(0.8rem, 2vw, 1.1rem)' }}>
             There are many ways to contribute to our vision of democratizing access to justice. Every contribution makes a difference.
           </p>
         </div>
 
-        <div className="space-y-12">
+
+<!--         <div className="space-y-12">
+
+        <div className="space-y-6 md:space-y-8">
+ -->
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {items.slice(0, 2).map((item, idx) => (
               <ContributionCard key={idx} {...item} />
             ))}
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {items.slice(2).map((item, idx) => (
               <ContributionCard key={idx + 2} {...item} />
             ))}
           </div>
         </div>
 
-        <div id="donation-form" className="max-w-2xl mx-auto bg-card border border-border rounded-3xl p-8">
+
+<!--         <div id="donation-form" className="max-w-2xl mx-auto bg-card border border-border rounded-3xl p-8">
+ -->
+        <div
+          id="donation-form"
+          className="max-w-xs xs:max-w-md sm:max-w-xl mx-auto bg-card border border-border rounded-3xl p-2 xs:p-4 sm:p-6 shadow-lg mt-6 focus-visible:ring-2 focus-visible:ring-primary"
+          style={{ boxShadow: '0 4px 24px 0 rgba(0,0,0,0.08)' }}
+        >
+
           <div className="text-center mb-8">
             <div className="flex items-center justify-center mb-4">
               <svg className="w-6 h-6 text-primary mr-2" fill="currentColor" viewBox="0 0 24 24">
@@ -223,10 +242,11 @@ const ContributionSection = () => {
               </svg>
               <h3 className="text-2xl font-bold">Fund the <span className="text-pink-500">Future</span> of Justice</h3>
             </div>
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground text-balance" style={{ fontSize: 'clamp(1rem, 2vw, 1.15rem)' }}>
               Your support helps us accelerate justice technology solutions worldwide
             </p>
           </div>
+
 
           <div className="grid grid-cols-3 gap-4">
             <Button
@@ -252,7 +272,42 @@ const ContributionSection = () => {
             >
               Custom
             </Button>
+=======
+          <div className="grid grid-cols-3 gap-4 mb-6">
+            {["50", "100", "250"].map((value) => (
+              <Button
+                key={value}
+                variant={amount === value ? 'default' : 'outline'}
+                onClick={() => handlePresetClick(value)}
+                className="border-primary text-primary data-[variant=default]:bg-primary data-[variant=default]:text-white hover:bg-primary hover:text-white py-2 xs:py-3 text-xs xs:text-sm md:text-base rounded-lg focus-visible:ring-2 focus-visible:ring-primary w-full max-w-full break-words overflow-wrap-anywhere sm:w-auto sm:max-w-xs"
+                style={{ minWidth: '80px', aspectRatio: '3/1', wordBreak: 'break-word', overflowWrap: 'anywhere' }}
+              >
+                €{value}
+              </Button>
+            ))}
           </div>
+
+          <div className="mb-6">
+            <input
+              type="number"
+              placeholder="Custom amount (€)"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className="w-full max-w-full px-3 py-2 xs:py-2 bg-background border border-border rounded-lg text-foreground placeholder-muted-foreground text-xs xs:text-sm focus-visible:ring-2 focus-visible:ring-primary break-words overflow-wrap-anywhere"
+              min={1}
+              style={{ maxWidth: '100%', margin: '0 auto', display: 'block', wordBreak: 'break-word', overflowWrap: 'anywhere' }}
+            />
+
+          </div>
+
+          <Button
+            onClick={handleDonate}
+            disabled={isLoading}
+            className="bg-primary hover:bg-primary/90 text-white w-full py-2 xs:py-3 rounded-lg text-base xs:text-lg transition-all focus-visible:ring-2 focus-visible:ring-primary break-words overflow-wrap-anywhere max-w-full sm:max-w-xs"
+            style={{ minHeight: '44px', wordBreak: 'break-word', overflowWrap: 'anywhere' }}
+          >
+            {isLoading ? 'Processing...' : 'Donate Now'}
+          </Button>
         </div>
       </div>
     </section>

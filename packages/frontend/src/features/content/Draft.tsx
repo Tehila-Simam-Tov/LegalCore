@@ -4,6 +4,7 @@ import React, { useEffect, useState, useRef } from "react";
 import * as draftApi from "../../services/draftApi";
 import { Editor } from "@tinymce/tinymce-react";
 import type { Editor as TinyMCEEditor } from "tinymce";
+import { Button } from "@mui/material";
 
 function Draft() {
   const [draft, setDraft] = useState<draftApi.Draft | null>(null);
@@ -22,7 +23,7 @@ function Draft() {
 
   const editorRef = useRef<TinyMCEEditor | null>(null);
   const PLACEHOLDER_TEXT = 'Write your content here...';
-//----
+  //----
   useEffect(() => {
     if (!draft) return;
     const interval = setInterval(() => {
@@ -89,26 +90,70 @@ function Draft() {
     }
   };
 
+  // const handleUpdate = async (override = false) => {
+  //   if (!draft) return;
+  //   setLoading(true);
+  //   setError(null);
+  //   try {
+  //     const result = await draftApi.saveDraftWithConflict(
+  //       draft.id,
+  //       content,
+  //       draft.updated_at || "",
+  //       override,
+  //       userId || ""
+  //     );
+  //     setDraft({ ...draft, content, updated_at: result.lastUpdated });
+  //     setConflict(null);
+  //     if (userId) {
+  //       const updatedDrafts = await draftApi.getDraftsByUser(userId);
+  //       setDrafts(updatedDrafts);
+  //     }
+  //   } catch (e: any) {
+  //     // כאן תופסים את הקונפליקט
+  //     if (e.serverDraft) {
+  //       const confirm = window.confirm("האם אתה בטוח כי ברצונך לדרוס את התוכן הקיים?");
+  //       if (confirm) {
+  //         await handleUpdate(true);
+  //       } else {
+  //         setConflict(e.serverDraft);
+  //       }
+  //     } else {
+  //       setError(e?.error || e?.message || "Failed to update draft");
+  //     }
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
   const handleUpdate = async (override = false) => {
     if (!draft) return;
     setLoading(true);
     setError(null);
+
+    // אם זו טיוטה קיימת (לא חדשה) ועדיין לא בוצע override, שאל את המשתמש
+    if (!override && draft.id) {
+      const confirm = window.confirm("Are you sure you want to overwrite the existing content?");
+      if (!confirm) {
+        setLoading(false);
+        return;
+      }
+      // אם המשתמש בחר לדרוס, המשך עם override=true
+      override = true;
+    }
+
     try {
       const result = await draftApi.saveDraftWithConflict(
         draft.id,
         content,
         draft.updated_at || "",
-        override
+        override,
+        userId || ""
       );
-      if (result.conflict) {
-        setConflict(result.serverDraft);
-      } else {
-        setDraft({ ...draft, content, updated_at: result.lastUpdated });
-        setConflict(null);
-        if (userId) {
-          const updatedDrafts = await draftApi.getDraftsByUser(userId);
-          setDrafts(updatedDrafts);
-        }
+      setDraft({ ...draft, content, updated_at: result.lastUpdated });
+      setConflict(null);
+      if (userId) {
+        const updatedDrafts = await draftApi.getDraftsByUser(userId);
+        setDrafts(updatedDrafts);
       }
     } catch (e: any) {
       setError(e?.error || e?.message || "Failed to update draft");
@@ -206,13 +251,12 @@ function Draft() {
   const recycleListStyle: React.CSSProperties = {
     maxHeight: "15.5rem",
     overflowY: "auto",
-    overflowX: "auto",
     direction: "rtl",
     scrollbarWidth: "thin",
-    scrollbarColor: "#a3a3a3 #f3f3f3",
-    whiteSpace: "nowrap"
+    scrollbarColor: "#a3a3a3 #f3f3f3"
+    // whiteSpace: "nowrap" // להסיר שורה זו
+    // overflowX: "auto"    // להסיר שורה זו
   };
-
   return (
     <div className="flex max-w-[1400px] mx-auto mt-8 gap-6 font-sans bg-background rounded-xl shadow-lg p-4" style={{ minHeight: 700 }}>
       {/* Sidebar - Drafts list (on the left) */}
@@ -263,11 +307,10 @@ function Draft() {
           {drafts.map((d) => (
             <li
               key={d.id}
-              className={`p-2 rounded cursor-pointer mb-1 transition-colors ${
-                draft?.id === d.id
+              className={`p-2 rounded cursor-pointer mb-1 transition-colors ${draft?.id === d.id
                   ? "bg-primary/20 font-bold text-primary"
                   : "hover:bg-muted"
-              }`}
+                }`}
               onClick={() => handleSelectDraft(d.id)}
               style={{
                 borderLeft: draft?.id === d.id ? "4px solid #6366f1" : "4px solid transparent",
@@ -340,7 +383,10 @@ function Draft() {
                       background: "transparent"
                     }}
                   >
-                    <span className="text-xs flex-1 text-left overflow-x-auto" style={{ whiteSpace: "pre", direction: "ltr" }}>
+                    <span
+                      className="text-xs flex-1 text-left"
+                      style={{ whiteSpace: "normal", wordBreak: "break-word", direction: "ltr" }}
+                    >
                       {v.content}
                     </span>
                     <button
@@ -368,7 +414,6 @@ function Draft() {
         {error && <div className="text-destructive mb-2">{error}</div>}
         {draft ? (
           <>
-            <h2 className="text-2xl font-bold mb-4 text-primary">New draft</h2>
             <div className="rounded border border-muted bg-background mb-4 shadow-sm">
               <Editor
                 onInit={(_, editor) => {
@@ -517,7 +562,10 @@ function Draft() {
                     background: "transparent"
                   }}
                 >
-                  <span className="text-xs flex-1 text-left overflow-x-auto" style={{ whiteSpace: "pre", direction: "ltr" }}>
+                  <span
+                    className="text-xs flex-1 text-left"
+                    style={{ direction: "ltr", whiteSpace: "normal", wordBreak: "break-word" }}
+                  >
                     {h.content}
                   </span>
                   <button
@@ -540,6 +588,6 @@ function Draft() {
       </div>
     </div>
   );
-  }
+}
 export default Draft;
 //for commit
