@@ -9,6 +9,8 @@ import Draft from './features/content/Draft';
 import Home from './pages/Home';
 import { FileUpload } from '@mui/icons-material';
 import FileUploadButton from './components/UploadFailes';
+import UploadFailes from './components/UploadFailes';
+import SendEmailButton from './components/sendEmailButton';
 // import { createClient } from '@supabase/supabase-js'; // הוסיפי שורה זו
 
 // const supabase = createClient(
@@ -75,6 +77,7 @@ function App() {
    
   return (
     <div className="App">
+      
       {/* <header className="App-header">
         <h1>Base Project</h1>
         <div style={{ fontSize: '14px', opacity: 0.8 }}>
@@ -179,7 +182,9 @@ function App() {
       {/* <UpdateProfileForm/> */}
       {/* <DeleteProfileForm/> */}
       {/* <Header /> */}
-      <FileUploadButton></FileUploadButton>
+      
+      <UploadFailes></UploadFailes>
+      {/* <ReportForm /> */}
     </div>
    
   );
