@@ -4,9 +4,10 @@ import { authenticateJWT } from '../middlewares/auth';
 import * as contentController from '../controllers/contentController';
 
 const router = express.Router();
-
+// קבלת תוכן לפי שם קטגוריה
+router.post('/category/names', contentController.getByCategoryName);
 // הגדרת המסלול לשמירת תוכן עם Middleware לאימות
-router.post('/', authenticateJWT, saveContent);
+//router.post('/', authenticateJWT, saveContent);
 // קבלת כל התכנים
 router.get('/', contentController.getAllContent);
 
@@ -21,6 +22,7 @@ router.put('/:id', contentController.updateContent);
 
 // מחיקת תוכן לפי מזהה (למנהל)
 router.delete('/:id', contentController.deleteContent);
+
 export default router;
 
 

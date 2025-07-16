@@ -50,18 +50,20 @@ const HeroSection = () => {
     return num + suffix;
   };
   return (
-    <section className="bg-background text-white pt-32 md:pt-40 px-6 relative overflow-hidden">
+     <section className="bg-background text-white pt-32 md:pt-40 px-6 relative overflow-hidden">
       {/* Animated Background Pattern */}
       <div className="absolute inset-0 opacity-10">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-pink-500/20 animate-pulse"></div>
         <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_30%_20%,rgba(255,20,147,0.1),transparent_50%),radial-gradient(circle_at_70%_80%,rgba(255,20,147,0.1),transparent_50%)] animate-[pulse_4s_ease-in-out_infinite]"></div>
         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/5 to-transparent animate-[slide-in-right_8s_ease-in-out_infinite_alternate]"></div>
       </div>
+
       <div className="container mx-auto text-center relative z-10">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-4xl md:text-6xl font-bold text-white mb-8 md:mb-12 uppercase leading-tight">
             Build the Future of Justice
           </h1>
+
           {/* Join JustLaw subtitle - broken into two lines */}
           <h2 className="text-3xl md:text-5xl font-bold text-white mb-8 md:mb-12 leading-relaxed">
             <span className="block">Join <span className="text-pink-500">JustLaw</span></span>
@@ -71,6 +73,7 @@ const HeroSection = () => {
               Transform <span className="text-primary font-bold">justice</span> through <span className="text-primary font-bold">technology</span><span className="text-pink-500">,</span> national cross-sector <span className="text-primary font-bold">collaboration</span><span className="text-pink-500">,</span> and global force for <span className="text-primary font-bold">impact</span>
             </p>
           </div>
+          
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mt-12">
             <Link to="/impact">
