@@ -45,27 +45,6 @@ export const applicationController = {
     }
   },
 
-//get participant's details by cohort
-  async getParticipantsNamesByCohort(req: Request, res: Response) {
-    const  cohortId  = req.params.id;
-    try {
-      console.log(req.params)
-        const participants = await acceleratorService.getApplicationsNamesByCohortId(cohortId);
-        console.log("participants:" ,participants)
-        const response = {
-        success: !!participants,
-        data: participants|| undefined,
-        error: participants ? undefined : 'Application not found'
-      };
-      res.status(!response.error ? 200 : 404).json(response);
-      } catch (error: unknown) {
-      res.status(500).json({
-        success: false,
-        error: error instanceof Error ? error.message : 'An unknown error occurred'
-      } as ApplicationResponse);
-    }
-},
-
   //update application details
   async updateApplication(req: Request, res: Response) {
     const { id } = req.params;

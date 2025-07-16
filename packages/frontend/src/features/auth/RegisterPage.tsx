@@ -2,8 +2,6 @@
 //בלי ררוחים מלמעלה ומלמטה
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaEye, FaEyeSlash } from 'react-icons/fa'; // <--- הוספה זו
-
 
 function RegisterPage() {
   const [username, setUsername] = useState('');
@@ -12,12 +10,10 @@ function RegisterPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false); // <--- הוספה זו: סטייט לשליטה בהצגת הסיסמה
-
 
   const navigate = useNavigate();
 
-
+  
   // Regex for strong password: at least 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special char
   const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+])[A-Za-z\d!@#$%^&*()_+]{8,}$/;
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -40,12 +36,6 @@ function RegisterPage() {
       return 'Password must include at least one special character (!@#$%^&*()_+).';
     }
     return ''; // No error
-  };
-
-
-  // פונקציה זו משנה את הסטייט showPassword בין true ל-false בכל לחיצה
-  const togglePasswordVisibility = () => { // <--- הוספה זו
-    setShowPassword(!showPassword);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -151,48 +141,21 @@ function RegisterPage() {
               placeholder="Enter your email"
             />
           </div>
-        {/* **התחלת קטע קוד הסיסמה המעודכן** */}
           <div>
             <label htmlFor="password" className="block text-sm font-medium mb-1 sm:mb-2">Password:</label>
-            {/* עוטף את שדה הסיסמה ואת כפתור העין כדי למקם את הכפתור בתוכו */}
-            <div style={{ position: 'relative' }}>
-              <input
-                id="password"
-                // <--- שינוי חשוב כאן: סוג האינפוט תלוי בסטייט showPassword
-                type={showPassword ? 'text' : 'password'} 
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                // <--- הוספת padding-right (pr-10) כדי לפנות מקום לאייקון העין
-                className="w-full pr-10 px-3 py-2 sm:px-4 sm:py-3 bg-background border border-border rounded-md text-foreground placeholder-muted-foreground focus:ring-2 focus:ring-primary focus:border-transparent text-base sm:text-lg"
-                placeholder="Create a strong password"
-              />
-              {/* <--- כפתור/אייקון העין החדש */}
-              <button
-                type="button" // חשוב: type="button" כדי למנוע שליחת טופס בלחיצה על הכפתור
-                onClick={togglePasswordVisibility} // מפעיל את פונקציית החשיפה/הסתרה
-                style={{
-                  position: 'absolute', // מיקום אבסולוטי בתוך ה-div העוטף
-                  right: '10px',        // 10px מהקצה הימני
-                  top: '50%',           // 50% מהחלק העליון
-                  transform: 'translateY(-50%)', // ממקם במדויק באמצע אנכית
-                  background: 'none',   // ללא רקע
-                  border: 'none',       // ללא גבול
-                  cursor: 'pointer',    // סמן עכבר כ-pointer בלחיצה
-                  padding: '0',         // ללא ריפוד פנימי
-                  color: 'gray'         // צבע את האייקון לאפור כדי להתאים לעיצוב
-                }}
-                aria-label={showPassword ? 'Hide password' : 'Show password'} // חשוב לנגישות
-              >
-                {/* הצגת אייקון עין פתוחה או סגורה בהתאם לסטייט showPassword */}
-                {showPassword ? <FaEyeSlash /> : <FaEye />}
-              </button>
-            </div>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="w-full px-3 py-2 sm:px-4 sm:py-3 bg-background border border-border rounded-md text-foreground placeholder-muted-foreground focus:ring-2 focus:ring-primary focus:border-transparent text-base sm:text-lg"
+              placeholder="Create a strong password"
+            />
             <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-muted-foreground">
               Password must be at least 8 characters, with uppercase, lowercase, number, and special character.
             </p>
           </div>
-          {/* **סוף קטע קוד הסיסמה המעודכן** */}
 
           <button
             type="submit"
