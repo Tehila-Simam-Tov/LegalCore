@@ -1,7 +1,7 @@
 
 
 import { createClient } from "@supabase/supabase-js";
-const supabase = createClient(
+export const supabase = createClient(
   process.env.SUPABASE_URL!,
   process.env.SUPABASE_ANON_KEY!
 );
@@ -208,7 +208,7 @@ export const getDraftsByUserId = async (userId: string): Promise<Drafts[]> => {
  */
 export const cleanupOldDrafts = async () => {
   const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-  await supabase.from("drafts").delete().lt("created_at", cutoff);
+  await supabase.from("drafts").delete().lt("updated_at", cutoff);
 };
 
 /**
@@ -219,7 +219,6 @@ export const cleanupOldVersions = async (draftId: number) => {
   await supabase
     .from("version_history")
     .delete()
-    .eq("draft_id", draftId)
     .lt("timestamp", cutoff);
 };
 
@@ -262,6 +261,9 @@ export const createDraftFromVersion = async (userId: string, versionId: number) 
   if (draftResp.error) throw draftResp.error;
   return draftResp.data;
 };
-
-//for commit
+// export const cleanupAllDraftsAndVersions = async () => {
+//   await supabase.from("drafts").delete();
+//   await supabase.from("version_history").delete();
+// };
+// //for commit
 
