@@ -28,6 +28,9 @@
 import nodemailer from 'nodemailer'; // ייבוא ספריית nodemailer לשליחת מיילים.
 import { generateReceiptHTML, generateReceiptPDF, ReceiptDetails } from './receipt';
 
+import path from 'path';
+
+
 // פונקציה ששולחת קוד אימות במייל
 // הפונקציה אסינכרונית ומקבלת כתובת מייל (to) וקוד אימות (code).
 export async function sendResetEmail(to: string, code: string) {
@@ -60,6 +63,7 @@ export async function sendResetEmail(to: string, code: string) {
 
 }
 
+
 export async function sendReceiptEmail(
   to: string,
   details: ReceiptDetails,
@@ -81,26 +85,32 @@ export async function sendReceiptEmail(
   const mailOptions: any = {
     from: `"JustLawIsrael" <${process.env.EMAIL_USER}>`,
     to,
-    subject: 'קבלה על תרומה',
+    subject: 'Donation Receipt',
     html,
+    text: 'Thank you for your donation! Please find your receipt attached.',
+    attachments: [
+      {
+        filename: 'logo.png',
+        path: path.join(__dirname, '../../picture/logo.png'),
+        cid: 'logo-img',
+      },
+    ],
   };
 
   if (asPdf) {
     const pdfBuffer = await generateReceiptPDF(details);
-    mailOptions.attachments = [
-      {
-        filename: `receipt-${details.receiptNumber}.pdf`,
-        content: pdfBuffer,
-      },
-    ];
-    mailOptions.text = 'מצורפת קבלה על תרומתך. תודה!';
+    mailOptions.attachments.push({
+      filename: `receipt-${details.receiptNumber}.pdf`,
+      content: pdfBuffer,
+    });
+    mailOptions.text = 'Thank you for your donation! Your receipt is attached as a PDF.';
   }
 
   try {
     await transporter.sendMail(mailOptions);
-    console.log('Receipt email sent successfully to:', to);
+    console.log('✅ Receipt email sent successfully to:', to);
   } catch (error) {
-    console.error('Failed to send receipt email. Error details:', error);
+    console.error('❌ Failed to send receipt email. Error details:', error);
     throw error;
   }
 }

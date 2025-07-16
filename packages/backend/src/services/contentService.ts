@@ -1,6 +1,8 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { ContentItem, ContentCategory, ContentStatus, ContentType } from '@base-project/shared/src/models/Content';
+//import {supabase} from './supabaseClient'
+
 
 const supabase = createClient(
   process.env.SUPABASE_URL!,
@@ -168,6 +170,31 @@ export const deleteContent = async (id: string): Promise<boolean> => {
   }
 
   return true;
+};
+
+// קבלת תוכן לפי קטגוריה
+export const getByCategoryId = async (categoryId: string): Promise<ContentItem[]> => {
+  const { data, error } = await supabase
+    .from(TABLE_NAME)
+    .select('*')
+    .eq('categoryid', categoryId);
+
+  if (error) throw new Error(error.message);
+
+  return (data || []).map(mapDbToContentItem);
+};
+
+// קבלת מזהה קטגוריה לפי שם
+export const getCategoryIdByName = async (categoryName: string): Promise<string> => {
+  const { data, error } = await supabase
+    .from('contentcategory')
+    .select('id')
+    .eq('name', categoryName)
+    .single();
+
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error('Category not found');
+  return data.id;
 };
 // // import { supabase } from './database';
 // import {supabase} from './supabaseClient'
