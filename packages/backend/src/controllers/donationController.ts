@@ -22,6 +22,7 @@ export async function sendDonationReceipt(req: Request, res: Response) {
         receiptNumber,
         transactionId,
         isAnonymous,
+        currency: 'ILS'
       },
       true // PDF
     );
