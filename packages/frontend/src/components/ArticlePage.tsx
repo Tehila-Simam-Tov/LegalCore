@@ -3,7 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ContentItem } from '@base-project/shared';
 import { getAllContent } from '../services/contentServise';
 import { Button } from '../components/UI/Button/button';
-import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "../components/UI/tooltip";
+import { PencilLine, Trash2 } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../components/UI/tooltip";
 import SendEmailButton from '../components/sendEmailButton';
 import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined';
 
@@ -64,8 +65,21 @@ const ArticlePage: React.FC = () => {
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="ghost" onClick={() => navigate(-1)} className="mb-6 px-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} className="text-white">
+              <Button
+                variant="ghost"
+                onClick={() => navigate(-1)}
+                className="mb-6 px-2"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="40"
+                  height="40"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2.5}
+                  className="text-white"
+                >
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19 12H5" />
                   <path strokeLinecap="round" strokeLinejoin="round" d="M11 18l-6-6 6-6" />
                 </svg>
@@ -99,12 +113,24 @@ const ArticlePage: React.FC = () => {
         </div>
 
         {article.publishedat && (
-          <p className="text-sm text-gray-400 mb-5">
+          <p className="text-sm text-gray-400 mb-2">
             Published on: {new Date(article.publishedat).toLocaleDateString()}
           </p>
         )}
 
-        {article.tags.length > 0 && (
+        {article.authorid && (
+          <p className="text-sm text-gray-400 mb-4">
+            Author ID: {article.authorid}
+          </p>
+        )}
+
+        {article.description && (
+          <p className="text-base text-gray-200 mb-6 whitespace-pre-wrap">
+            {article.description}
+          </p>
+        )}
+
+        {Array.isArray(article.tags) && article.tags.length > 0 && (
           <div className="mb-6 flex flex-wrap gap-2">
             <span className="text-sm text-gray-300">Tags:</span>
             {article.tags.map((tag) => (
@@ -124,9 +150,37 @@ const ArticlePage: React.FC = () => {
 
         <div className="bg-background p-4 rounded-md border border-primary/30 mb-6 text-sm break-words whitespace-pre-wrap space-y-2">
           <h3 className="text-lg font-semibold text-primary mb-2">Additional Info</h3>
-          <p><strong className="text-white">Category:</strong> {article.categoryid}</p>
-          <p><strong className="text-white">Language:</strong> {article.metadata.language}</p>
+          <p><strong className="text-white">Category ID:</strong> {article.categoryid}</p>
+          {article.metadata?.language && (
+            <p><strong className="text-white">Language:</strong> {article.metadata.language}</p>
+          )}
         </div>
+
+        {Array.isArray(article.attachmenturls) && article.attachmenturls.length > 0 && (
+          <div className="mb-6">
+            <h3 className="text-lg font-semibold text-primary mb-2">Attachments</h3>
+            <ul className="list-disc list-inside text-sm space-y-1">
+              {article.attachmenturls.map((url, index) => (
+                <li key={index}>
+                  <a href={url} target="_blank" rel="noopener noreferrer" className="underline text-blue-300 hover:text-blue-100">
+                    Attachment {index + 1}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {article.externalurl && (
+          <a
+            href={article.externalurl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block mt-4 underline text-primary hover:text-primary/80 break-all"
+          >
+            View External Source
+          </a>
+        )}
 
         {showModal && (
           <div

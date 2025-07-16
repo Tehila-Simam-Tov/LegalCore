@@ -10,7 +10,6 @@ const router = Router();
 router.post('/', authMiddleware, applicationController.submitApplication);
 router.get('/:id', authMiddleware, applicationController.getApplicationById);
 router.get('/cohort/:id', authMiddleware, applicationController.fetchApplicationsByCohortId);
-router.get('/participantsDetails/cohort/:id', authMiddleware, applicationController.getParticipantsNamesByCohort);
 router.put('/:id', authMiddleware, applicationController.updateApplication);
 router.get('/', authMiddleware, isAdmin, applicationController.listAllApplications); // admin only
 router.post('/:id/approve', authMiddleware, isAdmin, applicationController.approveApplication); // admin only
