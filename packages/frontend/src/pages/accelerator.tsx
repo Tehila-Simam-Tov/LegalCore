@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AddParticipantsForm } from '../features/accelerator/AddParticipantsForm';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus, faMinus, faPencilAlt } from '@fortawesome/free-solid-svg-icons';
@@ -44,20 +44,23 @@ const Accelerator = () => {
     const [cohortsLoading, setCohortsLoading] = useState(true);
     const [cohortsError, setCohortsError] = useState<string | null>(null);
 
-    React.useEffect(() => {
+    // Fetch cohorts ONCE on page load
+    useEffect(() => {
+        let mounted = true;
         const loadCohorts = async () => {
             setCohortsLoading(true);
             setCohortsError(null);
             try {
                 const res = await require('../services/api').apiService.getCohorts();
-                setCohorts(res.data.items || []);
+                if (mounted) setCohorts(res.data.items || []);
             } catch (err) {
-                setCohortsError('Failed to load cohorts');
+                if (mounted) setCohortsError('Failed to load cohorts');
             } finally {
-                setCohortsLoading(false);
+                if (mounted) setCohortsLoading(false);
             }
         };
         loadCohorts();
+        return () => { mounted = false; };
     }, []);
 
 
@@ -133,14 +136,13 @@ const Accelerator = () => {
                 >
                     <CohortList
                         cohorts={cohorts}
-                        loading={cohortsLoading}
+                        loading={false}
                         error={cohortsError}
                         onClose={() => setShowUpdateModal(false)}
                         onRefresh={async (updatedCohort) => {
                             // Update cached state instantly
                             if (updatedCohort) {
                                 setCohorts(prev => prev.map(c => c.id === updatedCohort.id ? updatedCohort : c));
-                                setCohortsLoading(false);
                             }
                             // Refetch in background for consistency
                             try {
