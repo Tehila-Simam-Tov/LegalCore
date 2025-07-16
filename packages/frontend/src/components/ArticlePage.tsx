@@ -5,72 +5,59 @@ import { getAllContent } from '../services/contentServise';
 import { Button } from '../components/UI/Button/button';
 import { PencilLine, Trash2 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../components/UI/tooltip";
+import SendEmailButton from '../components/sendEmailButton';
+import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined';
 
-const LoadingDots: React.FC = () => {
-  return (
-    <div className="flex justify-center items-center gap-3 py-10">
-      {[0, 1, 2].map((i) => (
-        <span
-          key={i}
-          className="dot"
-          style={{ animationDelay: `${i * 0.3}s` }}
-        />
-      ))}
-      <style>{`
-        .dot {
-          width: 12px;
-          height: 12px;
-          background-color: white;
-          border-radius: 50%;
-          transform: scale(1);
-          animation: pulseScale 1.2s infinite ease-in-out;
-        }
-        @keyframes pulseScale {
-          0%, 100% {
-            transform: scale(0.8);
-            opacity: 0.3;
-          }
-          50% {
-            transform: scale(1.8);
-            opacity: 1;
-          }
-        }
-      `}</style>
-    </div>
-  );
-};
+const LoadingDots: React.FC = () => (
+  <div className="flex justify-center items-center gap-3 py-10">
+    {[0, 1, 2].map((i) => (
+      <span key={i} className="dot" style={{ animationDelay: `${i * 0.3}s` }} />
+    ))}
+    <style>{`
+      .dot {
+        width: 12px;
+        height: 12px;
+        background-color: white;
+        border-radius: 50%;
+        transform: scale(1);
+        animation: pulseScale 1.2s infinite ease-in-out;
+      }
+      @keyframes pulseScale {
+        0%, 100% { transform: scale(0.8); opacity: 0.3; }
+        50% { transform: scale(1.8); opacity: 1; }
+      }
+    `}</style>
+  </div>
+);
 
 const ArticlePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [article, setArticle] = useState<ContentItem | null>(null);
   const [error, setError] = useState('');
+  const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
     const fetchArticle = async () => {
       try {
         const all = await getAllContent();
         const found = all.find((item) => item.id === id);
-        if (found) {
-          setArticle(found);
-        } else {
-          setError('Article not found');
-        }
+        if (found) setArticle(found);
+        else setError('Article not found');
       } catch {
         setError('Error loading article');
       }
     };
-
     fetchArticle();
   }, [id]);
 
-  if (error) {
-    return <div className="text-center text-destructive py-10">{error}</div>;
-  }
+  useEffect(() => {
+    document.body.style.overflow = showModal ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [showModal]);
 
-  if (!article) {
-    return <LoadingDots />;
-  }
+  if (error) return <div className="text-center text-destructive py-10">{error}</div>;
+  if (!article) return <LoadingDots />;
 
   return (
     <div className="min-h-screen bg-card/80 text-white px-6 py-10">
@@ -98,17 +85,32 @@ const ArticlePage: React.FC = () => {
                 </svg>
               </Button>
             </TooltipTrigger>
-            <TooltipContent
-              side="bottom"
-              sideOffset={6}
-              className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
-            >
+            <TooltipContent side="bottom" sideOffset={6}>
               Back
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
 
-        <h1 className="text-3xl font-bold text-primary mb-4 break-words">{article.title}</h1>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <h1 className="text-3xl font-bold text-primary break-words">{article.title}</h1>
+
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={() => setShowModal(true)}
+                  className="p-2 rounded-md bg-pink-600 hover:bg-pink-700 text-white transition"
+                  aria-label="Report"
+                >
+                  <ReportProblemOutlinedIcon fontSize="small" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                Report inappropriate content
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
 
         {article.publishedat && (
           <p className="text-sm text-gray-400 mb-2">
@@ -132,10 +134,7 @@ const ArticlePage: React.FC = () => {
           <div className="mb-6 flex flex-wrap gap-2">
             <span className="text-sm text-gray-300">Tags:</span>
             {article.tags.map((tag) => (
-              <span
-                key={tag}
-                className="inline-block bg-primary/20 text-primary px-2 py-1 rounded-md text-xs"
-              >
+              <span key={tag} className="inline-block bg-primary/20 text-primary px-2 py-1 rounded-md text-xs">
                 {tag}
               </span>
             ))}
@@ -152,7 +151,9 @@ const ArticlePage: React.FC = () => {
         <div className="bg-background p-4 rounded-md border border-primary/30 mb-6 text-sm break-words whitespace-pre-wrap space-y-2">
           <h3 className="text-lg font-semibold text-primary mb-2">Additional Info</h3>
           <p><strong className="text-white">Category ID:</strong> {article.categoryid}</p>
-          <p><strong className="text-white">Language:</strong> {article.metadata?.language}</p>
+          {article.metadata?.language && (
+            <p><strong className="text-white">Language:</strong> {article.metadata.language}</p>
+          )}
         </div>
 
         {Array.isArray(article.attachmenturls) && article.attachmenturls.length > 0 && (
@@ -179,6 +180,26 @@ const ArticlePage: React.FC = () => {
           >
             View External Source
           </a>
+        )}
+
+        {showModal && (
+          <div
+            className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50"
+            onClick={() => setShowModal(false)}
+          >
+            <div
+              className="bg-gray-900 rounded-lg p-6 w-full max-w-xl relative"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                onClick={() => setShowModal(false)}
+                className="absolute top-3 left-4 text-white text-xl"
+              >
+                ✖
+              </button>
+              <SendEmailButton />
+            </div>
+          </div>
         )}
       </div>
     </div>
