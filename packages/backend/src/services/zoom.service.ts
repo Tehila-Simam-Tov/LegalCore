@@ -7,62 +7,75 @@ const EVENTS = 'cohort_events';
 const USER_AT_EVENTS = 'event_registrations';
 
 
-export async function getUserEvent(id: UUID) {
-    debugger
-    // יוצרים אינסטנס של סופבייס עם הרשאות אדמין
-    const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+// export async function getUserEvent(id: UUID) {
+//     debugger
+//     // יוצרים אינסטנס של סופבייס עם הרשאות אדמין
+//     const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
     
-    // מסננים רק את האירועים שהתחילו היום
-    // זה נקרא לסנן דרך השאילתא (query), כי אנחנו מסננות את התוצאות כבר בבקשה לסופבייס ולא אחרי שהמידע חזר לקוד
-    const today = new Date();
-    // הגדרת חצות של היום הנוכחי
-    // כדי לוודא שאנחנו לא לוקחים אירועים שיהיו מחר או אחרי
-    const middNight = new Date(today);
-    middNight.setHours(0, 0, 0, 0);
+//     // מסננים רק את האירועים שהתחילו היום
+//     // זה נקרא לסנן דרך השאילתא (query), כי אנחנו מסננות את התוצאות כבר בבקשה לסופבייס ולא אחרי שהמידע חזר לקוד
+//     const today = new Date();
+//     // הגדרת חצות של היום הנוכחי
+//     // כדי לוודא שאנחנו לא לוקחים אירועים שיהיו מחר או אחרי
+//     const middNight = new Date(today);
+//     middNight.setHours(0, 0, 0, 0);
 
 
 
-    // First, get the event IDs the user is registered for
-    const { data: registrations, error: regError } = await supabaseAdmin
-        .from('event_registrations')
-        .select('event_id')
-        .eq('user_id', id);
-    if (regError) {
-        console.error('Error fetching registrations:', regError);
-        throw regError;
-    }
-    console.log('cdcddcddc', registrations);
+//     // First, get the event IDs the user is registered for
+//     const { data: registrations, error: regError } = await supabaseAdmin
+//         .from('event_registrations')
+//         .select('event_id')
+//         .eq('user_id', id);
+//     if (regError) {
+//         console.error('Error fetching registrations:', regError);
+//         throw regError;
+//     }
+//     console.log('cdcddcddc', registrations);
 
-    const eventIds = registrations?.map(r => r.event_id) || [];
+//     const eventIds = registrations?.map(r => r.event_id) || [];
 
-    console.log('eventIdsUpdated', eventIds);
-            console.log('gaejha',eventIds.length );
+//     console.log('eventIdsUpdated', eventIds);
 
-    if (eventIds.length === 0) {
+//     if (eventIds.length === 0) {
         
-        return null;
-    }
+//         return null;
+//     }
     
 
-    // Now, fetch the next event for those IDs
-const now = new Date();
-const localIso = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString();
-    const { data: event, error } = await supabaseAdmin
-        .from('cohort_events')
-        .select('*')
-        .in('id', eventIds)
-        .gte('start_time', localIso) // Only events starting from now
-        .order('start_time', { ascending: true })
-        .limit(1);
+//     // Now, fetch the next event for those IDs
+// const now = new Date();
+// const localIso = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString();
+//     const { data: event, error } = await supabaseAdmin
+//         .from('cohort_events')
+//         .select('*')
+//         .in('id', eventIds)
+//         .gte('start_time', localIso) // Only events starting from now
+//         .order('start_time', { ascending: true })
+//         .limit(1);
 
-        console.log('event', event);
-    if (error) {
-        console.error('Error fetching event:', error);
-        throw error;
-    }
-    console.log('event[0]', event[0]);
-    return event && event.length>0 ? event : null;
+//         console.log('event', event);
+//     if (error) {
+//         console.error('Error fetching event:', error);
+//         throw error;
+//     }
+//     console.log('event[0]', event[0]);
+//     return event && event.length>0 ? event : null;
+// }
+function getIsraelStartAndEndOfToday(): [Date, Date] {
+  const now = new Date(); // הזמן הנוכחי לפי השרת
+
+  // Israel is UTC+3 in summer
+  const tzOffset = 180; // הפרש זמן בישראל, בשעות (3 שעות)
+
+  // קביעת הזמן הנוכחי בישראל
+  const israelNow = new Date(now.getTime() + tzOffset * 60000); // הוספת הפרש הזמן ל-UTC
+
+  // חצות הלילה של אותו היום בישראל
+  const israelMidnight = new Date(israelNow.getFullYear(), israelNow.getMonth(), israelNow.getDate(), 0, 0, 0);
+
+  return [israelNow, israelMidnight];
 }
 
 export async function getAllUserEvent(id: UUID) {
@@ -76,19 +89,18 @@ if (regError) {
     throw regError;
 }
 const eventIds = registrations?.map(r => r.event_id) || [];
+
 const now = new Date();
+const startTimeIso = now.toISOString(); // עכשיו, UTC
+const endOfDay = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 23, 59, 59));
+const endTimeIso = endOfDay.toISOString();
 
-// קביעת תאריך התחלה ותאריך סיום עבור היום
-const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-
-// השאילתה לאירועים עבור ה-ID's הנבחרים של היום
-const { data: events, error } = await supabaseAdmin
+    const { data: events, error } = await supabaseAdmin
     .from('cohort_events')
     .select('*')
     .in('id', eventIds)
-    .gte('start_time', startOfDay.toISOString()) // רק אירועים שמתחילים מהיום
-    .lt('start_time', endOfDay.toISOString()) // רק אירועים שמחוץ לסוף היום
+    .gte('start_time', startTimeIso) // רק מהזמן הנוכחי והלאה
+    .lt('start_time', endTimeIso)   // עד סוף היום
     .order('start_time', { ascending: true });
 
 console.log('events', events);
