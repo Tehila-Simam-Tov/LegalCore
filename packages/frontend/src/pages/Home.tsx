@@ -1,7 +1,7 @@
 
 import About from "../components/AboutComponent";
 import ContactSection from "../components/ContactSection";
-import ContributionSection from "../components/ContributionSection";
+// import ContributionSection from "../components/ContributionSection";
 import FAQSection from "../components/FAQSection";
 import HeroSection from "../components/HeroSection";
 import MissionSection from "../components/MissionSection";
@@ -19,7 +19,7 @@ const Home = () => {
       <SectionDivider question="How can you be part of this global movement?" />
       <MissionSection />
       <SectionDivider question="What different ways can you contribute to the cause?" />
-      <ContributionSection />
+      {/* <ContributionSection /> */}
       <SectionDivider question="What questions do people commonly ask about JustLaw?" />
       <FAQSection />
       <SectionDivider question="Ready to connect and take the next step?" />
