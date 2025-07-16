@@ -109,7 +109,7 @@ import {
   CohortEvent,
   AcceleratorApplication,
 InterviewSlot} from './models'
-import { Donation, Donor } from './models/donations';
+import { Donation, Donor, RecurringDonation, standing_order } from './models/donations';
 
 
 export interface PaginatedResponse<T> {
@@ -135,6 +135,8 @@ export type InterviewSlotsResponse  = ApiResponse<PaginatedResponse<InterviewSlo
 
 export type donorResponse = ApiResponse<Donor>
 export type donationsResponse = ApiResponse<Donation>
+export type standing_orderResponse = ApiResponse<standing_order>
+export type standing_order_activeResponse = ApiResponse<RecurringDonation>
 
 export type{ContentAnalytics,ContentCategory,ContentItem,ContentMetadata,ContentSearchFilters,ContentSearchResult,ContentStatus,ContentType, Cohort,CohortEvent,AcceleratorApplication,InterviewSlot} from './models'
 export {ApplicationStatus}from './models'
