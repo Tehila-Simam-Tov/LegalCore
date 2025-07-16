@@ -4,8 +4,6 @@ import { ContentItem, ContentCategory, ContentStatus, ContentType } from '@base-
 //import {supabase} from './supabaseClient'
 
 
-// import { ContentItem } from '@base-project/shared';
-import { DatabaseService } from './database'; //
 const supabase = createClient(
   process.env.SUPABASE_URL!,
   process.env.SUPABASE_ANON_KEY!
@@ -104,7 +102,7 @@ export const getContentById = async (id: string): Promise<ContentItem | null> =>
   return mapDbToContentItem(data);
 };
 
-// // ➕ יצירה
+// ➕ יצירה
 export const createContent = async (
   content: Omit<ContentItem, 'id' | 'createdat' | 'updatedat'>
 ): Promise<ContentItem> => {
@@ -120,11 +118,6 @@ export const createContent = async (
 
   return mapDbToContentItem(data);
 };
-// export const createContent = async (
-//   content: Omit<ContentItem, 'id'>
-// ): Promise<ContentItem> => {
-//   return await DatabaseService.createContentItem(content);
-// };
 
 // ✏️ עדכון
 export const updateContent = async (

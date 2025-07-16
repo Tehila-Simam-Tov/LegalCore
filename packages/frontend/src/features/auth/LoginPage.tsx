@@ -3,6 +3,9 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import GoogleSignInButton from '../../components/Button/GoogleSignInButton';
 import DoneIcon from '@mui/icons-material/Done';
+import { FaEye, FaEyeSlash } from 'react-icons/fa'; // וודאי שזו השורה!
+
+
 
 function LoginPage() {
   const [username, setUsername] = useState(''); // Not currently in use
@@ -14,6 +17,7 @@ function LoginPage() {
   const [blockedFor, setBlockedFor] = useState<number | null>(null); // Seconds until block ends
   const [blockedEmail, setBlockedEmail] = useState<string | null>(null); // Blocked email for timer display
   const [attemptsLeft, setAttemptsLeft] = useState<number | null>(null); // Number of attempts left
+  const [showPassword, setShowPassword] = useState(false); // <--- הוספה זו: סטייט לשליטה בהצגת הסיסמה
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   const navigate = useNavigate();
@@ -58,6 +62,12 @@ function LoginPage() {
     console.log("Login successful! Navigating to home.");
     navigate('/'); // Navigate to home page after successful login
   };
+
+  // פונקציה זו משנה את הסטייט showPassword בין true ל-false בכל לחיצה
+  const togglePasswordVisibility = () => { // <--- הוספה זו
+    setShowPassword(!showPassword);
+  };
+
 
   // Submit form to server
   const handleSubmit = async (e: React.FormEvent) => {
@@ -123,6 +133,12 @@ function LoginPage() {
     }
   };
 
+
+
+
+
+
+
   return (
     // Responsive page structure
     <div className="min-h-screen flex flex-col items-center bg-background px-4 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-8 sm:pb-12">
@@ -159,17 +175,44 @@ function LoginPage() {
             />
           </div>
 
+     {/* **התחלת קטע קוד הסיסמה המעודכן** */}
           <div>
             <label htmlFor="password" className="block text-sm font-medium mb-1 sm:mb-2">Password</label>
-            <input
-              id="password"
-              type="password"
-              required
-              className="w-full px-3 py-2 sm:px-4 sm:py-3 bg-background border border-border rounded-md text-foreground placeholder-muted-foreground focus:ring-2 focus:ring-primary focus:border-transparent text-base sm:text-lg"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+            {/* עוטף את שדה הסיסמה ואת כפתור העין כדי למקם את הכפתור בתוכו */}
+            <div style={{ position: 'relative' }}>
+              <input
+                id="password"
+                // <--- שינוי חשוב כאן: סוג האינפוט תלוי בסטייט showPassword
+                type={showPassword ? 'text' : 'password'} 
+                required
+                // <--- הוספת padding-right (pr-10) כדי לפנות מקום לאייקון העין
+                className="w-full pr-10 px-3 py-2 sm:px-4 sm:py-3 bg-background border border-border rounded-md text-foreground placeholder-muted-foreground focus:ring-2 focus:ring-primary focus:border-transparent text-base sm:text-lg"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              {/* <--- כפתור/אייקון העין החדש */}
+              <button
+                type="button" // חשוב: type="button" כדי למנוע שליחת טופס בלחיצה על הכפתור
+                onClick={togglePasswordVisibility} // מפעיל את פונקציית החשיפה/הסתרה
+                style={{
+                  position: 'absolute', // מיקום אבסולוטי בתוך ה-div העוטף
+                  right: '10px',        // 10px מהקצה הימני
+                  top: '50%',           // 50% מהחלק העליון
+                  transform: 'translateY(-50%)', // ממקם במדויק באמצע אנכית
+                  background: 'none',   // ללא רקע
+                  border: 'none',       // ללא גבול
+                  cursor: 'pointer',    // סמן עכבר כ-pointer בלחיצה
+                  padding: '0'          // ללא ריפוד פנימי
+                }}
+                aria-label={showPassword ? 'Hide password' : 'Show password'} // חשוב לנגישות
+              >
+                {/* הצגת אייקון עין פתוחה או סגורה בהתאם לסטייט showPassword */}
+                {showPassword ? <FaEyeSlash /> : <FaEye />}
+                {/* אם אין לך react-icons, תוכלי להשתמש בטקסט פשוט: */}
+                {/* {showPassword ? 'Hide' : 'Show'} */}
+              </button>
+            </div>
             <button
               type="button"
               onClick={() => navigate('/reset-password')} // Navigate to reset password page
@@ -178,6 +221,7 @@ function LoginPage() {
               Forgot password?
             </button>
           </div>
+          {/* **סוף קטע קוד הסיסמה המעודכן** */}
 
 
           {/* Sign in button */}

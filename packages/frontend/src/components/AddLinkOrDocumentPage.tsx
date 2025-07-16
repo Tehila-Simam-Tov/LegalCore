@@ -13,44 +13,16 @@ import { Input } from "../components/UI/Input/input";
 import { Button } from "../components/UI/Button/button";
 import { ChevronLeft } from "lucide-react";
 
-const categoryOptions = [
-  { id: 1, name: "Research Papers" },
-  { id: 2, name: "Industry News" },
-  { id: 3, name: "Case Studies" },
-  { id: 4, name: "Toolkits & Guides" },
-  { id: 5, name: "Webinars" },
-];
-
-const typeid = 2; // קובץ או קישור
-
-const statusOptions = [
-  { id: 1, name: "Draft" },
-  { id: 2, name: "Published" },
-  { id: 3, name: "Archived" },
-];
-
 type FormValues = {
   title: string;
   description: string;
-  categoryid: number;
-  statusid: number;
-  authorid: string;
-  externalurl?: string;
-  downloadurl?: string;
-  attachmenturls?: FileList;
-  thumbnailurl?: string;
-  tags: string;
+  link?: string;
+  document?: FileList;
 };
 
 export const AddLinkOrDocumentPage: React.FC = () => {
   const navigate = useNavigate();
-  const form = useForm<FormValues>({
-    defaultValues: {
-      categoryid: 1,
-      statusid: 1,
-    },
-  });
-
+  const form = useForm<FormValues>();
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
@@ -64,18 +36,13 @@ export const AddLinkOrDocumentPage: React.FC = () => {
       const formData = new FormData();
       formData.append("title", data.title);
       formData.append("description", data.description);
-      formData.append("categoryid", String(data.categoryid));
-      formData.append("typeid", String(typeid));
-      formData.append("statusid", String(data.statusid));
-      formData.append("authorid", data.authorid);
-      formData.append("tags", data.tags);
-      if (data.externalurl) formData.append("externalurl", data.externalurl);
-      if (data.downloadurl) formData.append("downloadurl", data.downloadurl);
-      if (data.thumbnailurl) formData.append("thumbnailurl", data.thumbnailurl);
-      if (data.attachmenturls && data.attachmenturls.length > 0) {
-        Array.from(data.attachmenturls).forEach((file) => {
-          formData.append("attachmenturls", file);
-        });
+
+      if (data.link) {
+        formData.append("link", data.link);
+      }
+
+      if (data.document && data.document.length > 0) {
+        formData.append("document", data.document[0]);
       }
 
       const response = await fetch("/api/content/upload", {
@@ -94,42 +61,6 @@ export const AddLinkOrDocumentPage: React.FC = () => {
     }
   };
 
-  const renderSelect = (
-    name: keyof FormValues,
-    label: string,
-    options: { id: number; name: string }[]
-  ) => (
-    <FormField
-      control={form.control}
-      name={name}
-      rules={{ required: `${label} is required` }}
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel>{label}</FormLabel>
-          <FormControl>
-            <select
-              {...field}
-              value={typeof field.value === "string" || typeof field.value === "number" ? field.value : ""}
-              className="w-full p-2 rounded bg-white/10 text-white border border-input focus:outline-none focus:ring-2 focus:ring-primary appearance-none"
-              style={{ color: "white" }}
-            >
-              {options.map((option) => (
-                <option
-                  key={option.id}
-                  value={option.id}
-                  style={{ color: "black", backgroundColor: "white" }}
-                >
-                  {option.name}
-                </option>
-              ))}
-            </select>
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  );
-
   return (
     <Form {...form}>
       <form
@@ -138,6 +69,10 @@ export const AddLinkOrDocumentPage: React.FC = () => {
       >
         <div className="flex justify-between items-center">
           <h1 className="text-2xl font-semibold mb-4">Add Link / Document</h1>
+          <Button variant="outline" size="sm" onClick={() => navigate(-1)}>
+            <ChevronLeft className="w-5 h-5 mr-2" />
+            Back
+          </Button>
         </div>
 
         <FormField
@@ -175,30 +110,12 @@ export const AddLinkOrDocumentPage: React.FC = () => {
           )}
         />
 
-        {renderSelect("categoryid", "Category", categoryOptions)}
-        {renderSelect("statusid", "Status", statusOptions)}
-
         <FormField
           control={form.control}
-          name="authorid"
-          rules={{ required: "Author ID is required" }}
+          name="link"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Author ID</FormLabel>
-              <FormControl>
-                <Input placeholder="Enter author ID" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="externalurl"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>External URL (optional)</FormLabel>
+              <FormLabel>Link (optional)</FormLabel>
               <FormControl>
                 <Input placeholder="https://..." {...field} />
               </FormControl>
@@ -208,56 +125,16 @@ export const AddLinkOrDocumentPage: React.FC = () => {
 
         <FormField
           control={form.control}
-          name="downloadurl"
+          name="document"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Download URL (optional)</FormLabel>
-              <FormControl>
-                <Input placeholder="https://.../file.pdf" {...field} />
-              </FormControl>
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="attachmenturls"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Upload Attachments</FormLabel>
+              <FormLabel>Upload Document (optional)</FormLabel>
               <FormControl>
                 <input
                   type="file"
-                  multiple
                   onChange={(e) => field.onChange(e.target.files)}
                   className="text-white"
                 />
-              </FormControl>
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="thumbnailurl"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Thumbnail URL</FormLabel>
-              <FormControl>
-                <Input placeholder="https://example.com/image.jpg" {...field} />
-              </FormControl>
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="tags"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Tags (comma separated)</FormLabel>
-              <FormControl>
-                <Input placeholder="AI, Capital Markets, Tech" {...field} />
               </FormControl>
             </FormItem>
           )}
