@@ -9,7 +9,7 @@ import PillarSection from "../components/PillarSection";
 import SectionDivider from "../components/SectionDivider";
 import { Toaster } from "../components/UI/toaster";
 import { Toaster as Sonner } from "../components/UI/sonner";
-import PayPalTestPage from "./payPalButton";
+// import PayPalTestPage from "./payPalButton";
 
 const Home = () => {
   return (
