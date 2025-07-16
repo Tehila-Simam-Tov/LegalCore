@@ -52,10 +52,14 @@ import DynamicContributeFormPage from '../pages/Contribute/DynamicContributeForm
 import ContributeLanding from '../pages/Contribute/ContributeLanding';
 */
 
-
 import ProfilesPage from '../features/profile/ProfilesPage';
 
 
+import Accelerator from '../components/Accelerator';
+import DonorDashboard from '../components/DonorDashboard';
+
+// כאן אמור להיות המשתמש מהקונטקסט/סטייט, כרגע דוגמה:
+const user = { role: 'admin' };
 export default function AppRoutes() {
   return (
     <>
@@ -67,7 +71,7 @@ export default function AppRoutes() {
         {/* <Route path="/contact" element={<LoginPage/>} /> */}
         <Route path="/treaty" element={<ATJTreaty />} />
         <Route path="/" element={<App />} />
-<Route path='/accelerator'  element={<Acclerator/>}></Route>
+<Route path='/accelerator'  element={<Accelerator/>}></Route>
 // Pass an empty array or the correct meetings data as a prop
 <Route path='/zoom' element={<MeetingComponent  />}></Route>
         <Route path="/signup" element={<SignupForm />} />
@@ -108,6 +112,3 @@ export default function AppRoutes() {
     </>
   );
 }
-
-
-

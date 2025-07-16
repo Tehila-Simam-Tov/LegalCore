@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { registerUser, loginUser, resetPassword,userService } from '../services/user.service';
 import { UserResponse } from '@supabase/supabase-js';
 import { User } from '@base-project/shared';
+import { supabase } from '../services/supabaseClient';
 
 export async function register(req: Request, res: Response) {
   const { username, email, password } = req.body;
@@ -125,3 +126,20 @@ export async function listUsers(req: Request, res: Response){
       })
     }
   }
+
+
+  export async function getUserRoleController(req: Request, res: Response) {
+  const { email } = req.params;
+
+  const { data, error } = await supabase
+    .from('users')
+    .select('role')
+    .eq('email', email)
+    .single();
+
+  if (error || !data) {
+    return res.status(404).json({ error: 'Role not found' });
+  }
+
+  return res.json({ role: data.role });
+}
