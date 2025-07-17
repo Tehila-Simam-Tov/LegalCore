@@ -35,7 +35,7 @@ const HeroSection = () => {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-1 gap-4 mt-6 max-w-xs xs:max-w-md sm:max-w-2xl mx-auto w-full flex-wrap min-w-0">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-6 max-w-xs xs:max-w-md sm:max-w-2xl mx-auto w-full flex-wrap min-w-0">
           <div className="text-center min-w-0">
             <div className="font-bold text-primary mb-2 text-base xs:text-lg sm:text-xl" style={{fontSize:'clamp(1rem,2vw,1.5rem)'}}>
               50+
