@@ -1,17 +1,21 @@
 import React, { useState } from 'react';
 import { AddParticipantsForm } from '../features/accelerator/AddParticipantsForm';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus, faMinus } from '@fortawesome/free-solid-svg-icons';
+import { faPlus  } from '@fortawesome/free-solid-svg-icons';
 import {Button} from '../components/UI/Button/button'
+import GroupIcon from '@mui/icons-material/Group';
+import {PencilLine} from 'lucide-react'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../components/UI/tooltip";
+
 import { Cohort } from '@base-project/shared';
 import { CreateCohortForm } from '../features/accelerator/CreateCohortForm';
-
+import '../features/event/EventModal.css'
 
 import CohortList from '../components/CohortList';
 
 
 
-const Accelerator = () => {
+const AcceleratorOptions = () => {
     const [cohorts, setCohorts] = useState<Cohort[]>([]);
     const [cohortsLoading, setCohortsLoading] = useState(true);
     const [cohortsError, setCohortsError] = useState<string | null>(null);
@@ -51,48 +55,71 @@ const Accelerator = () => {
     }
     return (
         <>
-        <main className="flex-1 pt-32 pb-1 px-6 container mx-auto"></main>
-        <div>
-                
-            {isCohortFormOpen ? 
-            <Button variant="default" size="default" onClick={toggleCohortForm}>
-                <FontAwesomeIcon icon={faMinus} /> close cohort form
-            </Button> : 
-            <Button onClick={toggleCohortForm}>
-                <FontAwesomeIcon icon={faPlus} /> create cohort
-            </Button>
-            }
+        <main className="flex-1 pb-1 px-6 container mx-auto">
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-end' }}>
+            {/* create cohort button */}
+            <TooltipProvider>
+                <div  style={{alignSelf: 'flex-end'}} >
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                        <Button onClick={toggleCohortForm}>
+                            <FontAwesomeIcon icon={faPlus} /> 
+                        </Button>
+                        </TooltipTrigger>
+                        <TooltipContent
+                            side="bottom"
+                            sideOffset={6}
+                            className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
+                        >
+                           create cohort
+                        </TooltipContent>
+                    </Tooltip>
+                </div>
+            </TooltipProvider>
 
-            {isParticipantsFormOpen ? 
-            <Button variant="default" size="default" onClick={toggleAddParticipantsForm}>
-                <FontAwesomeIcon icon={faMinus} /> close add participants form
-            </Button> : 
-            <Button onClick={toggleAddParticipantsForm}>
-                <FontAwesomeIcon icon={faPlus} /> add participants to cohort
-            </Button>
-            }
+            {/* add participants to cohort button */}
+            <TooltipProvider>
+                <div  style={{alignSelf: 'flex-end'}} >
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                        <Button onClick={toggleAddParticipantsForm}>
+                            <GroupIcon /> 
+                        </Button>
+                        </TooltipTrigger>
+                        <TooltipContent
+                            side="bottom"
+                            sideOffset={6}
+                            className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
+                        >
+                           add participants to cohort
+                        </TooltipContent>
+                    </Tooltip>
+                </div>
+            </TooltipProvider>
 
-            {isCohortFormOpen && <CreateCohortForm onSuccess={setCreatedCohort}  />} {/* show the form if isCohortFormOpen*/}
+            {/* edit cohorts button */}
+            <TooltipProvider>
+                <div  style={{alignSelf: 'flex-end'}} >
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                        <Button onClick={() => setCohortModalOpen(true)}>
+                            <PencilLine /> 
+                        </Button>
+                        </TooltipTrigger>
+                        <TooltipContent
+                            side="bottom"
+                            sideOffset={6}
+                            className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
+                        >
+                           edit cohorts
+                        </TooltipContent>
+                    </Tooltip>
+                </div>
+            </TooltipProvider>
 
-            {isParticipantsFormOpen && <AddParticipantsForm  />} {/* show the form if isParticipantFormOpen*/}
+            {isCohortFormOpen && <CreateCohortForm onSuccess={setCreatedCohort} onClose={toggleCohortForm}  />} {/* show the form if isCohortFormOpen*/}
 
-     {/* Lucide Pencil-Line Button Modal Trigger - right side, vertically centered */}
-     <button
-         className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none border border-input bg-background hover:bg-accent hover:text-accent-foreground h-16 rounded-md px-6"
-         style={{
-             position: 'fixed',
-             top: '50%',
-             right: 32,
-             transform: 'translateY(-50%)',
-             zIndex: 1100,
-             cursor: 'pointer',
-         }}
-         onClick={() => setCohortModalOpen(true)}
-         aria-label="Update Cohorts"
-         data-state="closed"
-     >
-         <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-pencil-line text-white" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"></path><path d="m15 5 3 3"></path></svg>
-     </button>
+            {isParticipantsFormOpen && <AddParticipantsForm onClose={toggleAddParticipantsForm} />} {/* show the form if isParticipantFormOpen*/}
 
      {/* Cohort Modal */}
      {isCohortModalOpen && (
@@ -134,8 +161,9 @@ const Accelerator = () => {
          </div>
      )}
      </div>
+     </main>
         </>
     );
 };
 
-export default Accelerator;
+export default AcceleratorOptions;

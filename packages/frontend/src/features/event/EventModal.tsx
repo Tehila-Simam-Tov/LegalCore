@@ -34,6 +34,9 @@ const EventModal: React.FC<EventModalProps> = ({  isOpen, onClose }) => {
     if (!isOpen) return null;
 
     return (
+        <>
+        {!loading&&
+                    <>
         <div className="modal-overlay">
             <div className="modal-content">
 
@@ -60,7 +63,8 @@ const EventModal: React.FC<EventModalProps> = ({  isOpen, onClose }) => {
                     </div>
                 </TooltipProvider>
 
-                                <div className='cohort-content'>
+                
+                <div className='cohort-content'>
                     <h2 >Recent Events From The Last Month For Cohort:</h2>
                     <p>{cohort?.name}</p>
                     <p>About: {cohort?.description}</p>
@@ -75,9 +79,11 @@ const EventModal: React.FC<EventModalProps> = ({  isOpen, onClose }) => {
                         <p className='cohort-content'>This Cohort Didn't Have Events In The Last Month</p>
                     )}
                 </ul>
-            </div>
+               
+            </div> 
             
         </div>
+         </>}</>
     );
 };
 

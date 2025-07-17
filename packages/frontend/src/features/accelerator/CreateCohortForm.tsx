@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Cohort } from '@base-project/shared';
 import { useCreateCohort } from '../../hooks/useCohort';
-import { Button } from "../../components/UI/Button/button";
+import {Button} from '../../components/UI/Button/button'
+import {X } from "lucide-react"; 
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../../components/UI/tooltip";
 
 type FormValues = {
   name: string;
@@ -14,9 +16,10 @@ type FormValues = {
 
 type Props = {
   onSuccess: (cohort: Cohort) => void;
+  onClose:()=>void;
 };
 
-export const CreateCohortForm: React.FC<Props> = ({ onSuccess }) => {
+export const CreateCohortForm: React.FC<Props> = ({ onSuccess, onClose }) => {
   const { register, watch, handleSubmit, formState: { errors }, reset } = useForm<FormValues>({
     defaultValues: {
       name: '',
@@ -58,10 +61,32 @@ export const CreateCohortForm: React.FC<Props> = ({ onSuccess }) => {
   };
 
   return (
-  <div className="bg-card border border-border rounded-3xl p-8 mx-auto" style={{ maxWidth: '50%', padding: '2rem' }}>
+  <div  className="modal-overlay" >
+    <div className="bg-card border border-border rounded-3xl p-8 mx-auto" style={{maxWidth: '50%', padding: '2rem'}}>
+    <TooltipProvider>
+        <div  style={{alignSelf: 'flex-end'}} >
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={onClose}
+                    >
+                        <X className="w-5 h-5 text-white" />
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent
+                    side="bottom"
+                    sideOffset={6}
+                    className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
+                >
+                    close
+                </TooltipContent>
+            </Tooltip>
+        </div>
+    </TooltipProvider>
     <h2 className="text-center mb-6">Create New Cohort</h2>
-
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate style={{borderColor:'pink'}}>
         
         <label className="flex flex-col mb-4">
           *Cohort Name
@@ -136,6 +161,7 @@ export const CreateCohortForm: React.FC<Props> = ({ onSuccess }) => {
         {error && <div className="text-red-500 mt-4">{error}</div>}
         {data && <div className="text-green-500 mt-4">Cohort created successfully!</div>}
       </form>
+    </div>
     </div>
   );
 };
