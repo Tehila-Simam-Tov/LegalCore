@@ -6,6 +6,7 @@ import axios from 'axios';
 import { Meeting, useEvents } from '../contexts/EventContext';
 import { FaPlayCircle, FaVideo, FaCalendarAlt } from 'react-icons/fa';
 import EventModal from '../features/event/EventModal';
+import AcceleratorOptions from '../pages/accelerator'
 export function isEventUpcoming(startTime: string): boolean {
     const now = new Date(); // עכשיו, לפי הדפדפן
     const eventStart = new Date(startTime); // זמן התחלת האירוע
@@ -99,6 +100,8 @@ const Accelerator = () => {
         return () => clearTimeout(timerId);
     }, []);
     return (
+        <>
+        <AcceleratorOptions/>
         <div style={containerStyle}>
             <div style={cardStyle}>
                 {currentMeeting ? (
@@ -148,6 +151,7 @@ const Accelerator = () => {
                 <EventModal isOpen={isModalOpen} onClose={() => setModalOpen(false)} />
             )}
         </div>
+        </>
     );
 };
 export default Accelerator;
