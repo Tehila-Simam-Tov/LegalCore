@@ -382,9 +382,15 @@ function MeetingComponent() {
   const navigate = useNavigate();
 
   const getNextMeeting = () => {
-    setCurrentIndex((prevIndex) => prevIndex + 1);
-    setCurrentMeeting(allEvents[currentIndex + 1]);
-  }
+    setCurrentIndex((prevIndex) => {
+      const nextIndex = prevIndex + 1;
+      if (nextIndex < allEvents.length) {
+        setCurrentMeeting(allEvents[nextIndex]);
+        return nextIndex;
+      }
+      return prevIndex; // לא מעדכן אם אין עוד פגישות
+    });
+  };
 
   useEffect(() => {
     const checkMeetingTime = () => {
@@ -402,7 +408,7 @@ function MeetingComponent() {
 
   return (
     <>
-    <TooltipProvider>
+      <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -436,58 +442,58 @@ function MeetingComponent() {
         </Tooltip>
       </TooltipProvider>
 
-    <div style={styles.container}>
-      
-      <div style={styles.headerContainer}>
-        <div style={{ ...styles.headerContainer, border: 'none', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-          <h1 style={{ ...styles.title, display: 'flex', alignItems: 'center', fontFamily: 'class="text-3xl font-bold text-primary mb-4"' }}>
-            <PinkCircle />
-            JustLaw Global Jusricetech Accelerator
-          </h1>
-        </div>
-        <h3 style={styles.subtitle}>Empowering the next generation of Jusricetech innovators through mentorship, collaboration,</h3>
-        <h3 style={styles.subtitle}>and cutting-edge resources.</h3>
+      <div style={styles.container}>
 
-        <div style={{ ...styles.headerContainer, border: 'none', display: 'flex', justifyContent: 'center' }}>
-          <Button
-            variant="ghost"
-            className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground hover:bg-primary/90 h-11 rounded-md px-8 w-full"
-            onClick={getNextMeeting}
-            style={{ border: 'none', borderRadius: '20px', width: '50%', display: 'flex', justifyContent: 'center', fontFamily: 'class="text-3xl font-bold text-primary mb-4"' }}
-          >
-            <FaRocketIcon style={{ marginRight: '8px' }} /> {/* Icon */}
-            Apply to the Next Cohort
-          </Button>
+        <div style={styles.headerContainer}>
+          <div style={{ ...styles.headerContainer, border: 'none', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+            <h1 style={{ ...styles.title, display: 'flex', alignItems: 'center', fontFamily: 'class="text-3xl font-bold text-primary mb-4"' }}>
+              <PinkCircle />
+              JustLaw Global Jusricetech Accelerator
+            </h1>
+          </div>
+          <h3 style={styles.subtitle}>Empowering the next generation of Jusricetech innovators through mentorship, collaboration,</h3>
+          <h3 style={styles.subtitle}>and cutting-edge resources.</h3>
+
+          <div style={{ ...styles.headerContainer, border: 'none', display: 'flex', justifyContent: 'center' }}>
+            <Button
+              variant="ghost"
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground hover:bg-primary/90 h-11 rounded-md px-8 w-full"
+              onClick={getNextMeeting}
+              style={{ border: 'none', borderRadius: '20px', width: '50%', display: 'flex', justifyContent: 'center', fontFamily: 'class="text-3xl font-bold text-primary mb-4"' }}
+            >
+              <FaRocketIcon style={{ marginRight: '8px' }} /> {/* Icon */}
+              Apply to the Next Cohort
+            </Button>
+          </div>
         </div>
+
+        {hasMeeting ? (
+          <div style={styles.card}>
+            {/* <h2 style={styles.meetingHeader}>Next Meeting</h2> */}
+            {currentMeeting?.title && <p style={{ margin: '5px 0' }}><strong>Title:</strong> {currentMeeting.title}</p>}
+            {currentMeeting?.start_time && <p style={{ margin: '10px 0' }}><strong>:stopwatch: Start:</strong> {formatDate(currentMeeting?.start_time)}</p>}
+            {currentMeeting?.end_time && <p style={{ margin: '10px 0' }}><strong>:stopwatch: End:</strong> {formatDate(currentMeeting.end_time)}</p>}
+            {currentMeeting?.description && <p style={{ margin: '5px 0' }}><strong>Description:</strong> {currentMeeting.description}</p>}
+            {currentMeeting?.zoom_join_url && (
+              <div style={{ ...styles.headerContainer, border: 'none', display: 'flex', justifyContent: 'center' }}>
+                <Button
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground hover:bg-primary/90 h-11 rounded-md px-8 w-full"
+                  onClick={() => window.open(currentMeeting.zoom_join_url, '_blank')}
+                  variant="ghost"
+                  disabled={!isButtonEnabled}
+                  style={{ border: 'none', borderRadius: '20px', width: '50%', display: 'flex', justifyContent: 'center' }}
+                >
+                  <FaDoorOpenIcon style={{ color: 'white' }} /> Enter Live Meeting
+                </Button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div style={styles.card}>
+            <h2 style={styles.meetingHeader}>You have no more meetings for today</h2>
+          </div>
+        )}
       </div>
-
-      {hasMeeting ? (
-        <div style={styles.card}>
-          <h2 style={styles.meetingHeader}>Next Meeting</h2>
-          {currentMeeting?.title && <p style={{ margin: '5px 0' }}><strong>Title:</strong> {currentMeeting.title}</p>}
-          {currentMeeting?.start_time && <p style={{ margin: '10px 0' }}><strong>:stopwatch: Start:</strong> {formatDate(currentMeeting?.start_time)}</p>}
-          {currentMeeting?.end_time && <p style={{ margin: '10px 0' }}><strong>:stopwatch: End:</strong> {formatDate(currentMeeting.end_time)}</p>}
-          {currentMeeting?.description && <p style={{ margin: '5px 0' }}><strong>Description:</strong> {currentMeeting.description}</p>}
-          {currentMeeting?.zoom_join_url && (
-            <div style={{ ...styles.headerContainer, border: 'none', display: 'flex', justifyContent: 'center' }}>
-              <Button
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground hover:bg-primary/90 h-11 rounded-md px-8 w-full"
-                onClick={() => window.open(currentMeeting.zoom_join_url, '_blank')}
-                variant="ghost"
-                disabled={!isButtonEnabled}
-                style={{ border: 'none', borderRadius: '20px', width: '50%', display: 'flex', justifyContent: 'center' }}
-              >
-                <FaDoorOpenIcon style={{ color: 'white' }} /> Enter Live Meeting
-              </Button>
-            </div>
-          )}
-        </div>
-      ) : (
-        <div style={styles.card}>
-          <h2 style={styles.meetingHeader}>You have no more meetings for today</h2>
-        </div>
-      )}
-    </div>
     </>
   );
 }
@@ -518,7 +524,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     justifyContent: 'center',
   },
   headerContainer: {
-    width: '90%',
+    width: '80%',
     margin: '20px auto',
     textAlign: 'left',
     padding: '20px',
@@ -529,7 +535,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     color: '#FFFFFF',
     border: '2px solid hsl(var(--primary))',
     borderRadius: '8px',
-    width: '90%',
+    width: '80%',
     margin: '20px auto',
     padding: '1.5rem',
     boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',

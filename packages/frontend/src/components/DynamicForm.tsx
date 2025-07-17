@@ -224,7 +224,7 @@ const DynamicForm: React.FC<Props> = ({ fields, formType }) => {
           />
         ))}
         <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? "שולח..." : "שלח"}
+          {isSubmitting ? "Sending..." : "Send"}
         </Button>
       </form>
     </Form>

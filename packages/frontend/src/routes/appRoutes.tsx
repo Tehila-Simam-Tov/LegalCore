@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import App from '../App';
@@ -54,7 +55,7 @@ import ContributeLanding from '../pages/Contribute/ContributeLanding';
 
 import ProfilesPage from '../features/profile/ProfilesPage';
 
-
+// import DonationPage from '../pages/DonationPage'; // ייבוא רכיב תרומה
 import Accelerator from '../components/Accelerator';
 import DonorDashboard from '../components/DonorDashboard';
 
@@ -107,6 +108,7 @@ export default function AppRoutes() {
         <Route path="/add-link-or-document" element={<AddLinkOrDocumentPage />} />
         <Route path='/stakeholders-directory' element={<ProfilesPage />} />
         <Route path='/create-profile' element={<MainFormCeateProfile />} />
+              {/* <Route path="/donation-page" element={<DonationPage />} /> */}
       </Routes>
       <Footer />
     </>
