@@ -1,261 +1,208 @@
-// import React, { useEffect, useState } from "react";
-// import { useParams, useNavigate } from "react-router-dom";
-// import { useForm } from "react-hook-form";
-// import {
-//   Form,
-//   FormItem,
-//   FormLabel,
-//   FormControl,
-//   FormMessage,
-//   FormField,
-// } from "../components/UI/Forms/forms";
-// import { Input } from "../components/UI/Input/input";
-// import { Button } from "../components/UI/Button/button";
-// import { getAllContent, updateContent } from "../services/contentServise";
+import React, { useEffect, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { ContentItem } from '@base-project/shared';
+import { getAllContent, updateContent } from '../services/contentServise';
+import { Button } from '../components/UI/Button/button';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '../components/UI/tooltip';
 
-// export enum ContentCategory {
-//   RESEARCH_PAPERS = "research_papers",
-//   INDUSTRY_NEWS = "industry_news",
-//   CASE_STUDIES = "case_studies",
-//   TOOLKITS_GUIDES = "toolkits_guides",
-//   WEBINARS = "webinars",
-// }
+const LoadingDots: React.FC = () => {
+  return (
+    <div className="flex justify-center items-center gap-3 py-10">
+      {[0, 1, 2].map((i) => (
+        <span key={i} className="dot" style={{ animationDelay: `${i * 0.3}s` }} />
+      ))}
+      <style>{`
+        .dot {
+          width: 12px;
+          height: 12px;
+          background-color: white;
+          border-radius: 50%;
+          transform: scale(1);
+          animation: pulseScale 1.2s infinite ease-in-out;
+        }
+        @keyframes pulseScale {
+          0%, 100% {
+            transform: scale(0.8);
+            opacity: 0.3;
+          }
+          50% {
+            transform: scale(1.8);
+            opacity: 1;
+          }
+        }
+      `}</style>
+    </div>
+  );
+};
 
-// export enum ContentStatus {
-//   DRAFT = "draft",
-//   PUBLISHED = "published",
-//   ARCHIVED = "archived",
-// }
+const EditArticlePage: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState<ContentItem | null>(null);
+  const [error, setError] = useState('');
 
-// export enum ContentType {
-//   ARTICLE = "article",
-//   LINK = "link",
-//   DOCUMENT = "document",
-//   VIDEO = "video",
-//   WEBINAR = "webinar",
-// }
+  useEffect(() => {
+    const fetchArticle = async () => {
+      try {
+        const all = await getAllContent();
+        const found = all.find((item) => item.id === id);
+        if (found) {
+          setFormData({
+            ...found,
+            tags: Array.isArray(found.tags) ? found.tags : [],
+            attachmenturls: Array.isArray(found.attachmenturls) ? found.attachmenturls : [],
+            metadata: found.metadata || {}, // הגנה למטאדאטה
+          });
+        } else {
+          setError('Article not found');
+        }
+      } catch {
+        setError('Error loading article');
+      }
+    };
 
-// type FormValues = {
-//   title: string;
-//   description: string;
-//   category: ContentCategory;
-//   type: ContentType;
-//   status: ContentStatus;
-//   tags: string;
-//   language: string;
-// };
+    fetchArticle();
+  }, [id]);
 
-// const LoadingDots: React.FC = () => {
-//   return (
-//     <div className="flex justify-center items-center gap-3 py-10">
-//       {[0, 1, 2].map((i) => (
-//         <span
-//           key={i}
-//           className="dot"
-//           style={{ animationDelay: `${i * 0.3}s` }}
-//         />
-//       ))}
-//       <style>{`
-//         .dot {
-//           width: 12px;
-//           height: 12px;
-//           background-color: white;
-//           border-radius: 50%;
-//           transform: scale(1);
-//           animation: pulseScale 1.2s infinite ease-in-out;
-//         }
-//         @keyframes pulseScale {
-//           0%, 100% {
-//             transform: scale(0.8);
-//             opacity: 0.3;
-//           }
-//           50% {
-//             transform: scale(1.8);
-//             opacity: 1;
-//           }
-//         }
-//       `}</style>
-//     </div>
-//   );
-// };
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    if (!formData) return;
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+  };
 
-// export const EditArticlePage: React.FC = () => {
-//   const { id } = useParams<{ id: string }>();
-//   const navigate = useNavigate();
-//   const form = useForm<FormValues>();
+  const handleSubmit = async () => {
+    if (!formData) return;
+    const result = await updateContent(formData.id, formData);
+    if (result) {
+      alert('Updated successfully!');
+      navigate(`/article/${formData.id}`);
+    } else {
+      alert('Update failed');
+    }
+  };
 
-//   const [loading, setLoading] = useState(true);
-//   const [serverError, setServerError] = useState<string | null>(null);
+  if (error) {
+    return <div className="text-center text-destructive py-10">{error}</div>;
+  }
 
-//   useEffect(() => {
-//     if (!id) return;
+  if (!formData) {
+    return <LoadingDots />;
+  }
 
-//     const fetchArticle = async () => {
-//       try {
-//         const allItems = await getAllContent();
-//         const item = allItems.find((c) => c.id === id);
-//         if (!item) {
-//           setServerError("Article not found");
-//           setLoading(false);
-//           return;
-//         }
+  return (
+    <div className="min-h-screen bg-card/80 text-white px-6 py-10">
+      <div className="max-w-4xl mx-auto space-y-4">
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" onClick={() => navigate(-1)} className="mb-6 px-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} className="text-white">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 12H5" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M11 18l-6-6 6-6" />
+                </svg>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={6} className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md">
+              Back
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
 
-//         form.setValue("title", item.title);
-//         form.setValue("description", item.description);
-//         form.setValue("category", item.category);
-//         form.setValue("type", item.type);
-//         form.setValue("status", item.status);
-//         form.setValue("tags", item.tags.join(", "));
-//         form.setValue("language", item.metadata.language);
-//       } catch {
-//         setServerError("Error loading article");
-//       } finally {
-//         setLoading(false);
-//       }
-//     };
+        <h1 className="text-3xl font-bold text-primary mb-4">Edit Content</h1>
 
-//     fetchArticle();
-//   }, [id, form]);
+        {/* טופס שדות */}
+        {[
+          { label: 'Title', name: 'title', placeholder: 'Enter title', type: 'input' },
+          { label: 'Description', name: 'description', placeholder: 'Enter description', type: 'textarea' },
+          { label: 'Content', name: 'content', placeholder: 'Enter full content', type: 'textarea' },
+          { label: 'Author ID', name: 'authorid', placeholder: 'Enter author ID', type: 'input' },
+          { label: 'External URL', name: 'externalurl', placeholder: 'Enter external URL', type: 'input' },
+          { label: 'Language (metadata)', name: 'metadata.language', placeholder: 'e.g. en / he', type: 'input' },
+        ].map((field) => (
+          <label key={field.name} className="block font-medium text-white">
+            {field.label}:
+            {field.type === 'textarea' ? (
+              <textarea
+                name={field.name}
+                value={field.name === 'metadata.language'
+                  ? formData.metadata?.language || ''
+                  : (formData as any)[field.name] || ''}
+                onChange={(e) =>
+                  field.name === 'metadata.language'
+                    ? setFormData({
+                        ...formData,
+                        metadata: { ...formData.metadata, language: e.target.value },
+                      })
+                    : setFormData({ ...formData, [field.name]: e.target.value })
+                }
+                placeholder={field.placeholder}
+                className="w-full p-2 mt-1 rounded bg-white/10 text-white placeholder-white/50"
+                rows={field.name === 'content' ? 6 : 3}
+              />
+            ) : (
+              <input
+                type="text"
+                name={field.name}
+                value={field.name === 'metadata.language'
+                  ? formData.metadata?.language || ''
+                  : (formData as any)[field.name] || ''}
+                onChange={(e) =>
+                  field.name === 'metadata.language'
+                    ? setFormData({
+                        ...formData,
+                        metadata: { ...formData.metadata, language: e.target.value },
+                      })
+                    : setFormData({ ...formData, [field.name]: e.target.value })
+                }
+                placeholder={field.placeholder}
+                className="w-full p-2 mt-1 rounded bg-white/10 text-white placeholder-white/50"
+              />
+            )}
+          </label>
+        ))}
 
-//   const onSubmit = async (data: FormValues) => {
-//     if (!id) return;
+        {/* Published At */}
+        <label className="block font-medium text-white">
+          Published At:
+          <input
+            type="date"
+            name="publishedat"
+            value={formData.publishedat ? new Date(formData.publishedat).toISOString().split('T')[0] : ''}
+            onChange={(e) => setFormData({ ...formData, publishedat: new Date(e.target.value) })}
+            className="w-full p-2 mt-1 rounded bg-white/10 text-white placeholder-white/50"
+          />
+        </label>
 
-//     const tagsArray = data.tags
-//       .split(",")
-//       .map((t) => t.trim())
-//       .filter(Boolean);
+        {/* Tags */}
+        <label className="block font-medium text-white">
+          Tags (comma-separated):
+          <input
+            name="tags"
+            value={Array.isArray(formData.tags) ? formData.tags.join(', ') : ''}
+            onChange={(e) =>
+              setFormData({
+                ...formData,
+                tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean),
+              })
+            }
+            placeholder="e.g. technology, design, UX"
+            className="w-full p-2 mt-1 rounded bg-white/10 text-white placeholder-white/50"
+          />
+        </label>
 
-//     const updates = {
-//       title: data.title,
-//       description: data.description,
-//       category: data.category,
-//       type: data.type,
-//       status: data.status,
-//       tags: tagsArray,
-//       metadata: { language: data.language },
-//     };
+        <Button onClick={handleSubmit} className="mt-6">
+          Save Changes
+        </Button>
+      </div>
+    </div>
+  );
+};
 
-//     const updated = await updateContent(id, updates);
-//     if (updated) {
-//       alert("Article updated successfully");
-//       navigate("/knowledge-hub");
-//     } else {
-//       alert("Update failed");
-//     }
-//   };
-
-//   if (loading) return <LoadingDots />;
-//   if (serverError)
-//     return <p className="text-destructive text-center mt-10">{serverError}</p>;
-
-//   return (
-//     <Form {...form}>
-//       <form
-//         onSubmit={form.handleSubmit(onSubmit)}
-//         className="max-w-xl mx-auto p-6 bg-card/80 rounded-lg shadow-md space-y-6 text-white"
-//       >
-//         <h1 className="text-2xl font-semibold mb-4 text-center">Edit Article</h1>
-
-//         <FormField
-//           control={form.control}
-//           name="title"
-//           rules={{ required: "Title is required" }}
-//           render={({ field }) => (
-//             <FormItem>
-//               <FormLabel>Title</FormLabel>
-//               <FormControl>
-//                 <Input placeholder="Enter article title" {...field} />
-//               </FormControl>
-//               <FormMessage />
-//             </FormItem>
-//           )}
-//         />
-
-//         <FormField
-//           control={form.control}
-//           name="description"
-//           rules={{ required: "Description is required" }}
-//           render={({ field }) => (
-//             <FormItem>
-//               <FormLabel>Description</FormLabel>
-//               <FormControl>
-//                 <textarea
-//                   rows={4}
-//                   className="w-full rounded-md bg-white/10 border border-input px-3 py-2 text-white placeholder:text-gray-300 resize-none"
-//                   placeholder="Short summary of the article"
-//                   {...field}
-//                 />
-//               </FormControl>
-//               <FormMessage />
-//             </FormItem>
-//           )}
-//         />
-
-//         {([
-//           { name: "category", label: "Category", options: ContentCategory },
-//           { name: "type", label: "Type", options: ContentType },
-//           { name: "status", label: "Status", options: ContentStatus },
-//         ] as const).map(({ name, label, options }) => (
-//           <FormField
-//             key={name}
-//             control={form.control}
-//             name={name}
-//             rules={{ required: `${label} is required` }}
-//             render={({ field }) => (
-//               <FormItem>
-//                 <FormLabel>{label}</FormLabel>
-//                 <FormControl>
-//                   <select
-//                     {...field}
-//                     className="w-full rounded-md bg-white/10 border border-input px-3 py-2 text-white"
-//                   >
-//                     {Object.entries(options).map(([key, value]) => (
-//                       <option key={key} value={value} className="text-black">
-//                         {value.replace(/_/g, " ")}
-//                       </option>
-//                     ))}
-//                   </select>
-//                 </FormControl>
-//                 <FormMessage />
-//               </FormItem>
-//             )}
-//           />
-//         ))}
-
-//         <FormField
-//           control={form.control}
-//           name="tags"
-//           render={({ field }) => (
-//             <FormItem>
-//               <FormLabel>Tags</FormLabel>
-//               <FormControl>
-//                 <Input placeholder="e.g. AI, Capital Markets" {...field} />
-//               </FormControl>
-//             </FormItem>
-//           )}
-//         />
-
-//         <FormField
-//           control={form.control}
-//           name="language"
-//           rules={{ required: "Language is required" }}
-//           render={({ field }) => (
-//             <FormItem>
-//               <FormLabel>Language</FormLabel>
-//               <FormControl>
-//                 <Input placeholder="en / he" {...field} />
-//               </FormControl>
-//               <FormMessage />
-//             </FormItem>
-//           )}
-//         />
-
-//         <Button type="submit" variant="default" size="lg" className="w-full">
-//           Update Article
-//         </Button>
-//       </form>
-//     </Form>
-//   );
-// };
-
-export default {}
+export default EditArticlePage;
