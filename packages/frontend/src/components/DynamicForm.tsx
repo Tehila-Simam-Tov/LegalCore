@@ -29,16 +29,35 @@ type Props = {
   formType: string;
 };
 
-
 const DynamicForm: React.FC<Props> = ({ fields, formType }) => {
   const defaultValues = Object.fromEntries(fields.map(f => [f.name, ""]));
   const form = useForm({ defaultValues });
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
 
+  const sendEmailNotification = async (
+    data: Record<string, any>,
+    formType: string
+  ) => {
+    const fullName =
+      data.name ||
+      [data.firstName, data.lastName].filter(Boolean).join("  ") ||
+      "NoName";
 
-  // פונקציות שליחה (מקוצרות כאן, לא שיניתי אותן למעט reset)
+    const subject = `Contact from ${formType} ${fullName}`;
+
+    try {
+      await axios.post("http://localhost:3001/api/contact", {
+        name: subject,
+        email: data.email || "no-reply@example.com",
+        message: JSON.stringify(data, null, 2),
+      });
+    } catch (error) {
+      console.error("❌ Failed to send email:", error);
+    }
+  };
+
+  // Submit functions (shortened here, no changes except reset)
   const handleContactSubmit = async (data: Record<string, any>) => {
     const { error } = await supabase.from("contact_submissions").insert({
       first_name: data.firstName,
@@ -54,7 +73,6 @@ const DynamicForm: React.FC<Props> = ({ fields, formType }) => {
       toast.success("Message sent successfully! We'll get back to you soon.");
     }
   };
-
 
   const handleConnectionsSubmit = async (data: Record<string, any>) => {
     const { error } = await supabase.from("connection_contributions").insert({
@@ -97,9 +115,9 @@ const DynamicForm: React.FC<Props> = ({ fields, formType }) => {
     setIsSubmitting(false);
 
     if (error) {
-      toast.error("שגיאה בחתימה על האמנה. נסה/י שוב מאוחר יותר.");
+      toast.error("Error signing the treaty. Please try again later.");
     } else {
-      toast.success("החתימה הושלמה! תודה על הצטרפותך.");
+      toast.success("Signature completed! Thank you for joining.");
       navigate("/atj-treaty");
     }
   };
@@ -121,13 +139,14 @@ const DynamicForm: React.FC<Props> = ({ fields, formType }) => {
       toast.success("Thank you for the organization's commitment!");
     }
   };
-  const handleContactEmailSubmit = async (data: Record<string, any>) => {
 
+  const handleContactEmailSubmit = async (data: Record<string, any>) => {
     // data.preventDefault();
 
     await axios.post("http://localhost:3001/api/contact", data);
     alert("Message sent successfully!");
   };
+
   const handleProblemsSubmit = async (data: Record<string, any>) => {
     const { error } = await supabase.from("problem_contributions").insert({
       name: data.name,
@@ -151,7 +170,6 @@ const DynamicForm: React.FC<Props> = ({ fields, formType }) => {
       description: data.description,
     });
 
-
     if (error) {
       toast.error("Failed to submit your idea.");
     } else {
@@ -159,31 +177,42 @@ const DynamicForm: React.FC<Props> = ({ fields, formType }) => {
     }
   };
 
-  const formHandlers: Record<string, (data: Record<string, any>) => Promise<void>> = {
+  const rawFormHandlers: Record<string, (data: Record<string, any>) => Promise<void>> = {
     time: handleTimeSubmit,
     problems: handleProblemsSubmit,
     ideas: handleIdeasSubmit,
     connections: handleConnectionsSubmit,
     treaty_individual: handleTreatyIndividualSubmit,
     treaty_organization: handleTreatyOrganizationSubmit,
-    contactEmail: handleContactEmailSubmit,
     contact: handleContactSubmit,
+    contactEmail: handleContactEmailSubmit,
   };
+
+  // Automatic wrapping - send email after each normal submission
+  const formHandlers: typeof rawFormHandlers = Object.fromEntries(
+    Object.entries(rawFormHandlers).map(([key, handler]) => [
+      key,
+      async (data: Record<string, any>) => {
+        await handler(data); // normal submission (to Supabase etc.)
+        await sendEmailNotification(data, key); // send email
+      },
+    ])
+  );
 
   const onSubmitHandler = async (data: Record<string, any>) => {
     const handler = formHandlers[formType];
-    console.log(handler,data);
-    
-    if (handler) {
-      try {
-        await handler(data);
-        form.reset(); // :white_check_mark: ריקון השדות לאחר שליחה
+    if (!handler) {
+      toast.error("No submit function found for this form.");
+      return;
+    }
 
-      } catch (error) {
-        toast.error("אירעה שגיאה בשליחת הטופס.");
-      }
-    } else {
-      toast.error("לא נמצאה פונקציית שליחה לטופס הזה.");
+    try {
+      await handler(data); // executes both submission and email
+      form.reset();
+      toast.success("Form submitted successfully!");
+    } catch (error) {
+      toast.error("An error occurred while submitting the form.");
+      console.error(error);
     }
   };
 
@@ -195,9 +224,7 @@ const DynamicForm: React.FC<Props> = ({ fields, formType }) => {
             key={field.name}
             control={form.control}
             name={field.name}
-
-            rules={field.validation || { required: "This field is required." }} // ✅ דרישת חובה אם לא סופקה
-
+            rules={field.validation || { required: "This field is required." }} // ✅ Required if not provided
             render={({ field: rhfField }) => (
               <FormItem>
                 <FormLabel>{field.label}</FormLabel>

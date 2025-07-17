@@ -1,4 +1,4 @@
-import { AcceleratorApplication,ApplicationsResponse } from '@base-project/shared';
+import { AcceleratorApplication,ApiResponse,ApplicationsResponse, PaginatedResponse, } from '@base-project/shared';
 import { apiClient as api } from './api';
 import apiClient  from './apiClient'
 import { User } from '@base-project/shared/src';
@@ -14,6 +14,11 @@ interface AddResponse {
   error?: string;
 }
 
+
+export interface Participant {
+    user_id: string;
+    name: string;
+}
 
 //fetch all users
 export async function fetchUsers(): Promise<User[]> {
@@ -42,4 +47,14 @@ export async function fetchApplicationsByCohort(cohortId:string): Promise<Accele
     throw new Error(res.data.error || 'Failed to fetch users');
   }
   return res.data.data?.items;
+}
+
+
+//fetch participants with names for a cohort
+export async function fetchApplicationsDetailsByCohort(cohortId:string): Promise<Participant[]|undefined> {
+  const res = await apiClient.get(`/applications/participantsDetails/cohort/${cohortId}`);
+  if (!res.data.success) {
+    throw new Error(res.data.error || 'Failed to fetch users');
+  }
+  return res.data.data;
 }
