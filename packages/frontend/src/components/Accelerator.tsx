@@ -6,9 +6,16 @@ import axios from 'axios';
 import { Meeting, useEvents } from '../contexts/EventContext';
 import { FaPlayCircle, FaVideo, FaCalendarAlt } from 'react-icons/fa';
 import EventModal from '../features/event/EventModal';
+export function isEventUpcoming(startTime: string): boolean {
+    const now = new Date(); // עכשיו, לפי הדפדפן
+    const eventStart = new Date(startTime); // זמן התחלת האירוע
+
+    return now <= eventStart; // true אם האירוע עוד לא התחיל
+}
 function formatDate(dateStr: string): string {
     const date = new Date(dateStr);
-    return date.toLocaleString('en-US', {
+    return date.toLocaleString('he-IL', {
+        timeZone: 'Asia/Jerusalem',
         weekday: 'short',
         day: '2-digit',
         month: '2-digit',
@@ -20,42 +27,40 @@ const Accelerator = () => {
     const [isModalOpen, setModalOpen] = useState(false);
     const { allEvents, setAllEvents } = useEvents();
     const [currentIndex, setCurrentIndex] = useState<number>(0);
-    const [currentMeeting, setCurrentMeeting] = useState<Meeting>(allEvents[currentIndex]);
+    const [currentMeeting, setCurrentMeeting] = useState<Meeting | null>(allEvents[currentIndex] || null);
     const token = localStorage.getItem('jwtToken');
     const FaPlayCircleIcon = FaPlayCircle as unknown as React.FC<React.SVGProps<SVGSVGElement>>;
     const FaCalendarAltIcon = FaCalendarAlt as unknown as React.FC<React.SVGProps<SVGSVGElement>>;
     const FaVideotIcon = FaVideo as unknown as React.FC<React.SVGProps<SVGSVGElement>>;
+
     const getNextMeetings = () => {
-        try {
-            debugger
-            axios.post('http://localhost:3001/api/zoom/All', {}, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
+        axios.post('http://localhost:3001/api/zoom/All', {}, {
+            headers: { Authorization: `Bearer ${token}` }
+        })
+            .then((response) => {
+                const events: Meeting[] = response.data.data;
+
+                // סינון רק אירועים שעוד לא התחילו
+                const upcomingEvents = events.filter(e => isEventUpcoming(e.start_time));
+
+                setAllEvents(upcomingEvents);
+                if (upcomingEvents.length > 0) {
+                    setCurrentIndex(0);
+                    setCurrentMeeting(upcomingEvents[0]);
                 }
             })
-                .then((response) => {
-                    const events: Meeting[] = response.data.data;
-                    setAllEvents(events);
-                    const nextMeeting = events[0];
-                    if (nextMeeting) {
-                        setCurrentIndex(0);
-                        setCurrentMeeting(nextMeeting);
-                    }
-                })
-                .catch((error) => {
-                    console.error('Error fetching the meeting:', error);
-                });
-        }
-        catch (error) {
-            console.error('Error fetching the meeting:', error);
-        }
+            .catch((error) => {
+                console.error('Error fetching the meeting:', error);
+            });
     };
 
     const checkEndMeetingTime = () => {
-        if (!currentMeeting || !allEvents || allEvents.length === 0 || currentIndex == allEvents.length - 1)
-            return;
+        if (!currentMeeting || !allEvents || allEvents.length === 0 || currentIndex == allEvents.length - 1) {
+            setCurrentMeeting(null); // No more meetings
+            return; // No current meeting to check
+        }
         const now = new Date();
-        const endTime = new Date(currentMeeting?.start_time);
+        const endTime = new Date(currentMeeting?.end_time);
         if (endTime < now) {
             setCurrentIndex((prevIndex) => {
                 const nextIndex = prevIndex + 1;
@@ -63,23 +68,24 @@ const Accelerator = () => {
                     setCurrentMeeting(allEvents[nextIndex]);
                     return nextIndex;
                 }
+                setCurrentMeeting(null); // No more meetings
                 return prevIndex; // לא מעדכן אם אין עוד פגישות
+
             });
         };
     }
     useEffect(() => {
+        window.scrollTo(0, 0);
+
         const interval = setInterval(() => {
-            const now = new Date();
-            const endTime = new Date(currentMeeting?.end_time);
-            if (now > endTime) {
-                checkEndMeetingTime();
-            }
-        }, 60000);
+
+            checkEndMeetingTime();
+        }
+            , 60000);
         return () => clearInterval(interval);
     }, [currentMeeting]); // ← הופך את הקוד לדינמי ומעודכן
     useEffect(() => {
-
-        checkEndMeetingTime();
+        
         getNextMeetings();
         const now = new Date();
         const midnight = new Date();
