@@ -10,6 +10,8 @@ export interface ReceiptDetails {
     transactionId: string;
     isAnonymous: boolean;
     currency: 'ILS' | 'USD' | 'EUR';
+    timeZone: string; // ← הוספה חדשה
+
 }
 
 function currencySymbol(currency: string) {
@@ -31,7 +33,11 @@ export function generateReceiptHTML(details: ReceiptDetails) {
         <h2 style="text-align:center;">Donation Receipt</h2>
         <hr/>
         <p><b>Receipt #:</b> ${details.receiptNumber}</p>
-        <p><b>Date:</b> ${new Date(details.date).toLocaleDateString('en-GB')}</p>
+        <p><b>Date:</b> ${new Date(details.date).toLocaleString('en-GB', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit',
+        timeZone: details.timeZone
+    })}</p>
         <p><b>Donor:</b> ${details.isAnonymous ? 'Anonymous Donor' : details.donorName}</p>
         <p><b>Amount:</b> ${currencySymbol(details.currency)}${details.amount}</p>
         <p><b>Transaction ID:</b> ${details.transactionId}</p>
@@ -51,10 +57,9 @@ export function generateReceiptPDF(details: ReceiptDetails): Promise<Buffer> {
 
         const fontPath = path.join(__dirname, '../../fonts/Assistant-Regular.ttf');
         doc.registerFont('Assistant', fontPath);
-        doc.font('Assistant'); 
+        doc.font('Assistant');
 
         doc.pipe(stream);
-
 
         // Logo
         try {
@@ -84,7 +89,15 @@ export function generateReceiptPDF(details: ReceiptDetails): Promise<Buffer> {
         // Receipt Details
         doc.fontSize(12).fillColor('black');
         doc.text(`Receipt #: ${details.receiptNumber}`);
-        doc.text(`Date: ${new Date(details.date).toLocaleDateString('en-GB')}`);
+        doc.text(`Date: ${new Date(details.date).toLocaleString('en-GB', {
+            day: '2-digit', month: '2-digit', year: 'numeric',
+            hour: '2-digit', minute: '2-digit',
+            timeZone: details.timeZone
+        })}`);
+        // const donorNameFixed = details.isAnonymous || !details.donorName
+        //     ? 'Anonymous Donor'
+        //     : `\u202B${details.donorName}\u202C`; // RTL wrapper
+        // doc.text(`Donor: ${donorNameFixed}`);
         doc.text(`Donor: ${details.isAnonymous || !details.donorName ? 'Anonymous Donor' : details.donorName}`);
         doc.text(`Amount: ${currencySymbol(details.currency)}${details.amount}`);
         doc.text(`Transaction ID: ${details.transactionId}`);

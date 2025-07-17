@@ -375,7 +375,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@radix
 function MeetingComponent() {
   const allEvents: Meeting[] = useEvents().allEvents;
   const [currentIndex, setCurrentIndex] = useState<number>(0);
-  const [currentMeeting, setCurrentMeeting] = useState<Meeting>(allEvents[currentIndex]);
+  const [currentMeeting, setCurrentMeeting] = useState<Meeting | null>(allEvents[currentIndex]);
   const [isButtonEnabled, setButtonEnabled] = useState<boolean>(false);
   const FaDoorOpenIcon = FaDoorOpen as unknown as React.FC<React.SVGProps<SVGSVGElement>>;
   const FaRocketIcon = FaRocket as unknown as React.FC<React.SVGProps<SVGSVGElement>>;
@@ -388,21 +388,65 @@ function MeetingComponent() {
         setCurrentMeeting(allEvents[nextIndex]);
         return nextIndex;
       }
+      setCurrentMeeting(null); // No more meetings
       return prevIndex; // לא מעדכן אם אין עוד פגישות
     });
   };
 
-  useEffect(() => {
-    const checkMeetingTime = () => {
-      const now = new Date();
-      const startTime = new Date(currentMeeting?.start_time);
-      const oneHourBefore = new Date(startTime.getTime() - 60 * 60 * 1000);
-      setButtonEnabled(now >= oneHourBefore);
+  const checkEndMeetingTime = () => {
+    if (!currentMeeting || !allEvents || allEvents.length === 0 || currentIndex == allEvents.length) {
+      setCurrentMeeting(null); // No more meetings
+      return; // No current meeting to check
+    }
+    const now = new Date();
+    const endTime = new Date(currentMeeting?.start_time);
+    if (endTime < now) {
+      setCurrentIndex((prevIndex) => {
+        const nextIndex = prevIndex + 1;
+        if (nextIndex < allEvents.length) {
+          setCurrentMeeting(allEvents[nextIndex]);
+          return nextIndex;
+        }
+        setCurrentMeeting(null); // No more meetings
+        return prevIndex; // לא מעדכן אם אין עוד פגישות
+
+      });
     };
-    checkMeetingTime();
-    const interval = setInterval(checkMeetingTime, 60000);
-    return () => clearInterval(interval);
-  }, [currentMeeting?.start_time]);
+  }
+
+  useEffect(() => {
+      window.scrollTo(0, 0);
+
+    const checkMeetingState = () => {
+      const now = new Date();
+
+      // בדיקה עבור הכפתור – האם שעה לפני תחילת פגישה
+      if (!currentMeeting?.start_time) {
+        setButtonEnabled(false);
+      } else {
+        const startTime = new Date(currentMeeting.start_time);
+        const oneHourBefore = new Date(startTime.getTime() - 60 * 60 * 1000);
+        setButtonEnabled(now >= oneHourBefore);
+      }
+
+      // בדיקה אם הפגישה הסתיימה לפי end_time
+      const endTimeStr = currentMeeting?.end_time;
+      if (endTimeStr && !isNaN(Date.parse(endTimeStr))) {
+        const endTime = new Date(endTimeStr);
+        if (now > endTime) {
+          checkEndMeetingTime();
+        }
+      }
+
+      // הפעלה בכל מקרה – כמו שהיה במקור
+      checkEndMeetingTime();
+    };
+
+    checkMeetingState(); // הפעלה מיידית
+    const interval = setInterval(checkMeetingState, 60000); // כל דקה
+
+    return () => clearInterval(interval); // ניקוי
+  }, [currentMeeting]);
 
   const hasMeeting = currentMeeting && Object.values(currentMeeting).some((value) => value !== null && value !== '');
 
@@ -471,8 +515,8 @@ function MeetingComponent() {
           <div style={styles.card}>
             {/* <h2 style={styles.meetingHeader}>Next Meeting</h2> */}
             {currentMeeting?.title && <p style={{ margin: '5px 0' }}><strong>Title:</strong> {currentMeeting.title}</p>}
-            {currentMeeting?.start_time && <p style={{ margin: '10px 0' }}><strong>:stopwatch: Start:</strong> {formatDate(currentMeeting?.start_time)}</p>}
-            {currentMeeting?.end_time && <p style={{ margin: '10px 0' }}><strong>:stopwatch: End:</strong> {formatDate(currentMeeting.end_time)}</p>}
+            {currentMeeting?.start_time && <p style={{ margin: '10px 0' }}><strong> Start:</strong> {formatDate(currentMeeting?.start_time)}</p>}
+            {currentMeeting?.end_time && <p style={{ margin: '10px 0' }}><strong> End:</strong> {formatDate(currentMeeting.end_time)}</p>}
             {currentMeeting?.description && <p style={{ margin: '5px 0' }}><strong>Description:</strong> {currentMeeting.description}</p>}
             {currentMeeting?.zoom_join_url && (
               <div style={{ ...styles.headerContainer, border: 'none', display: 'flex', justifyContent: 'center' }}>
@@ -524,10 +568,10 @@ const styles: { [key: string]: React.CSSProperties } = {
     justifyContent: 'center',
   },
   headerContainer: {
-    width: '80%',
+    width: '70%', // Adjusted to make it narrower
     margin: '20px auto',
     textAlign: 'left',
-    padding: '20px',
+    padding: '10px', // Reduced padding to make it shorter
     borderRadius: '8px',
     border: '2px solid hsl(var(--primary))',
   },
@@ -535,9 +579,9 @@ const styles: { [key: string]: React.CSSProperties } = {
     color: '#FFFFFF',
     border: '2px solid hsl(var(--primary))',
     borderRadius: '8px',
-    width: '80%',
+    width: '70%', // Adjusted to make it narrower
     margin: '20px auto',
-    padding: '1.5rem',
+    padding: '1rem', // Reduced padding to make it shorter
     boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
     textAlign: 'center',
   },
@@ -547,16 +591,13 @@ const styles: { [key: string]: React.CSSProperties } = {
     textAlign: 'center',
   },
   subtitle: {
-    fontFamily: 'class="text-3xl font-bold text-primary mb-4"',
     color: '#FFFFFF',
     fontSize: '1.5rem',
     textAlign: 'center',
   },
   meetingHeader: {
-    fontFamily: 'class="text-3xl font-bold text-primary mb-4"',
     marginBottom: '1rem',
     color: 'hsl(var(--primary))',
   },
 };
-
 export default MeetingComponent;
