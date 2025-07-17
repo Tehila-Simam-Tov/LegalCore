@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AddParticipantsForm } from '../features/accelerator/AddParticipantsForm';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus  } from '@fortawesome/free-solid-svg-icons';
@@ -16,31 +16,32 @@ import CohortList from '../components/CohortList';
 
 
 const AcceleratorOptions = () => {
+    const [showUpdateModal, setShowUpdateModal] = useState(false);
+    const [isCohortFormOpen, setIsCohortFormOpen] = useState(false);
+    const [isParticipantsFormOpen, setIsParticipantsFormOpen] = useState(false);
+    const [createdCohort, setCreatedCohort] = useState<Cohort | null>(null);
     const [cohorts, setCohorts] = useState<Cohort[]>([]);
     const [cohortsLoading, setCohortsLoading] = useState(true);
     const [cohortsError, setCohortsError] = useState<string | null>(null);
 
-    React.useEffect(() => {
+    // Fetch cohorts ONCE on page load
+    useEffect(() => {
+        let mounted = true;
         const loadCohorts = async () => {
             setCohortsLoading(true);
             setCohortsError(null);
             try {
                 const res = await require('../services/api').apiService.getCohorts();
-                setCohorts(res.data.items || []);
+                if (mounted) setCohorts(res.data.items || []);
             } catch (err) {
-                setCohortsError('Failed to load cohorts');
+                if (mounted) setCohortsError('Failed to load cohorts');
             } finally {
-                setCohortsLoading(false);
+                if (mounted) setCohortsLoading(false);
             }
         };
         loadCohorts();
+        return () => { mounted = false; };
     }, []);
-    const [isCohortFormOpen, setIsCohortFormOpen] = useState(false);
-    const [isParticipantsFormOpen, setIsParticipantsFormOpen] = useState(false);
-    const [createdCohort, setCreatedCohort] = useState<Cohort | null>(null);
-
-    
-    const [isCohortModalOpen, setCohortModalOpen] = useState(false); // for CohortList modal
 
 
 
@@ -55,14 +56,14 @@ const AcceleratorOptions = () => {
     }
     return (
         <>
-        <main className="flex-1 pb-1 px-6 container mx-auto">
+                <main className="flex-1 pb-1 px-6 container mx-auto">
         <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-end' }}>
             {/* create cohort button */}
             <TooltipProvider>
                 <div  style={{alignSelf: 'flex-end'}} >
                     <Tooltip>
                         <TooltipTrigger asChild>
-                        <Button onClick={toggleCohortForm}>
+                             <Button onClick={toggleCohortForm}>
                             <FontAwesomeIcon icon={faPlus} /> 
                         </Button>
                         </TooltipTrigger>
@@ -77,7 +78,7 @@ const AcceleratorOptions = () => {
                 </div>
             </TooltipProvider>
 
-            {/* add participants to cohort button */}
+        {/* add participants to cohort button */}
             <TooltipProvider>
                 <div  style={{alignSelf: 'flex-end'}} >
                     <Tooltip>
@@ -102,7 +103,7 @@ const AcceleratorOptions = () => {
                 <div  style={{alignSelf: 'flex-end'}} >
                     <Tooltip>
                         <TooltipTrigger asChild>
-                        <Button onClick={() => setCohortModalOpen(true)}>
+                        <Button onClick={() => setShowUpdateModal(true)}>
                             <PencilLine /> 
                         </Button>
                         </TooltipTrigger>
@@ -116,39 +117,40 @@ const AcceleratorOptions = () => {
                     </Tooltip>
                 </div>
             </TooltipProvider>
+                
+            
 
             {isCohortFormOpen && <CreateCohortForm onSuccess={setCreatedCohort} onClose={toggleCohortForm}  />} {/* show the form if isCohortFormOpen*/}
 
             {isParticipantsFormOpen && <AddParticipantsForm onClose={toggleAddParticipantsForm} />} {/* show the form if isParticipantFormOpen*/}
 
-     {/* Cohort Modal */}
-     {isCohortModalOpen && (
-         <div
-             style={{
-                 position: 'fixed',
-                 top: 0,
-                 left: 0,
-                 width: '100vw',
-                 height: '100vh',
-                 background: 'rgba(0,0,0,0.4)',
-                 display: 'flex',
-                 alignItems: 'center',
-                 justifyContent: 'center',
-                 zIndex: 1000,
-             }}
-         >
-             <CohortList
-                 cohorts={cohorts}
-                 loading={cohortsLoading}
-                 error={cohortsError}
-                 onClose={() => setCohortModalOpen(false)}
-                 onRefresh={async (updatedCohort) => {
-                     // Update cached state instantly
-                     if (updatedCohort) {
-                         setCohorts(prev => prev.map(c => c.id === updatedCohort.id ? updatedCohort : c));
-                         // Do not show loading indicator for instant update
-                         setCohortsLoading(false);
-                     }
+       {/* Cohort Modal */}
+            {showUpdateModal && (
+                <div
+                    style={{
+                        position: 'fixed',
+                        top: 0,
+                        left: 0,
+                        width: '100vw',
+                        height: '100vh',
+                        background: 'rgba(0,0,0,0.4)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        zIndex: 1000,
+                    }}
+                >
+                    <CohortList
+                        cohorts={cohorts}
+                        loading={false}
+                        error={cohortsError}
+                        onClose={() => setShowUpdateModal(false)}
+                        onRefresh={async (updatedCohort) => {
+                            // Update cached state instantly
+                            if (updatedCohort) {
+                                setCohorts(prev => prev.map(c => c.id === updatedCohort.id ? updatedCohort : c));
+                    }
+
                      // Refetch in background for consistency
                      try {
                          const res = await require('../services/api').apiService.getCohorts();
@@ -161,7 +163,7 @@ const AcceleratorOptions = () => {
          </div>
      )}
      </div>
-     </main>
+       </main>
         </>
     );
 };
