@@ -1,10 +1,32 @@
 import express from 'express';
 import { saveContent } from '../controllers/UserController';
 import { authenticateJWT } from '../middlewares/auth';
-const router = express.Router();
+import * as contentController from '../controllers/contentController';
+import { downloadArticlePdf } from '../controllers/downloadArticlePdfController';
 
+const router = express.Router();
+// קבלת תוכן לפי שם קטגוריה
+router.post('/category/names', contentController.getByCategoryName);
 // הגדרת המסלול לשמירת תוכן עם Middleware לאימות
-router.post('/', authenticateJWT, saveContent);
+//router.post('/', authenticateJWT, saveContent);
+// קבלת כל התכנים
+router.get('/', contentController.getAllContent);
+
+// קבלת תוכן לפי מזהה
+router.get('/:id', contentController.getContentById);
+
+// יצירת תוכן חדש (למנהל)
+router.post('/', contentController.createContent);
+
+// עדכון תוכן לפי מזהה (למנהל)
+router.put('/:id', contentController.updateContent);
+
+// מחיקת תוכן לפי מזהה (למנהל)
+router.delete('/:id', contentController.deleteContent);
+
+
+// הורדת PDF של מאמר לפי מזהה
+router.get('/:id/pdf', downloadArticlePdf);
 
 export default router;
 
