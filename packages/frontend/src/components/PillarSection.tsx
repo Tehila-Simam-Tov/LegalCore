@@ -47,7 +47,8 @@ const ThreePillars = () => {
                         We accelerate justice-focused technology by connecting startups, funders, and institutions with paths to real-world adoption.
                     </p>
                 </div>
-                <div className="grid grid-cols-1 gap-4 min-w-0">
+                {/* Responsive grid: 1 column on mobile, 3 columns on md+ (desktop) */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 min-w-0 rounded-2xl py-8 px-2">
                     {pillars.map((p, index) => (
                         <div className="min-w-0 flex flex-col h-full">
                             <PillarCard

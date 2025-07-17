@@ -13,7 +13,7 @@ type FeatureCardProps = {
 export default function PillarCard({ title, description, items, icon, link }: FeatureCardProps) {
   return (
     <div
-      className="text-center p-2 xs:p-3 sm:p-4 md:p-6 break-words overflow-hidden shadow-sm hover:shadow-lg hover:scale-105 transition-all duration-300 bg-white dark:bg-background rounded-xl border border-primary/10 min-h-[220px] xs:min-h-[260px] sm:min-h-[320px] flex flex-col justify-between"
+      className="text-center p-2 xs:p-3 sm:p-4 md:p-6 break-words overflow-hidden shadow-sm hover:shadow-lg hover:scale-105 transition-all duration-300 bg-transparent rounded-xl border border-primary/10 min-h-[220px] xs:min-h-[260px] sm:min-h-[320px] flex flex-col justify-between"
       style={{
         maxWidth: '420px',
         margin: '0 auto',
