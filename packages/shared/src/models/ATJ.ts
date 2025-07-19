@@ -1,11 +1,11 @@
-// ATJ Individual related types - based on database schema
+// ATJ (Access to Justice) related types
 
 export interface ATJ {
   id: number;
   name: string;
   country: string;
-  created_at?: Date;
-  updated_at?: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 export interface CreateATJRequest {
