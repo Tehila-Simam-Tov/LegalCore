@@ -156,6 +156,7 @@ import cohortEventRoute from './routes/cohortEventRoutes';
 import EventRoute from './routes/events'
 import profileSearchRoutes from './routes/profileSearchRoutes';
 import createDonationRouter from './routes/donationRoutes'; 
+import atjRoutes from './routes/atjRoutes';
 
 // import path from 'path';
 //  import uploadFileRoutes from './routes/uploadFile'; // Import the upload file routes
@@ -237,6 +238,7 @@ app.use("/api/cohortevent", cohortEventRoute); // <--- חיבור הראוטר �
 app.use("/api/events", EventRoute);
 app.use('/api/profile-search', profileSearchRoutes);
 app.use('/api/donations',DonationRoute)
+app.use('/api/atj', atjRoutes);
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);

@@ -119,6 +119,7 @@ export const getATJOrgById = async (id: number): Promise<ATJOrg | null> => {
 export const getAllSignatories = async () => {
   try {
     console.log('🔍 getAllSignatories: Fetching from ATJ and ATJ_org tables...');
+    console.log('🔑 Using regular supabase client (with RLS)');
 
     // שליפת נתונים מטבלאות ATJ ו-ATJ_org במקביל
     const [atjResult, atjOrgResult] = await Promise.allSettled([
@@ -129,47 +130,57 @@ export const getAllSignatories = async () => {
     let combinedData: any[] = [];
 
     // הוספת נתונים מטבלת ATJ (אנשים פרטיים)
-    if (atjResult.status === 'fulfilled' && !atjResult.value.error) {
-      const individuals = (atjResult.value.data || []).map((individual: any) => ({
-        id: individual.id,
-        name: individual.name,
-        country: individual.country,
-        type: 'individual',
-        representative_name: null,
-        representative_title: null,
-        created_at: individual.created_at,
-        source_table: 'ATJ'
-      }));
-      combinedData = [...combinedData, ...individuals];
-      console.log('✅ ADDED FROM ATJ TABLE:', individuals.length, 'individuals');
-      if (individuals.length > 0) {
-        console.log('📊 Sample ATJ data:', individuals[0]);
-        console.log('📊 Raw individual data:', atjResult.value.data[0]);
+    if (atjResult.status === 'fulfilled') {
+      console.log('📋 ATJ query result:', atjResult.value);
+      if (!atjResult.value.error) {
+        const individuals = (atjResult.value.data || []).map((individual: any) => ({
+          id: individual.id,
+          name: individual.name,
+          country: individual.country,
+          type: 'individual',
+          representative_name: null,
+          representative_title: null,
+          created_at: individual.created_at,
+          source_table: 'ATJ'
+        }));
+        combinedData = [...combinedData, ...individuals];
+        console.log('✅ ADDED FROM ATJ TABLE:', individuals.length, 'individuals');
+        if (individuals.length > 0) {
+          console.log('📊 Sample ATJ data:', individuals[0]);
+          console.log('📊 Raw individual data:', atjResult.value.data[0]);
+        }
+      } else {
+        console.log('❌ ATJ table error:', atjResult.value.error);
       }
     } else {
-      console.log('❌ Failed to fetch from ATJ table:', atjResult.status === 'rejected' ? atjResult.reason : atjResult.value.error);
+      console.log('❌ ATJ query rejected:', atjResult.reason);
     }
 
     // הוספת נתונים מטבלת ATJ_org (ארגונים)
-    if (atjOrgResult.status === 'fulfilled' && !atjOrgResult.value.error) {
-      const organizations = (atjOrgResult.value.data || []).map((org: any) => ({
-        id: org.id + 10000, // להבטיח שאין התנגשות ID
-        name: org.organization_name || org.name, // נבדוק שני שמות אפשריים
-        country: org.country,
-        type: 'organization',
-        representative_name: org["Representative's_name"] || org.representative_name, // נבדוק שני שמות אפשריים
-        representative_title: org["Representative's_title"] || org.representative_title, // נבדוק שני שמות אפשריים
-        created_at: org.createdAt || org.created_at,
-        source_table: 'ATJ_org'
-      }));
-      combinedData = [...combinedData, ...organizations];
-      console.log('✅ ADDED FROM ATJ_org TABLE:', organizations.length, 'organizations');
-      if (organizations.length > 0) {
-        console.log('📊 Sample ATJ_org data:', organizations[0]);
-        console.log('📊 Raw org data:', atjOrgResult.value.data[0]);
+    if (atjOrgResult.status === 'fulfilled') {
+      console.log('📋 ATJ_org query result:', atjOrgResult.value);
+      if (!atjOrgResult.value.error) {
+        const organizations = (atjOrgResult.value.data || []).map((org: any) => ({
+          id: org.id + 10000, // להבטיח שאין התנגשות ID
+          name: org.organization_name || org.name, // נבדוק שני שמות אפשריים
+          country: org.country,
+          type: 'organization',
+          representative_name: org["Representative's_name"] || org.representative_name, // נבדוק שני שמות אפשריים
+          representative_title: org["Representative's_title"] || org.representative_title, // נבדוק שני שמות אפשריים
+          created_at: org.createdAt || org.created_at,
+          source_table: 'ATJ_org'
+        }));
+        combinedData = [...combinedData, ...organizations];
+        console.log('✅ ADDED FROM ATJ_org TABLE:', organizations.length, 'organizations');
+        if (organizations.length > 0) {
+          console.log('📊 Sample ATJ_org data:', organizations[0]);
+          console.log('📊 Raw org data:', atjOrgResult.value.data[0]);
+        }
+      } else {
+        console.log('❌ ATJ_org table error:', atjOrgResult.value.error);
       }
     } else {
-      console.log('❌ Failed to fetch from ATJ_org table:', atjOrgResult.status === 'rejected' ? atjOrgResult.reason : atjOrgResult.value.error);
+      console.log('❌ ATJ_org query rejected:', atjOrgResult.reason);
     }
 
     console.log('🎯 FINAL RESULT - COMBINED DATA:', combinedData.length, 'total records');

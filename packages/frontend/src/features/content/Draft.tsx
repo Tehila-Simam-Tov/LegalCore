@@ -1,7 +1,7 @@
 
 
 import React, { useEffect, useState, useRef } from "react";
-import * as draftApi from "../../../services/draftApi";
+import * as draftApi from "../../services/draftApi";
 import { Editor } from "@tinymce/tinymce-react";
 import type { Editor as TinyMCEEditor } from "tinymce";
 
