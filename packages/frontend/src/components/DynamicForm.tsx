@@ -89,36 +89,67 @@ const DynamicForm: React.FC<Props> = ({ fields, formType }) => {
 
   const handleTreatyIndividualSubmit = async (data: Record<string, any>) => {
     setIsSubmitting(true);
-    const { error } = await supabase.from("atj_treaty_signatories").insert({
-      name: data.name,
-      country: data.country,
-      type: "individual",
-    });
-    setIsSubmitting(false);
-
-    if (error) {
-      toast.error("שגיאה בחתימה על האמנה. נסה/י שוב מאוחר יותר.");
-    } else {
-      toast.success("החתימה הושלמה! תודה על הצטרפותך.");
+    try {
+      const response = await axios.post("http://localhost:3001/api/atj/individual", {
+        name: data.name,
+        country: data.country,
+      });
+      
+      console.log("✅ Individual response:", response.data);
+      console.log("✅ Individual status:", response.status);
+      
+      // אלרט פשוט שתמיד יופיע
+      alert("Signature completed! Thank you for joining the treaty"); // אלרט פשוט
+      
+      // גם toast
+      toast.success(response.data?.message || "Signature completed! Thank you for joining the treaty");
+      console.log("🎉 Individual success toast shown!");
+      
       navigate("/atj-treaty");
+    } catch (error: any) {
+      console.error("Error submitting individual form:", error);
+      alert("Error signing the treaty"); // אלרט שגיאה פשוט
+      const errorMessage = error.response?.data?.message || "Error signing the treaty. Please try again later.";
+      toast.error(errorMessage);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleTreatyOrganizationSubmit = async (data: Record<string, any>) => {
+    console.log("📝 Form data received:", data); // לוג לבדיקה
     setIsSubmitting(true);
-    const { error } = await supabase.from("atj_treaty_signatories").insert({
+    
+    const requestData = {
       name: data.name,
       country: data.country,
-      type: "organization",
       representative_name: data.representative_name,
       representative_title: data.representative_title,
-    });
-    setIsSubmitting(false);
-
-    if (error) {
-      toast.error("Error signing the agreement. Please try again later.");
-    } else {
-      toast.success("Thank you for the organization's commitment!");
+    };
+    
+    console.log("🚀 Sending to server:", requestData); // לוג לבדיקה
+    
+    try {
+      const response = await axios.post("http://localhost:3001/api/atj/organization", requestData);
+      
+      console.log("✅ Server response:", response.data);
+      console.log("✅ Status code:", response.status);
+      
+      // אלרט פשוט שתמיד יופיע
+      alert("Organization registration successful! Thank you for joining the treaty"); // אלרט פשוט
+      
+      // גם toast
+      toast.success(response.data?.message || "Organization registration successful! Thank you for joining the treaty");
+      console.log("🎉 Success toast shown!");
+      
+      navigate("/atj-treaty");
+    } catch (error: any) {
+      console.error("❌ Error submitting organization form:", error);
+      alert("Error registering organization"); // אלרט שגיאה פשוט
+      const errorMessage = error.response?.data?.message || "Error registering organization. Please try again later.";
+      toast.error(errorMessage);
+    } finally {
+      setIsSubmitting(false);
     }
   };
   const handleContactEmailSubmit = async (data: Record<string, any>) => {
@@ -180,10 +211,10 @@ const DynamicForm: React.FC<Props> = ({ fields, formType }) => {
         form.reset(); // :white_check_mark: ריקון השדות לאחר שליחה
 
       } catch (error) {
-        toast.error("אירעה שגיאה בשליחת הטופס.");
+        toast.error("An error occurred while submitting the form.");
       }
     } else {
-      toast.error("לא נמצאה פונקציית שליחה לטופס הזה.");
+      toast.error("No submit handler found for this form.");
     }
   };
 
