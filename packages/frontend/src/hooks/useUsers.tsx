@@ -39,7 +39,7 @@ export function useAddParticipants() {
     await addParticipantsToCohort(cohortId, userIds);
       setData(true);
     } catch (e: any) {
-      setError(e.message);
+      setError(e?.response?.data?.error!||e.message);
     } finally {
       setLoading(false);
     }
