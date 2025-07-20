@@ -1,5 +1,11 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js'
 import { AcceleratorApplication, ApplicationStatus } from '@base-project/shared'
+import camelcaseKeys from 'camelcase-keys'
+
+interface Participant {
+    user_id: string;
+    name: string;
+}
 
 export class AcceleratorService {
   private readonly tableName = 'accelerator_applications'
@@ -41,6 +47,56 @@ export class AcceleratorService {
       throw error;
     }
   }
+
+
+    //fetch all applications by cohort
+  async getApplicationsByCohort(cohortId:string): Promise<AcceleratorApplication[]> {
+    try{
+      const { data, error } = await this.getClient()
+        .from(this.tableName)
+        .select('*')
+        .eq('cohort_id', cohortId)
+        .order('created_at', { ascending: true })
+        
+      if (error) {
+        console.error('DB error fetching applications for cohort:', error)
+        throw new Error('Failed to fetch applications for cohorts from database.')
+      }
+      return (data || []).map(row => 
+        camelcaseKeys(row, { deep: true })) as unknown as AcceleratorApplication[]
+    }
+    catch(error)
+    {
+      console.error('Error in getApplicationsByCohort:',error);
+      throw error;
+    }
+  }
+
+async getApplicationsNamesByCohortId(cohortId: string): Promise<Participant[]> {
+    try {
+        const { data, error } = await this.getClient()
+            .from(this.tableName)
+            .select(`
+                user_id,
+                users: user_id (username)
+            `)
+            .eq('cohort_id', cohortId);
+
+        if (error) {
+            throw new Error(error.message);
+        }
+
+        return data.map((item: any) => ({
+            user_id: item.user_id,
+            name: item.users.username
+        })) as Participant[];
+    } catch (error) {
+        console.error('Error in getApplicationsNamesByCohortId:', error);
+        throw error;
+    }
+}
+
+
 
   //fetch an application by id
   async getApplicationById(id: string): Promise<AcceleratorApplication | null> {

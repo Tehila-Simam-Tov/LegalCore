@@ -1,7 +1,14 @@
 import { useState, useEffect,useCallback } from 'react';
 import { User } from '@base-project/shared/src';
-import { fetchUsers,addParticipantsToCohort } from '../services/participantService';
+import { fetchUsers,addParticipantsToCohort ,fetchApplicationsByCohort,fetchApplicationsDetailsByCohort} from '../services/participantService';
+import { AcceleratorApplication } from '@base-project/shared';
 
+interface Participant {
+    user_id: string;
+    name: string;
+}
+
+export type {Participant}
 //fetch users
 export function useUsers() {
   const [data, setData] = useState<User[] | null>(null);
@@ -19,7 +26,7 @@ export function useUsers() {
   return { data, loading, error };
 }
 
-//add participants ro a cohort by users ids and cohort id
+//add participants to a cohort by users ids and cohort id
 export function useAddParticipants() {
   const [isLoading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,4 +46,48 @@ export function useAddParticipants() {
   }, []);
 
   return { addParticipants, isLoading, error, data };
+}
+
+
+//fetch applications by cohort
+export function useApplicationsByCohort(cohortId:string) {
+  const [data, setData] = useState<AcceleratorApplication[] | undefined>(undefined);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+      if(cohortId){
+      setLoading(true);
+      fetchApplicationsByCohort(cohortId!)
+        .then(applications => setData(applications))
+        .catch(e => setError(e.message))
+        .finally(() => setLoading(false));
+      }
+    }, [cohortId]);
+
+  return { data, loading, error };
+}
+
+interface Participant {
+    user_id: string;
+    name: string;
+}
+
+//fetch applications by cohort
+export function useApplicationsDetailsByCohort(cohortId:string) {
+  const [data, setData] = useState<Participant[] | undefined>(undefined);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+      if(cohortId){
+      setLoading(true);
+      fetchApplicationsDetailsByCohort(cohortId!)
+        .then(applications => setData(applications))
+        .catch(e => setError(e.message))
+        .finally(() => setLoading(false));
+      }
+    }, [cohortId]);
+
+  return { data, loading, error };
 }
