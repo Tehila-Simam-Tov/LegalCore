@@ -40,49 +40,25 @@ export function useAutoSave<T>(initialData: T, options: UseAutoSaveOptions) {
       // שמירה ראשית
       localStorage.setItem(key, JSON.stringify(dataToSave));
       
-      // שמירת גיבוי עם timestamp
-      const backupKey = `${key}_backup_${Date.now()}`;
-      localStorage.setItem(backupKey, JSON.stringify(dataToSave));
-      
       // שמירת timestamp של השמירה האחרונה
       localStorage.setItem(`${key}_last_saved`, Date.now().toString());
       
       lastSavedRef.current = dataToSave;
       console.log(`💾 נשמר ל-localStorage עבור ${key}:`, dataToSave);
-      
-      // ניקוי גיבויים ישנים (שומר רק 5 האחרונים)
-      const backupKeys = Object.keys(localStorage).filter(k => k.startsWith(`${key}_backup_`));
-      if (backupKeys.length > 5) {
-        backupKeys.sort().slice(0, -5).forEach(oldKey => {
-          localStorage.removeItem(oldKey);
-        });
-      }
     } catch (error) {
       console.error(`❌ שגיאה בשמירה ל-localStorage עבור ${key}:`, error);
     }
   };
 
-  // פונקציה לטעינה מה-localStorage עם גיבוי
+  // פונקציה לטעינה מה-localStorage
   const loadFromStorage = (): T | null => {
     try {
-      // ניסיון לטעון מהשמירה הראשית
+      // טעינה מהשמירה הראשית
       const saved = localStorage.getItem(key);
       if (saved) {
         const parsed = JSON.parse(saved);
         console.log(`🔄 טוען נתונים שמורים עבור ${key}:`, parsed);
         return parsed;
-      }
-      
-      // אם אין שמירה ראשית, ננסה מהגיבוי האחרון
-      const backupKeys = Object.keys(localStorage).filter(k => k.startsWith(`${key}_backup_`));
-      if (backupKeys.length > 0) {
-        const latestBackup = backupKeys.sort().pop()!;
-        const backupData = localStorage.getItem(latestBackup);
-        if (backupData) {
-          const parsed = JSON.parse(backupData);
-          console.log(`🔄 טוען מגיבוי עבור ${key}:`, parsed);
-          return parsed;
-        }
       }
     } catch (error) {
       console.error(`❌ שגיאה בטעינת נתונים מ-localStorage עבור ${key}:`, error);
@@ -114,9 +90,9 @@ export function useAutoSave<T>(initialData: T, options: UseAutoSaveOptions) {
     });
   };
 
-  // פונקציה לשמירה על יציאה משדה
+  // UNUSED CODE - פונקציה לשמירה על יציאה משדה (כבוי כי saveOnBlur = false)
   const handleBlur = () => {
-    if (!saveOnBlur) return;
+    if (!saveOnBlur) return; // לא עובד כי saveOnBlur = false
     
     // ביטול timer קודם אם יש
     if (blurTimeoutRef.current) {
@@ -132,9 +108,9 @@ export function useAutoSave<T>(initialData: T, options: UseAutoSaveOptions) {
     }, blurDelayMs);
   };
 
-  // שמירה אוטומטית תקופתית (רק אם interval > 0)
+  // UNUSED CODE - שמירה אוטומטית תקופתית (כבוי כי interval = 0)
   useEffect(() => {
-    if (interval > 0) {
+    if (interval > 0) { // לא עובד כי interval = 0
       intervalRef.current = setInterval(() => {
         if (JSON.stringify(data) !== JSON.stringify(lastSavedRef.current)) {
           console.log(`⏰ שמירה אוטומטית תקופתית עבור ${key}`);
@@ -150,13 +126,13 @@ export function useAutoSave<T>(initialData: T, options: UseAutoSaveOptions) {
     }
   }, [data, interval, key]);
 
-  // בדיקה תקופתית שהנתונים לא נמחקו
+  // UNUSED CODE - בדיקה תקופתית שהנתונים לא נמחקו (מיותר כי אין גיבויים)
   useEffect(() => {
     const checkDataIntegrity = () => {
       const currentData = localStorage.getItem(key);
       if (!currentData && isInitializedRef.current) {
         console.warn(`⚠️ נתונים נמחקו עבור ${key}, מנסה לשחזר מגיבוי...`);
-        const restoredData = loadFromStorage();
+        const restoredData = loadFromStorage(); // לא יעיל כי אין גיבויים
         if (restoredData) {
           setData(restoredData);
           saveToStorage(restoredData);
@@ -164,7 +140,7 @@ export function useAutoSave<T>(initialData: T, options: UseAutoSaveOptions) {
       }
     };
 
-    const integrityInterval = setInterval(checkDataIntegrity, 10000); // בדיקה כל 10 שניות
+    const integrityInterval = setInterval(checkDataIntegrity, 10000); // בדיקה כל 10 שניות - מיותר
     
     return () => clearInterval(integrityInterval);
   }, [key]);
@@ -196,7 +172,7 @@ export function useAutoSave<T>(initialData: T, options: UseAutoSaveOptions) {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [data, key]);
 
-  // סימון שהקומפוננטה אותחלה
+  // UNUSED CODE - סימון שהקומפוננטה אותחלה (מיותר כי לא משתמשים בו)
   useEffect(() => {
     isInitializedRef.current = true;
   }, []);
@@ -212,14 +188,11 @@ export function useAutoSave<T>(initialData: T, options: UseAutoSaveOptions) {
     clearSaved: () => {
       localStorage.removeItem(key);
       localStorage.removeItem(`${key}_last_saved`);
-      // ניקוי כל הגיבויים
-      const backupKeys = Object.keys(localStorage).filter(k => k.startsWith(`${key}_backup_`));
-      backupKeys.forEach(backupKey => localStorage.removeItem(backupKey));
       console.log(`🗑️ נוקה localStorage עבור ${key}`);
     },
-    // פונקציה לשחזור מגיבוי
+    // UNUSED CODE - פונקציה לשחזור מגיבוי (מיותר כי אין גיבויים)
     restoreFromBackup: () => {
-      const restoredData = loadFromStorage();
+      const restoredData = loadFromStorage(); // לא יעיל כי אין גיבויים
       if (restoredData) {
         setData(restoredData);
         return true;
