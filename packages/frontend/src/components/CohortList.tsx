@@ -28,11 +28,12 @@ const CohortUpdateForm = ({
 
   const [name, setName] = useState(cohort.name);
   const [startDate, setStartDate] = useState(formatDate(cohort.startDate));
-  const [touched, setTouched] = useState({ name: false, startDate: false });
-  const [errors, setErrors] = useState<{ name?: string; startDate?: string }>({});
+  const [endDate, setEndDate] = useState(formatDate(cohort.endDate));
+  const [touched, setTouched] = useState({ name: false, startDate: false, endDate: false });
+  const [errors, setErrors] = useState<{ name?: string; startDate?: string; endDate?: string }>({});
 
   // Validation logic
-  const validate = (field: 'name' | 'startDate', value: string) => {
+  const validate = (field: 'name' | 'startDate' | 'endDate', value: string) => {
     if (field === 'name') {
       if (!value.trim()) return 'Name is required.';
       if (!/^[a-zA-Z0-9 ]+$/.test(value)) return 'Name must contain only letters, numbers, and spaces.';
@@ -40,19 +41,51 @@ const CohortUpdateForm = ({
     }
     if (field === 'startDate') {
       if (!value) return 'Start date is required.';
-      // Check for valid date (YYYY-MM-DD)
       if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'Invalid date format.';
       const d = new Date(value);
       if (isNaN(d.getTime())) return 'Invalid date.';
+      // Check startDate < endDate if endDate is set
+      if (endDate && /^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
+        const sd = new Date(value);
+        const ed = new Date(endDate);
+        if (sd > ed) return 'Start date must be before end date.';
+      }
+      return '';
+    }
+    if (field === 'endDate') {
+      if (!value) return 'End date is required.';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'Invalid date format.';
+      const d = new Date(value);
+      if (isNaN(d.getTime())) return 'Invalid date.';
+      // Check endDate > startDate if startDate is set
+      if (startDate && /^\d{4}-\d{2}-\d{2}$/.test(startDate)) {
+        const sd = new Date(startDate);
+        const ed = new Date(value);
+        if (ed < sd) return 'End date must be after start date.';
+      }
       return '';
     }
     return '';
   };
 
   // On blur handlers
-  const handleBlur = (field: 'name' | 'startDate') => {
+  const handleBlur = (field: 'name' | 'startDate' | 'endDate') => {
     setTouched(t => ({ ...t, [field]: true }));
-    setErrors(e => ({ ...e, [field]: validate(field, field === 'name' ? name : startDate) }));
+    let value;
+    switch (field) {
+      case 'name':
+        value = name;
+        break;
+      case 'startDate':
+        value = startDate;
+        break;
+      case 'endDate':
+        value = endDate;
+        break;
+      default:
+        value = '';
+    }
+    setErrors(e => ({ ...e, [field]: validate(field, value) }));
   };
 
   // On change handlers (do not validate on change, just update value)
@@ -62,20 +95,24 @@ const CohortUpdateForm = ({
   const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setStartDate(e.target.value);
   };
+  const handleEndDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setEndDate(e.target.value);
+  };
 
   // Disable Save if any errors or required fields missing
   const isSaveDisabled =
-    !!validate('name', name) || !!validate('startDate', startDate);
+    !!validate('name', name) || !!validate('startDate', startDate) || !!validate('endDate', endDate);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // Validate all fields on submit (in case user never blurred)
     const nameError = validate('name', name);
     const startDateError = validate('startDate', startDate);
-    setTouched({ name: true, startDate: true });
-    setErrors({ name: nameError, startDate: startDateError });
-    if (nameError || startDateError) return;
-    onSave({ ...cohort, name, startDate: new Date(startDate) });
+    const endDateError = validate('endDate', endDate);
+    setTouched({ name: true, startDate: true, endDate: true });
+    setErrors({ name: nameError, startDate: startDateError, endDate: endDateError });
+    if (nameError || startDateError || endDateError) return;
+    onSave({ ...cohort, name, startDate: new Date(startDate), endDate: new Date(endDate) });
   };
 
   return (
@@ -105,6 +142,20 @@ const CohortUpdateForm = ({
         />
         {touched.startDate && errors.startDate && (
           <div style={{ color: 'red', marginTop: 4 }}>{errors.startDate}</div>
+        )}
+      </div>
+      <div style={{ marginBottom: 12 }}>
+        <label style={{ marginRight: 8 }}>End Date:</label>
+        <input
+          type="date"
+          value={endDate}
+          onChange={handleEndDateChange}
+          onBlur={() => handleBlur('endDate')}
+          required
+          style={{color:'black'}}
+        />
+        {touched.endDate && errors.endDate && (
+          <div style={{ color: 'red', marginTop: 4 }}>{errors.endDate}</div>
         )}
       </div>
       <button type="submit" className='bg-primary' style={{ marginRight: 8, color: 'white', border: 'none', padding: '6px 16px', borderRadius: 4 }} disabled={isSaveDisabled}>Save</button>
