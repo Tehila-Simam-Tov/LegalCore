@@ -71,7 +71,7 @@ const CohortUpdateForm = ({
   // On blur handlers
   const handleBlur = (field: 'name' | 'startDate' | 'endDate') => {
     setTouched(t => ({ ...t, [field]: true }));
-    let value;
+    let value: string;
     switch (field) {
       case 'name':
         value = name;
