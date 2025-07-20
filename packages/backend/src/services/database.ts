@@ -1,6 +1,7 @@
 
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { ContentItem, ContentMetadata, ContentAnalytics, ContentType, ContentStatus, ContentCategory } from '@base-project/shared';
+import { v4 as uuidv4 } from 'uuid';  // תוודאי שהייבאת את זה
 
 export class DatabaseService {
   private readonly contentTableName = 'content';
@@ -45,25 +46,27 @@ export class DatabaseService {
     }
   }
 
-  async createContentItem(item: Omit<ContentItem, 'id'>): Promise<ContentItem> {
-    try {
-      const { data, error } = await this.getClient()
-        .from(this.contentTableName)
-        .insert([item])
-        .select()
-        .single();
+  async createContentItem(item: ContentItem): Promise<ContentItem> {
+  try {
+    console.log('In DB service, inserting item:', item); // כאן
+    const { data, error } = await this.getClient()
+      .from(this.contentTableName)
+      .insert([item])
+      .select()
+      .single();
 
-      if (error) {
-        console.error('Database error creating content item:', error);
-        throw new Error('Failed to create content item in database');
-      }
-
-      return data;
-    } catch (error) {
-      console.error('Error in createContentItem:', error);
-      throw error;
+    if (error) {
+      console.error('Database error creating content item:', error);
+      throw new Error('Failed to create content item in database');
     }
+
+    return data;
+  } catch (error) {
+    console.error('Error in createContentItem:', error);
+    throw error;
   }
+}
+
 
   async createContentMetadata(metadata: ContentMetadata): Promise<ContentMetadata> {
     try {
@@ -105,18 +108,20 @@ export class DatabaseService {
     }
   }
 
+
   async initializeSampleData(): Promise<void> {
     try {
       const items = await this.getAllContentItems();
-      
+
       if (items.length === 0) {
         console.log('Initializing database with sample content data...');
-        
-        const sampleItems: Omit<ContentItem, 'id'>[] = [
+
+        const sampleItems: ContentItem[] = [
           {
+            id: uuidv4(),
             title: 'Sample Article 1',
             description: 'Description for Sample Article 1',
-            categoryid:1,
+            categoryid: 1,
             typeid: 1,
             statusid: 1,
             authorid: 'author-1',
@@ -124,16 +129,16 @@ export class DatabaseService {
             updatedat: new Date(),
             tags: [],
             metadata: {
-              contentid:'m',
-              language: 'english'
-            }
+              contentid: 'm',
+              language: 'english',
+            },
           },
         ];
 
         for (const item of sampleItems) {
           await this.createContentItem(item);
         }
-        
+
         console.log('Sample content data initialized successfully');
       }
     } catch (error) {

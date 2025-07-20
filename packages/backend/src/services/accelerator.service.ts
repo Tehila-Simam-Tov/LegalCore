@@ -62,7 +62,8 @@ export class AcceleratorService {
         console.error('DB error fetching applications for cohort:', error)
         throw new Error('Failed to fetch applications for cohorts from database.')
       }
-      return (data || []).map(row => camelcaseKeys(row, { deep: true })) as unknown as AcceleratorApplication[]
+      return (data || []).map(row => 
+        camelcaseKeys(row, { deep: true })) as unknown as AcceleratorApplication[]
     }
     catch(error)
     {
