@@ -21,8 +21,8 @@ export const cohortValidator = {
             return res.status(400).json({ error: 'Start date must be before end date.' });
         }
         // Validate currentParticipants > 0 if present
-        if (currentParticipants !== undefined && (typeof currentParticipants !== 'number' || currentParticipants <= 0)) {
-            return res.status(400).json({ error: 'currentParticipants must be a positive number.' });
+        if (currentParticipants !== undefined && (typeof currentParticipants !== 'number' || currentParticipants < 0)) {
+            return res.status(400).json({ error: 'currentParticipants must be a non-negative number.' });
         }
         next();
     },
