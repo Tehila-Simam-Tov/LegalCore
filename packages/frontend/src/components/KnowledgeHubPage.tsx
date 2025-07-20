@@ -3,7 +3,7 @@ import axios from 'axios';
 import { getAllContent, deleteContent } from '../services/contentServise';
 import { ContentItem } from '@base-project/shared/src/models/Content';
 import { Button } from '../components/UI/Button/button';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { PencilLine, Trash2, Download } from 'lucide-react';
 import {
     Tooltip,
@@ -63,12 +63,24 @@ const handleDownloadPdf = async (id: string, title: string) => {
     }
 };
 
+function isAdminFromToken(): boolean {
+  try {
+    const token = localStorage.getItem('jwtToken');
+    if (!token) return false;
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    return payload.role === 'Admin';
+  } catch {
+    return false;
+  }
+}
+
 export const KnowledgeHubPage: React.FC = () => {
     const [contentItems, setContentItems] = useState<ContentItem[]>([]);
     const [visibleCount, setVisibleCount] = useState(3);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [deleteCandidate, setDeleteCandidate] = useState<ContentItem | null>(null);
+    const [isAdmin, setIsAdmin] = useState(false);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -85,6 +97,10 @@ export const KnowledgeHubPage: React.FC = () => {
         window.addEventListener('scroll', handleScroll);
         return () => window.removeEventListener('scroll', handleScroll);
     }, [visibleCount, contentItems]);
+
+    useEffect(() => {
+        setIsAdmin(isAdminFromToken());
+    }, []);
 
     const loadContent = async () => {
         setLoading(true);
@@ -148,6 +164,15 @@ export const KnowledgeHubPage: React.FC = () => {
                     Add Article
                 </Button>
             </div>
+
+            {/* קישור למערכת ניהול תגיות - רק לאדמין */}
+            {isAdmin && (
+                <div className="flex justify-end mb-4">
+                    <Link to="/admin/tags">
+                        <Button variant="secondary" className="font-bold">Tag Management</Button>
+                    </Link>
+                </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-4 lg:grid-cols-6 gap-6 w-full max-w-7xl">
                 {contentItems
