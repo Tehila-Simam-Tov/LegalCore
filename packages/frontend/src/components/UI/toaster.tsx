@@ -8,8 +8,10 @@ import {
   ToastViewport,
 } from "../../components/UI/toast"
 
+import { CheckCircle } from "lucide-react"; // או כל אייקון אחר
+
 export function Toaster() {
-  const { toasts } = useToast()
+  const { toasts } = useToast();
 
   return (
     <ToastProvider>
@@ -17,7 +19,10 @@ export function Toaster() {
         return (
           <Toast key={id} {...props}>
             <div className="grid gap-1">
-              {title && <ToastTitle>{title}</ToastTitle>}
+              <div className="flex items-center gap-2">
+                <CheckCircle className="text-blue-500 w-5 h-5" /> {/* אייקון */}
+                {title && <ToastTitle>{title}</ToastTitle>}
+              </div>
               {description && (
                 <ToastDescription>{description}</ToastDescription>
               )}
@@ -25,9 +30,9 @@ export function Toaster() {
             {action}
             <ToastClose />
           </Toast>
-        )
+        );
       })}
       <ToastViewport />
     </ToastProvider>
-  )
+  );
 }
