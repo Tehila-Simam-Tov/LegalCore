@@ -1,13 +1,11 @@
-import dotenv from 'dotenv';
-dotenv.config();
 
+import 'dotenv/config';
+console.log('SUPABASE_URL:', process.env.SUPABASE_URL);
 process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0'; // 🚨 רק לפיתוח
 
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
-
-// כל הייבוא של הראוטים והשירותים שלך:
 import formsRouter from './routes/Forms.routes';
 import EmailContactFrmRouter from './routes/EmailContactFormRouter';
 import faqRouter from './routes/faqRouter';
@@ -28,16 +26,16 @@ import cohortEventRoute from './routes/cohortEventRoutes';
 import EventRoute from './routes/events';
 import profileSearchRoutes from './routes/profileSearchRoutes';
 import createDonationRouter from './routes/donationRoutes';
-import uploadFileRoutes from './routes/uploadFile';
+// import uploadFileRoutes from './routes/uploadFile'; // Uncomment if needed
 import resetRoutes from './routes/resetRoutes';
-import FormsRouter from './routes/Forms.routes';
 import DonationRoute from './routes/donationsRouter';
 import getPaypalClient from './utils/paypalClient';
 import zoomRoutes from './routes/zoom.routes';
 import contributionFormsRouter from './routes/ContribtionForm';
 import cohortRoutes from './routes/cohorts';
 import applicationRoutes from './routes/applications';
-import receiptRouter from './routes/receiptRoutes'; // ודא שייצוא ראוטר קבלה תקין
+import receiptRouter from './routes/receiptRoutes';
+import contentAuthRouter from './routes/contentAuth';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -56,6 +54,7 @@ app.use('/picture', express.static(path.join(__dirname, '../picture')));
 
 // Routes setup
 app.use('/api/forms', formsRouter);
+app.use('/api/content-auth', contentAuthRouter);
 app.use('/api/health', healthRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/faqs', faqRouter);
@@ -71,7 +70,6 @@ app.use('/api/pillars', pillarsRoutes);
 app.use('/api/our-team', OurTeamRoutes);
 app.use('/api/cohorts', cohortRoutes);
 app.use('/api/applications', applicationRoutes);
-app.use('/api/forms', FormsRouter);
 app.use('/api/contribution-forms', contributionFormsRouter);
 app.use('/api/reset', resetRoutes);
 app.use('/api/zoom', zoomRoutes);
@@ -79,18 +77,18 @@ app.use('/api/cohort', cohortRoute);
 app.use('/api/cohortevent', cohortEventRoute);
 app.use('/api/events', EventRoute);
 app.use('/api/profile-search', profileSearchRoutes);
-app.use('/api/contribution-forms', contributionFormsRouter);
 app.use('/api/donations', DonationRoute);
 app.use('/api/donations/receipt', receiptRouter);
-// app.use('/api/uploadFile', uploadFileRoutes); // אם תרצי להפעיל, תוציאי את הקומנט
- const paypalClientInstance = getPaypalClient();
-    app.use('/api/donations', createDonationRouter(paypalClientInstance));
-// אתחול PayPal ושימוש בנתיב ה-donations עם האינסטנס שלו
+// app.use('/api/uploadFile', uploadFileRoutes); // Uncomment if needed
+
+// PayPal and dynamic donation route
+const paypalClientInstance = getPaypalClient();
+app.use('/api/donations', createDonationRouter(paypalClientInstance));
+
+// Server and DB initialization
 (async () => {
   try {
-
     console.log('✅ PayPal client and donation routes initialized.');
-
     app.listen(PORT, async () => {
       console.log(`🚀 Server running on port ${PORT}`);
       console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);

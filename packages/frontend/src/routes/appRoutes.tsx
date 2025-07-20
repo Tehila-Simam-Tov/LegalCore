@@ -1,3 +1,4 @@
+import AdminTagsPage from '../pages/AdminTags';
 
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
@@ -67,6 +68,8 @@ export default function AppRoutes() {
       <Header />
       <div className="pt-36"></div>
       <Routes>
+        {/* Admin Tag Management (Admin only) */}
+        <Route path="/admin/tags" element={<AdminTagsPage />} />
         <Route path="/justicetech-map" element={<JusticeTechMapComponent />} />
         <Route path="/about" element={<AboutComponent />} />
         {/* <Route path="/contact" element={<LoginPage/>} /> */}
