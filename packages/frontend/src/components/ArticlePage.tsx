@@ -119,7 +119,59 @@ const ArticlePage: React.FC = () => {
           </Tooltip>
         </TooltipProvider>
 
-        <h1 className="text-3xl font-bold text-primary mb-4 break-words">{article.title}</h1>
+        <h1 className="text-3xl font-bold text-primary break-words">{article.title}</h1>
+
+        {article.publishedat && (
+          <p className="text-sm text-gray-400 mb-2">
+            Published on: {new Date(article.publishedat).toLocaleDateString()}
+          </p>
+        )}
+
+        {article.authorid && (
+          <p className="text-sm text-gray-400 mb-4">
+            Author ID: {article.authorid}
+          </p>
+        )}
+
+        {article.description && (
+          <p className="text-base text-gray-200 mb-6 whitespace-pre-wrap">
+            {article.description}
+          </p>
+        )}
+
+        {article.tags.length > 0 && (
+          <div className="mb-6 flex flex-wrap gap-2">
+            <span className="text-sm text-gray-300">Tags:</span>
+            {article.tags.map((tag) => (
+              <span
+                key={tag}
+                className="inline-block bg-primary/20 text-primary px-2 py-1 rounded-md text-xs"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {/* Report button above article content, square style */}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1rem' }}>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={() => setShowSendEmailButton(true)}
+                  className="p-2 rounded-md bg-pink-600 hover:bg-pink-700 text-white transition"
+                  aria-label="Report"
+                >
+                  <ReportProblemOutlinedIcon fontSize="small" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                דיווח על תוכן בעייתי
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
 
         {article.publishedat && (
           <p className="text-sm text-gray-400 mb-2">
@@ -192,23 +244,6 @@ const ArticlePage: React.FC = () => {
           </a>
         )}
 
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                onClick={() => setShowSendEmailButton(true)} // Show SendEmailButton on click
-                className="p-2 rounded-md bg-pink-600 hover:bg-pink-700 text-white transition"
-                aria-label="Report"
-              >
-                <ReportProblemOutlinedIcon fontSize="small" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="top">
-              Report inappropriate content
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-
       {/* Show SendEmailButton as a modal/dialog */}
       {showSendEmailButton && (
         <div
@@ -257,10 +292,6 @@ const ArticlePage: React.FC = () => {
           </div>
         </div>
       )}
-
-        {showSendEmailButton && (
-          <SendEmailButton />
-        )}
         {/* הדפסות שגיאה */}
         {error && (
           <div style={{ color: 'red', marginTop: '1rem', textAlign: 'center' }}>
