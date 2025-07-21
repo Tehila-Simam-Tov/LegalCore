@@ -39,6 +39,7 @@ import cohortRoutes from './routes/cohorts';
 import applicationRoutes from './routes/applications';
 import receiptRouter from './routes/receiptRoutes'; // ודא שייצוא ראוטר קבלה תקין
 import  routerEmail  from './routes/emailRout';
+import calendarEventsRouter from './routes/calendarEventsRouter';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -54,6 +55,7 @@ app.use(express.json());
 // Static folders
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 app.use('/picture', express.static(path.join(__dirname, '../picture')));
+app.use('/api/access-calendar-events', calendarEventsRouter);
 
 // Routes setup
 app.use('/api/send-report', routerEmail);
