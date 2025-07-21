@@ -39,6 +39,9 @@ import cohortRoutes from './routes/cohorts';
 import applicationRoutes from './routes/applications';
 import receiptRouter from './routes/receiptRoutes'; // ודא שייצוא ראוטר קבלה תקין
 import  routerEmail  from './routes/emailRout';
+import { cleanupOldDrafts, cleanupOldVersions } from './services/draftService'; // שירות לניקוי טיוטות ישנות
+import usersCommentsRoutes from './routes/usersComments'; // Import the users comments routes
+import calendarEventsRouter from './routes/calendarEventsRouter';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -54,7 +57,13 @@ app.use(express.json());
 // Static folders
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 app.use('/picture', express.static(path.join(__dirname, '../picture')));
+//********************** */
+import uploadFileRouter from './routes/uploadFile';
 
+app.use('/api/access-calendar-events', calendarEventsRouter);
+
+app.use('/api/upload', uploadFileRouter);
+/**************************** */
 // Routes setup
 app.use('/api/send-report', routerEmail);
 app.use('/api/forms', formsRouter);
@@ -84,9 +93,15 @@ app.use('/api/profile-search', profileSearchRoutes);
 app.use('/api/contribution-forms', contributionFormsRouter);
 app.use('/api/donations', DonationRoute);
 app.use('/api/donations/receipt', receiptRouter);
+app.use('/api/usersComments', usersCommentsRoutes);
 // app.use('/api/uploadFile', uploadFileRoutes); // אם תרצי להפעיל, תוציאי את הקומנט
  const paypalClientInstance = getPaypalClient();
     app.use('/api/donations', createDonationRouter(paypalClientInstance));
+
+    setInterval(() =>{
+    cleanupOldDrafts();
+    cleanupOldVersions(); // Assuming 1 is the draftId, you might want to adjust this
+  }, 24 * 60 * 60 * 1000); 
 // אתחול PayPal ושימוש בנתיב ה-donations עם האינסטנס שלו
 (async () => {
   try {
@@ -121,3 +136,4 @@ app.use('/api/donations/receipt', receiptRouter);
     process.exit(1);
   }
 })();
+//for commit

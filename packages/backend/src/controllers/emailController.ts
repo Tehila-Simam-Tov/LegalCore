@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { sendEmail } from '../services/emailService';
 
 export const sendReportEmail = (req: Request, res: Response) => {
-  const to = process.env.EMAIL;
+  const to = process.env.EMAIL_USER;
   const { category, text } = req.body;
 
   if (!category || !text) {

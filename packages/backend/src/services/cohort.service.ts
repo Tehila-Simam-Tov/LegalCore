@@ -72,8 +72,19 @@ async getCohortById(id: string): Promise<Cohort | null> {
 //create a new cohort
   async createCohort(cohort: Omit<Cohort, 'id'>): Promise<Cohort|undefined> {
     try {
-       const payload = snakecaseKeys(
- { ...cohort, createdAt: new Date(), updatedAt: new Date() }, { deep: true })
+      // Convert dd/MM/yyyy string to YYYY-MM-DD string for DB
+      const parseDDMMYYYY = (str: string): string => {
+        const [day, month, year] = str.split('/').map(Number);
+        return `${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+      };
+      const payload = snakecaseKeys({
+        ...cohort,
+        startDate: typeof cohort.startDate === 'string' ? parseDDMMYYYY(cohort.startDate) : cohort.startDate,
+        endDate: typeof cohort.endDate === 'string' ? parseDDMMYYYY(cohort.endDate) : cohort.endDate,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }, { deep: true });
+      console.log('DB payload:', payload);
       const { data, error } = await this.getClient()
         .from(this.tableName)
         .insert([payload])
@@ -86,7 +97,7 @@ async getCohortById(id: string): Promise<Cohort | null> {
       }
 
       //convert to camelCase
-    return data ? camelcaseKeys(data, { deep: true }) as unknown as Cohort:undefined;
+      return data ? camelcaseKeys(data, { deep: true }) as unknown as Cohort : undefined;
     } catch (error) {
       console.error('Error in createCohort:', error);
       throw error;
@@ -96,20 +107,30 @@ async getCohortById(id: string): Promise<Cohort | null> {
   //update a cohort details
   async updateCohort(id: string, updates: Partial<Cohort>): Promise<Cohort | null> {
     try {
-      const payload = snakecaseKeys( { ...updates, updatedAt: new Date() }, { deep: true })
-   
+      // Convert dd/MM/yyyy string to YYYY-MM-DD string for DB
+      const parseDDMMYYYY = (str: string): string => {
+        const [day, month, year] = str.split('/').map(Number);
+        return `${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+      };
+      const payload = snakecaseKeys({
+        ...updates,
+        startDate: typeof updates.startDate === 'string' ? parseDDMMYYYY(updates.startDate) : updates.startDate,
+        endDate: typeof updates.endDate === 'string' ? parseDDMMYYYY(updates.endDate) : updates.endDate,
+        updatedAt: new Date(),
+      }, { deep: true });
+      console.log('DB payload:', payload);
       const { data, error } = await this.getClient()
         .from(this.tableName)
         .update(payload)
         .eq('id', id)
         .select()
-        .single()
+        .single();
 
       if (error) {
         console.error(`DB error updating cohort ${id}:`, error)
         throw new Error(`Failed to update cohort ${id}.`)
       }
-      return data
+      return data;
     }
     catch (error) {
       console.error('Error in updateCohort:', error)
