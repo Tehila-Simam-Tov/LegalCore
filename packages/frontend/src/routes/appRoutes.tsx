@@ -42,6 +42,7 @@ import Acclerator from '../components/Accelerator';
 import { Zoom } from '@mui/material';
 import MeetingComponent from '../components/Zoom';
 import { AddContentTypeSelector } from '../components/AddContentTypeSelector';
+import Draft  from '../features/content/Draft';
 /*
 import ContributeFunding from "../pages/Contribute/ContributeFunding";
 import ContributionSection from '../components/ContributionSection';
@@ -72,8 +73,11 @@ export default function AppRoutes() {
         {/* <Route path="/contact" element={<LoginPage/>} /> */}
         <Route path="/treaty" element={<ATJTreaty />} />
         <Route path="/" element={<App />} />
+  <Route path="/edit-draft" element={<Draft />} />
+
+
 <Route path='/accelerator'  element={<Accelerator/>}></Route>
-// Pass an empty array or the correct meetings data as a prop
+{/* Pass an empty array or the correct meetings data as a prop */}
 <Route path='/zoom' element={<MeetingComponent  />}></Route>
         <Route path="/signup" element={<SignupForm />} />
         <Route path="/login" element={<LoginForm />} />
