@@ -1,13 +1,29 @@
 import React, { useEffect, useState } from 'react';
 import { Cohort } from '@base-project/shared';
 import { apiService } from '../services/api';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import './CohortList.css';
 
-function formatDateForDisplay(date: unknown): string {
+const formatDateForDisplay = (date: string | Date | undefined | null): string => {
   if (!date) return '';
-  if (typeof date === 'string') return date.slice(0, 10);
-  if (date instanceof Date) return date.toISOString().slice(0, 10);
-  return '';
+  const d = new Date(date);
+  if (isNaN(d.getTime())) return '';
+  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth()+1).padStart(2, '0')}/${d.getFullYear()}`;
 }
+
+const formatDDMMYYYY = (date: Date | string | null): string => {
+  if (!date) return '';
+  const d = typeof date === 'string' ? new Date(date) : date;
+  if (isNaN(d.getTime())) return '';
+  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth()+1).padStart(2, '0')}/${d.getFullYear()}`;
+};
+const parseDDMMYYYY = (str: string): Date | null => {
+  if (!str) return null;
+  const [day, month, year] = str.split('/').map(Number);
+  if (!day || !month || !year) return null;
+  return new Date(year, month - 1, day);
+};
 
 const CohortUpdateForm = ({
   cohort,
@@ -19,16 +35,23 @@ const CohortUpdateForm = ({
   onCancel: () => void;
 }) => {
   // Ensure startDate is a string in YYYY-MM-DD format
-  const formatDate = (date: string | Date) => {
+  // Format date as dd/MM/yyyy for backend and as YYYY-MM-DD for input
+  const formatDateDDMMYYYY = (date: string | Date) => {
     if (!date) return '';
-    if (typeof date === 'string') return date.slice(0, 10);
-    // If it's a Date object
-    return date.toISOString().slice(0, 10);
+    const d = typeof date === 'string' ? new Date(date) : date;
+    if (isNaN(d.getTime())) return '';
+    return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth()+1).padStart(2, '0')}/${d.getFullYear()}`;
+  };
+  const formatDateYYYYMMDD = (date: string | Date) => {
+    if (!date) return '';
+    const d = typeof date === 'string' ? new Date(date) : date;
+    if (isNaN(d.getTime())) return '';
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   };
 
   const [name, setName] = useState(cohort.name);
-  const [startDate, setStartDate] = useState(formatDate(cohort.startDate));
-  const [endDate, setEndDate] = useState(formatDate(cohort.endDate));
+  const [startDate, setStartDate] = useState(cohort.startDate ? formatDDMMYYYY(cohort.startDate) : '');
+  const [endDate, setEndDate] = useState(cohort.endDate ? formatDDMMYYYY(cohort.endDate) : '');
   const [touched, setTouched] = useState({ name: false, startDate: false, endDate: false });
   const [errors, setErrors] = useState<{ name?: string; startDate?: string; endDate?: string }>({});
 
@@ -41,27 +64,27 @@ const CohortUpdateForm = ({
     }
     if (field === 'startDate') {
       if (!value) return 'Start date is required.';
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'Invalid date format.';
-      const d = new Date(value);
-      if (isNaN(d.getTime())) return 'Invalid date.';
+      if (!/^\d{2}\/\d{2}\/\d{4}$/.test(value)) return 'Invalid date format.';
+      const d = parseDDMMYYYY(value);
+      if (!d || isNaN(d.getTime())) return 'Invalid date.';
       // Check startDate < endDate if endDate is set
-      if (endDate && /^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
-        const sd = new Date(value);
-        const ed = new Date(endDate);
-        if (sd > ed) return 'Start date must be before end date.';
+      if (endDate && /^\d{2}\/\d{2}\/\d{4}$/.test(endDate)) {
+        const sd = parseDDMMYYYY(value);
+        const ed = parseDDMMYYYY(endDate);
+        if (sd && ed && sd > ed) return 'Start date must be before end date.';
       }
       return '';
     }
     if (field === 'endDate') {
       if (!value) return 'End date is required.';
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'Invalid date format.';
-      const d = new Date(value);
-      if (isNaN(d.getTime())) return 'Invalid date.';
+      if (!/^\d{2}\/\d{2}\/\d{4}$/.test(value)) return 'Invalid date format.';
+      const d = parseDDMMYYYY(value);
+      if (!d || isNaN(d.getTime())) return 'Invalid date.';
       // Check endDate > startDate if startDate is set
-      if (startDate && /^\d{4}-\d{2}-\d{2}$/.test(startDate)) {
-        const sd = new Date(startDate);
-        const ed = new Date(value);
-        if (ed < sd) return 'End date must be after start date.';
+      if (startDate && /^\d{2}\/\d{2}\/\d{4}$/.test(startDate)) {
+        const sd = parseDDMMYYYY(startDate);
+        const ed = parseDDMMYYYY(value);
+        if (sd && ed && ed < sd) return 'End date must be after start date.';
       }
       return '';
     }
@@ -92,11 +115,11 @@ const CohortUpdateForm = ({
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
   };
-  const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setStartDate(e.target.value);
+  const handleStartDateChange = (date: Date | null) => {
+    setStartDate(date ? formatDDMMYYYY(date) : '');
   };
-  const handleEndDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setEndDate(e.target.value);
+  const handleEndDateChange = (date: Date | null) => {
+    setEndDate(date ? formatDDMMYYYY(date) : '');
   };
 
   // Disable Save if any errors or required fields missing
@@ -112,7 +135,14 @@ const CohortUpdateForm = ({
     setTouched({ name: true, startDate: true, endDate: true });
     setErrors({ name: nameError, startDate: startDateError, endDate: endDateError });
     if (nameError || startDateError || endDateError) return;
-    onSave({ ...cohort, name, startDate: new Date(startDate), endDate: new Date(endDate) });
+    // Pass startDate and endDate as dd/MM/yyyy strings
+    // Pass startDate and endDate as Date objects
+    onSave({
+      ...cohort,
+      name,
+      startDate: startDate as unknown as Date,
+      endDate: endDate as unknown as Date
+    });
   };
 
   return (
@@ -132,13 +162,14 @@ const CohortUpdateForm = ({
       </div>
       <div style={{ marginBottom: 12 }}>
         <label style={{ marginRight: 8 }}>Start Date:</label>
-        <input
-          type="date"
-          value={startDate}
+        <DatePicker
+          selected={parseDDMMYYYY(startDate)}
           onChange={handleStartDateChange}
+          dateFormat="dd/MM/yyyy"
+          placeholderText="dd/MM/yyyy"
           onBlur={() => handleBlur('startDate')}
           required
-          style={{color:'black'}}
+          className="form-control datepicker-black"
         />
         {touched.startDate && errors.startDate && (
           <div style={{ color: 'red', marginTop: 4 }}>{errors.startDate}</div>
@@ -146,13 +177,14 @@ const CohortUpdateForm = ({
       </div>
       <div style={{ marginBottom: 12 }}>
         <label style={{ marginRight: 8 }}>End Date:</label>
-        <input
-          type="date"
-          value={endDate}
+        <DatePicker
+          selected={parseDDMMYYYY(endDate)}
           onChange={handleEndDateChange}
+          dateFormat="dd/MM/yyyy"
+          placeholderText="dd/MM/yyyy"
           onBlur={() => handleBlur('endDate')}
           required
-          style={{color:'black'}}
+          className="form-control datepicker-black"
         />
         {touched.endDate && errors.endDate && (
           <div style={{ color: 'red', marginTop: 4 }}>{errors.endDate}</div>
@@ -179,7 +211,11 @@ const CohortList: React.FC<CohortListProps> = ({ cohorts, loading, error, onClos
 
   const handleUpdate = async (updated: Cohort) => {
     try {
-      await require('../services/api').apiService.updateCohort(updated.id, { name: updated.name, startDate: updated.startDate });
+      await require('../services/api').apiService.updateCohort(updated.id, {
+        name: updated.name,
+        startDate: updated.startDate,
+        endDate: updated.endDate
+      });
       setEditingCohort(null);
       if (onRefresh) await onRefresh(updated);
     } catch {
