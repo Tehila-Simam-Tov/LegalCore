@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-// import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { Button } from "./UI/Button/button";
 const HeroSection = () => {
@@ -50,7 +49,7 @@ const HeroSection = () => {
     return num + suffix;
   };
   return (
-     <section className="bg-background text-white pt-32 md:pt-40 px-6 relative overflow-hidden">
+     <section className="bg-background text-white pt-0 md:pt-5 px-6 relative overflow-hidden">
       {/* Animated Background Pattern */}
       <div className="absolute inset-0 opacity-10">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-pink-500/20 animate-pulse"></div>
@@ -123,14 +122,3 @@ const HeroSection = () => {
   );
 };
 export default HeroSection;
-
-
-
-
-
-
-
-
-
-
-

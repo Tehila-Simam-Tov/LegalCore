@@ -91,6 +91,14 @@ const ReviewAndSubmitStep: React.FC<Props> = ({ formData, prevStep, setStep }) =
         });
 
         setSuccessMessage(response.data.message || "Profile submitted successfully!");
+        
+        // ניקוי localStorage אחרי שמירה מוצלחת
+        const userId = localStorage.getItem('userId') || 'anonymous';
+        const draftKey = `profile_form_draft_${userId}`;
+        localStorage.removeItem(draftKey);
+        localStorage.removeItem(`${draftKey}_last_saved`);
+        
+        console.log(`🗑️ נוקה localStorage עבור ${draftKey} אחרי שמירה מוצלחת`);
       } else {
         const flattenedData = {
           user_id: "efc64169-6f5b-45e5-b281-c7bf4fc1a93f",
@@ -109,6 +117,14 @@ const ReviewAndSubmitStep: React.FC<Props> = ({ formData, prevStep, setStep }) =
 
         const response = await axios.post("http://localhost:3001/api/profile", flattenedData);
         setSuccessMessage(response.data.message || "Profile submitted successfully!");
+        
+        // ניקוי localStorage אחרי שמירה מוצלחת
+        const userId = localStorage.getItem('userId') || 'anonymous';
+        const draftKey = `profile_form_draft_${userId}`;
+        localStorage.removeItem(draftKey);
+        localStorage.removeItem(`${draftKey}_last_saved`);
+        
+        console.log(`🗑️ נוקה localStorage עבור ${draftKey} אחרי שמירה מוצלחת`);
       }
     } catch (err: any) {
       if (err.response?.data?.errors && Array.isArray(err.response.data.errors)) {

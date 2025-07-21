@@ -1,4 +1,4 @@
-
+// Home.tsx
 import About from "../components/AboutComponent";
 import ContactSection from "../components/ContactSection";
 import ContributionSection from "../components/ContributionSection";
@@ -7,11 +7,12 @@ import HeroSection from "../components/HeroSection";
 import MissionSection from "../components/MissionSection";
 import PillarSection from "../components/PillarSection";
 import SectionDivider from "../components/SectionDivider";
+import { useEffect } from "react";
 
 const Home = () => {
   return (
     <>
-
+ 
       <HeroSection />
       <SectionDivider question="What are the foundational pillars of justice transformation?" />
       <PillarSection />
@@ -23,10 +24,7 @@ const Home = () => {
       <FAQSection />
       <SectionDivider question="Ready to connect and take the next step?" />
       <ContactSection />
-
-
     </>
-
   );
 }
 

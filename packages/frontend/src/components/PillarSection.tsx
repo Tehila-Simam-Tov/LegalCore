@@ -25,7 +25,6 @@ const ThreePillars = () => {
         fetchPillars();
     }, []);
 
-
     return (
         <section className="py-20 px-6">
             <div className="container mx-auto">
@@ -50,10 +49,10 @@ const ThreePillars = () => {
                     ))}
                 </div>
 
-
             </div>
         </section>
     );
 };
 
 export default ThreePillars;
+

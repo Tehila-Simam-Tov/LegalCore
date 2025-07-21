@@ -1,7 +1,7 @@
 const styles = {
   circle: {
-    width: '30px',
-    height: '30px',
+    width: '38px',
+    height: '38px',
     borderRadius: '50%',
     backgroundColor: 'hsl(var(--primary))',
     display: 'flex',
@@ -12,7 +12,7 @@ const styles = {
   circleText: {
     color: 'white',
     fontWeight: 'bold', // שים לב שהשתנה מ-'solid' ל-'bold'
-    fontSize: '17px', // הקטנת גודל הכתב
+    fontSize: '22px', // הקטנת גודל הכתב
     lineHeight: '30px', // מרכז את הכתב vertically בעיגול
   },
 };
