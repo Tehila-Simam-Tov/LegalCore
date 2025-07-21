@@ -41,6 +41,8 @@ import receiptRouter from './routes/receiptRoutes'; // ודא שייצוא רא�
 import  routerEmail  from './routes/emailRout';
 import { cleanupOldDrafts, cleanupOldVersions } from './services/draftService'; // שירות לניקוי טיוטות ישנות
 import usersCommentsRoutes from './routes/usersComments'; // Import the users comments routes
+import calendarEventsRouter from './routes/calendarEventsRouter';
+
 const app = express();
 const PORT = process.env.PORT || 3001;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
@@ -58,6 +60,7 @@ app.use('/picture', express.static(path.join(__dirname, '../picture')));
 //********************** */
 import uploadFileRouter from './routes/uploadFile';
 
+app.use('/api/access-calendar-events', calendarEventsRouter);
 
 app.use('/api/upload', uploadFileRouter);
 /**************************** */
