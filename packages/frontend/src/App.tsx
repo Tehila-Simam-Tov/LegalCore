@@ -183,7 +183,7 @@ function App() {
       {/* <DeleteProfileForm/> */}
       {/* <Header /> */}
       
-      <UploadFailes></UploadFailes>
+      {/* <UploadFailes></UploadFailes> */}
       {/* <ReportForm /> */}
     </div>
    
