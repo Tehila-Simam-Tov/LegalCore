@@ -181,7 +181,8 @@ function App() {
       {/* <UpdateProfileForm/> */}
       {/* <DeleteProfileForm/> */}
       {/* <Header /> */}
-            {/* <ReportForm /> */}
+      
+      {/* <ReportForm /> */}
     </div>
    
   );

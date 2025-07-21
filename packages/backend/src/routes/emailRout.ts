@@ -3,6 +3,8 @@ import { sendReportEmail } from '../controllers/emailController';
 
 const router: Router = Router();
 
-router.post('/send-report', sendReportEmail);
+router.post('/', sendReportEmail); 
 
 export default router;
+
+

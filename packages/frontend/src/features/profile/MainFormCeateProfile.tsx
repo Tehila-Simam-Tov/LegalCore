@@ -59,11 +59,14 @@ const initialFormData: FormData = {
 }
 
 const MainFormCeateProfile: React.FC = () => {
-  // שימוש ב-hook לשמירה אוטומטית כל 30 שניות
+  // קבלת ה-ID של המשתמש הנוכחי
+  const userId = localStorage.getItem('userId') || 'anonymous';
+  
+  // שימוש ב-hook לשמירה אוטומטית 5 שניות אחרי הקלדה
   const { data: formData, setData: setFormData } = useAutoSave(initialFormData, {
-    key: "profile_form_draft",
-    interval: 30000, // 30 שניות
-    debounceMs: 1000, // 1 שנייה
+    key: `profile_form_draft_${userId}`,
+    interval: 0, // ללא שמירה תקופתית
+    debounceMs: 5000, // 5 שניות
   })
 
   const [currentStep, setCurrentStep] = useState<number>(1)
@@ -172,10 +175,7 @@ const MainFormCeateProfile: React.FC = () => {
 
   return (
     <div className="max-w-3xl mx-auto px-4 pt-32 pb-10">
-      {/* הודעה על שמירה אוטומטית */}
-      <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700">
-        💾 הנתונים נשמרים אוטומטית כל 30 שניות. תוכל/י לרענן את הדף בכל עת והנתונים יישמרו.
-      </div>
+
 
       {renderStepIndicator()}
       {renderCurrentStep()}

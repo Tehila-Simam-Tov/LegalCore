@@ -38,6 +38,7 @@ import contributionFormsRouter from './routes/ContribtionForm';
 import cohortRoutes from './routes/cohorts';
 import applicationRoutes from './routes/applications';
 import receiptRouter from './routes/receiptRoutes'; // ודא שייצוא ראוטר קבלה תקין
+import  routerEmail  from './routes/emailRout';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -55,6 +56,7 @@ app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 app.use('/picture', express.static(path.join(__dirname, '../picture')));
 
 // Routes setup
+app.use('/api/send-report', routerEmail);
 app.use('/api/forms', formsRouter);
 app.use('/api/health', healthRoutes);
 app.use('/api/users', usersRoutes);
