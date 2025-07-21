@@ -54,7 +54,12 @@ app.use(express.json());
 // Static folders
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 app.use('/picture', express.static(path.join(__dirname, '../picture')));
+//********************** */
+import uploadFileRouter from './routes/uploadFile';
 
+
+app.use('/api/upload', uploadFileRouter);
+/**************************** */
 // Routes setup
 app.use('/api/send-report', routerEmail);
 app.use('/api/forms', formsRouter);
