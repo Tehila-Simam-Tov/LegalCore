@@ -70,18 +70,18 @@ const ContributionSection = () => {
                     </p>
                 </div>
 
-                {/* קלפי התרומה הראשיים (אם רלוונטיים) */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    {items.slice(0, 2).map((item, idx) => (
-                        <ContributionCard key={idx} {...item} />
-                    ))}
+                {/* קלפי התרומה הראשיים (אם רלוונטיים) */}                       
+                <div className="grid grid-cols-2 gap-8">
+                {items.slice(0, 2).map((item, idx) => (
+                    <ContributionCard key={idx} {...item} />
+                ))}
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    {items.slice(2).map((item, idx) => (
-                        <ContributionCard key={idx + 2} {...item} />
-                    ))}
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-8 mb-10 mt-8">
+                {items.slice(2).map((item, idx) => (
+                    <ContributionCard key={idx + 2} {...item} />
+                        ))}
+                    </div>
                 </div>
-            </div>
 
             {/* בלוק כרטיס התרומה המבוקש */}
             <div id="donation-form" className="max-w-2xl mx-auto bg-card border border-border rounded-3xl p-8">
