@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { getAllContent, deleteContent } from '../services/contentServise';
+import { getAllContent, deleteContent,getAllCategories,ContentCategory } from '../services/contentServise';
 import { ContentItem } from '@base-project/shared/src/models/Content';
 import { Button } from '../components/UI/Button/button';
 import { useNavigate } from 'react-router-dom';
@@ -12,6 +12,7 @@ import {
     TooltipTrigger,
 } from '../components/UI/tooltip';
 import Comments from '../components/Comments'; // הייבוא של קומפוננטת התגובות
+
 
 const LoadingDots: React.FC = () => (
     <div className="flex justify-center items-center gap-3 py-10">
@@ -65,6 +66,7 @@ const handleDownloadPdf = async (id: string, title: string) => {
 };
 
 export const KnowledgeHubPage: React.FC = () => {
+    const [categories, setCategories] = useState<ContentCategory[]>([]);
     const [contentItems, setContentItems] = useState<ContentItem[]>([]);
     const [visibleCount, setVisibleCount] = useState(3);
     const [loading, setLoading] = useState(true);
@@ -75,6 +77,7 @@ export const KnowledgeHubPage: React.FC = () => {
 
     useEffect(() => {
         loadContent();
+        loadCategories();
     }, []);
 
     useEffect(() => {
@@ -84,6 +87,7 @@ export const KnowledgeHubPage: React.FC = () => {
                 setVisibleCount((prev) => prev + 3);
             }
         };
+        window.scrollTo(0, 0);
         window.addEventListener('scroll', handleScroll);
         return () => window.removeEventListener('scroll', handleScroll);
     }, [visibleCount, contentItems]);
@@ -96,6 +100,19 @@ export const KnowledgeHubPage: React.FC = () => {
             setContentItems(items);
         } catch {
             setError('Failed to load content.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+        const loadCategories = async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            const items = await getAllCategories();
+            setCategories(items);
+        } catch {
+            setError('Failed to load categories.');
         } finally {
             setLoading(false);
         }
@@ -188,6 +205,12 @@ export const KnowledgeHubPage: React.FC = () => {
                                 <p className="text-xs text-gray-300 mb-2">
                                     Published on: {new Date(item.publishedat).toLocaleDateString()}
                                 </p>
+                            )}
+
+                            {item.categoryid && (
+                                <span style={{ width: 'fit-content' }} className="bg-primary/20 text-primary px-2 py-1 rounded-md text-xs">
+                                    {categories.find(cat => cat.id == item.categoryid)?.name}
+                                </span>
                             )}
 
                             {item.tags && item.tags.length > 0 && (

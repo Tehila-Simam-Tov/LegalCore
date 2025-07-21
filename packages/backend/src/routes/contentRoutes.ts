@@ -8,6 +8,10 @@ import { createContent } from '../controllers/contentController';
 const router = express.Router();
 // קבלת תוכן לפי שם קטגוריה
 router.post('/category/names', contentController.getByCategoryName);
+
+//get all categories
+router.get('/categories', contentController.getAllCategories);
+
 // הגדרת המסלול לשמירת תוכן עם Middleware לאימות
 //router.post('/', authenticateJWT, saveContent);
 // קבלת כל התכנים
