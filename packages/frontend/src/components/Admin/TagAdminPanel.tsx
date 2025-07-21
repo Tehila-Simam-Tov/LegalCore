@@ -238,7 +238,7 @@ const TagAdminPanel: React.FC = () => {
           <button 
             className={buttonClass}
             onClick={addTag} 
-            disabled={loading}
+            disabled={loading || !newTag.trim()}
           >Add</button>
         </div>
       </section>
@@ -287,7 +287,7 @@ const TagAdminPanel: React.FC = () => {
           <button 
             className={mergeBtn}
             onClick={mergeTags} 
-            disabled={loading}
+            disabled={loading || !mergeFrom.trim() || !mergeTo.trim()}
           >Merge</button>
         </div>
       </section>
@@ -308,7 +308,7 @@ const TagAdminPanel: React.FC = () => {
           <button 
             className={searchBtn}
             onClick={searchSimilar} 
-            disabled={loading}
+            disabled={loading || !search.trim()}
           >Search</button>
         </div>
         {similarTags && similarTags.length > 0 && (
@@ -363,7 +363,7 @@ const TagAdminPanel: React.FC = () => {
                 console.log('🖱️ Execute button clicked!');
                 handleBulk();
               }} 
-              disabled={loading}
+              disabled={loading || !bulkIds.trim() || !bulkTag.trim()}
             >לבצע</button>
           </div>
           {/* Uncle: gentle message for Bulk Tagging only when needed */}
