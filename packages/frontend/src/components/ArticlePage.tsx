@@ -1,10 +1,12 @@
+
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ContentItem } from '@base-project/shared';
 import { getAllContent } from '../services/contentServise';
 import { Button } from '../components/UI/Button/button';
-import { PencilLine, Trash2 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../components/UI/tooltip";
+import SendEmailButton from '../components/sendEmailButton';
+import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined';
 
 const LoadingDots: React.FC = () => {
   return (
@@ -13,7 +15,7 @@ const LoadingDots: React.FC = () => {
         <span
           key={i}
           className="dot"
-          style={{ animationDelay: `${i * 0.3}s` }}
+          style={{ animationDelay: `${i * 0.3}s` }} // Fixed here
         />
       ))}
       <style>{`
@@ -45,6 +47,14 @@ const ArticlePage: React.FC = () => {
   const navigate = useNavigate();
   const [article, setArticle] = useState<ContentItem | null>(null);
   const [error, setError] = useState('');
+  const [showSendEmailButton, setShowSendEmailButton] = useState(false); // State to control SendEmailButton visibility
+
+  // Log errors to the console whenever error state changes
+  useEffect(() => {
+    if (error) {
+      console.error('❌ שגיאה בשליחת דיווח:', error);
+    }
+  }, [error]);
 
   useEffect(() => {
     const fetchArticle = async () => {
@@ -75,6 +85,7 @@ const ArticlePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-card/80 text-white px-6 py-10">
       <div className="max-w-4xl mx-auto">
+        
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -180,6 +191,83 @@ const ArticlePage: React.FC = () => {
             View External Source
           </a>
         )}
+
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                onClick={() => setShowSendEmailButton(true)} // Show SendEmailButton on click
+                className="p-2 rounded-md bg-pink-600 hover:bg-pink-700 text-white transition"
+                aria-label="Report"
+              >
+                <ReportProblemOutlinedIcon fontSize="small" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="top">
+              Report inappropriate content
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+
+      {/* Show SendEmailButton as a modal/dialog */}
+      {showSendEmailButton && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            width: '100vw',
+            height: '100vh',
+            background: 'rgba(0,0,0,0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+          }}
+          onClick={() => setShowSendEmailButton(false)}
+        >
+          <div
+            style={{
+              background: '#222',
+              padding: '2rem',
+              borderRadius: '12px',
+              minWidth: '320px',
+              boxShadow: '0 2px 24px rgba(0,0,0,0.3)',
+              position: 'relative',
+            }}
+            onClick={e => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setShowSendEmailButton(false)}
+              style={{
+                position: 'absolute',
+                top: '1rem',
+                right: '1rem',
+                background: 'transparent',
+                border: 'none',
+                color: '#fff',
+                fontSize: '1.5rem',
+                cursor: 'pointer',
+              }}
+              aria-label="Close"
+            >
+              ×
+            </button>
+            <SendEmailButton />
+          </div>
+        </div>
+      )}
+
+        {showSendEmailButton && (
+          <SendEmailButton />
+        )}
+        {/* הדפסות שגיאה */}
+        {error && (
+          <div style={{ color: 'red', marginTop: '1rem', textAlign: 'center' }}>
+            <strong>שגיאה:</strong> {error}
+          </div>
+        )}
+
       </div>
     </div>
   );
