@@ -52,7 +52,9 @@ export const updateDonor = async (req: Request, res: Response) => {
     const updates = req.body;
 
     console.log(`Updating donor with email: ${donor_email} with updates:`, updates);
-
+if ('donor_id' in updates || 'is_anonymous' in updates
+)
+    return res.status(400).json({ error: 'donor_id and is_anonymous cannot be updated' });
     try {
         // אם מתבצע ניסיון לעדכן את המייל
         if (updates.donor_email) {
@@ -82,7 +84,7 @@ export const updateDonor = async (req: Request, res: Response) => {
             .eq('donor_email', donor_email)
             .single();
 
-        if (error) return res.status(400).json({ error: 'Donor not found or update failed' });
+        if (error) return res.status(400).json({ error: 'Donor not found or update failed or no good update object' });
 
         return res.status(200).json(data);
 
