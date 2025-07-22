@@ -16,7 +16,7 @@ import {
 import type { Tables } from "../services/types";
 import { Link } from "react-router-dom";
 import{Button} from "../components/UI/Button/button";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 // לא היתה לי אפשרות לבצע קריאת שרת, אז השתמשתי במערך זמני 
 
 
@@ -55,6 +55,9 @@ const ATJTreaty = () => {
   // במקום לעשות קריאת שרת נשתמש במערך זמני
   // יצירת מערך ריק של אובייקטים מסוג Signatory
     const [signatories, setSignatories] = useState<Signatory[]>([]);
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, []);
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header framed={false} />
