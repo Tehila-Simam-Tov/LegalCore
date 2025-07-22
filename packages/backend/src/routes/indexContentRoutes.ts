@@ -1,5 +1,5 @@
 import express from 'express';
-import { indexArticles } from '../controllers/indexContentController'; // הנח שהקוד שלך נמצא ב-controllers/articleController
+import { indexArticles } from '../controllers/indexContentController'; 
 
 const router = express.Router();
 
