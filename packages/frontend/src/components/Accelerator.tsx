@@ -138,7 +138,7 @@ const Accelerator = () => {
                 <p style={paragraphStyle}><strong>Fall 2025:</strong> Blockchain for Legal Transparency (Applications Open Soon)</p>
                 <p style={paragraphStyle}><strong>Winter 2024:</strong> Community Mediation Technologies (View Recordings)</p>
                 <p style={paragraphStyle}><strong>Spring 2024:</strong> Regulatory Sandboxes in Justicetech (View Recordings)</p>
-                <Link to="/">
+                <Link to="/meetings-calendar">
                     <button style={buttonStyle}>
                         <FaCalendarAltIcon style={iconStyle} />
                         View Cohort Schedule
