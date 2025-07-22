@@ -8,7 +8,6 @@ const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY!;
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 const TABLE_NAME = 'profile';
 
-
 // 🔐 יצירת קליינט רגיל עם טוקן עבור משתמש מאומת
 // Create a Supabase client with user access token (for authenticated users)
 function createSupabaseClientWithToken(token: string) {
