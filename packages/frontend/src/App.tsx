@@ -177,13 +177,11 @@ function App() {
       {/* <Scroll/> */}
     
       <Home />
-       <Draft />
       {/* <UserList/> */}
       {/* <UpdateProfileForm/> */}
       {/* <DeleteProfileForm/> */}
       {/* <Header /> */}
       
-      {/* <UploadFailes></UploadFailes> */}
       {/* <ReportForm /> */}
     </div>
    
