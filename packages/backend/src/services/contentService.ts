@@ -197,6 +197,17 @@ export const getCategoryIdByName = async (categoryName: string): Promise<string>
   if (!data) throw new Error('Category not found');
   return data.id;
 };
+
+//get all categories
+export const getAllCategories = async (): Promise<ContentCategory[]> => {
+  const { data, error } = await supabase
+    .from('contentcategory')
+    .select('*');
+
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error('Failed to fetch categories');
+  return data;
+};
 // // import { supabase } from './database';
 // import {supabase} from './supabaseClient'
 // import fs from 'fs';

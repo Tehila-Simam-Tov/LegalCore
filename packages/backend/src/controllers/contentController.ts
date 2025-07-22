@@ -179,3 +179,20 @@ export const deleteContent = async (req: Request, res: Response) => {
     return res.status(500).json({ success: false, message: 'Failed to delete content' });
   }
 };
+
+
+// fetch all categories
+export const getAllCategories = async (req: Request, res: Response) => {
+  try {
+    const categories = await contentService.getAllCategories();
+
+    if (!categories) {
+      return res.status(404).json({ success: false, message: 'Categories not found' });
+    }
+
+    return res.status(200).json({ success: true,data:categories });
+  } catch (error) {
+    console.error('Error in getAllCategories:', error);
+    return res.status(500).json({ success: false, message: 'Failed to fetch categories' });
+  }
+};
