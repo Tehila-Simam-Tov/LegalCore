@@ -14,6 +14,8 @@ import {
 import Comments from '../components/Comments'; // הייבוא של קומפוננטת התגובות
 
 
+import SearchArticles from './SearchArticles';
+
 const LoadingDots: React.FC = () => (
     <div className="flex justify-center items-center gap-3 py-10">
         {[0, 1, 2].map((i) => (
@@ -118,6 +120,8 @@ export const KnowledgeHubPage: React.FC = () => {
         }
     };
 
+
+    
     const confirmDelete = (item: ContentItem) => {
         setDeleteCandidate(item);
     };
@@ -133,13 +137,21 @@ export const KnowledgeHubPage: React.FC = () => {
         }
     };
 
+    const handleSearchResults = (results: ContentItem[]) => {
+        setContentItems(results);
+        setVisibleCount(3)
+    };
+
+
+
     if (loading) return <LoadingDots />;
     if (error) return <p className="text-center py-4 text-destructive">{error}</p>;
     if (contentItems.length === 0) return <p className="text-center py-4">No articles available.</p>;
 
     return (
         <div className="flex flex-col items-center px-4 bg-card/80 mb-20 pb-52">
-            {deleteCandidate && (
+            <SearchArticles onSearchResults={handleSearchResults} onClearSearch={loadContent} />
+                        {deleteCandidate && (
                 <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
                     <div className="bg-card border border-white/20 rounded-lg p-6 shadow-lg max-w-md w-full text-white space-y-4">
                         <h2 className="text-xl font-bold">Delete Article</h2>
