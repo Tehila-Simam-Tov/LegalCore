@@ -168,7 +168,6 @@ export const KnowledgeHubPage: React.FC = () => {
 
     return (
         <div className="flex flex-col items-center px-4 bg-card/80 mb-20 pb-52">
-            <SearchArticles onSearchResults={handleSearchResults} onClearSearch={loadContent} />
                         {deleteCandidate && (
                 <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
                     <div className="bg-card border border-white/20 rounded-lg p-6 shadow-lg max-w-md w-full text-white space-y-4">
@@ -191,6 +190,7 @@ export const KnowledgeHubPage: React.FC = () => {
                     Knowledge Hub
                 </h1>
             </div>
+            <SearchArticles onSearchResults={handleSearchResults} onClearSearch={loadContent} />
 
             {/* הוספת קומפוננטת הפילטר */}
             <div className="w-full max-w-7xl mb-6">
