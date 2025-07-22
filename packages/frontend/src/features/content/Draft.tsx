@@ -240,8 +240,16 @@ function Draft() {
     scrollbarColor: "#a3a3a3 #f3f3f3"
   };
 
-  return (
-    <div className="flex max-w-[1400px] mx-auto mt-8 gap-6 font-sans bg-background rounded-xl shadow-lg p-4" style={{ minHeight: 700 }}>
+
+
+
+
+
+
+  return (  
+   <div className="flex items-center justify-center min-h-screen p-4">
+    <div className="w-full max-w-[1000px] min-h-[700px] p-6 border border-[#f0f0f0] rounded-md bg-transparent">
+   
       {/* הודעת הצלחה מעל העורך */}
       {successMessage && (
         <div className="fixed left-1/2 top-24 z-50 -translate-x-1/2 bg-pink-500 text-white px-6 py-3 rounded shadow-lg text-lg font-bold transition-all animate-fade-in">
@@ -668,6 +676,7 @@ function Draft() {
         )}
       </div>
     </div>
+      </div>
   );
 }
 export default Draft;

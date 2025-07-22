@@ -1,15 +1,13 @@
-
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { Editor } from '@tinymce/tinymce-react';
 import type { Editor as TinyMCEEditor } from 'tinymce';
+import { Pencil } from 'lucide-react'; // ודא שהאייקון מיובא אם אתה משתמש בו
 
 interface BlobInfo {
   blob(): Blob;
   filename(): string;
   base64(): string;
 }
-
-
 interface FilePickerMeta {
   filetype: 'file' | 'image' | 'media';
   fieldname: string;
@@ -17,8 +15,8 @@ interface FilePickerMeta {
 
 const RichTextEditor = () => {
   const editorRef = useRef<TinyMCEEditor | null>(null);
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
   const PLACEHOLDER_TEXT = 'Write your content here...';
-
 
   const handleSave = () => {
     if (editorRef.current) {
@@ -28,119 +26,69 @@ const RichTextEditor = () => {
   };
 
   return (
-    <div>
-      <Editor
-        onInit={(_, editor) => {
-          editorRef.current = editor;
+    <div className="space-y-4">
+      {!isEditorOpen && (
+        <button
+          className="w-full rounded-md bg-white/10 border border-input px-12 py-3 text-white placeholder:text-gray-300 resize-none flex justify-center items-center gap-2"
+          style={{ maxWidth: '600px', margin: '0 auto' }}
+          onClick={() => setIsEditorOpen(true)}
+        >
+          <Pencil size={16} />
+          Edit Content
+        </button>
+      )}
 
-           editor.on('focus', () => {
-            const plainText = editor.getContent({ format: 'text' }).trim();
-            if (plainText === PLACEHOLDER_TEXT) {
-              editor.setContent('');
-            }
-          });
+      {isEditorOpen && (
+        <div className="bg-white border border-gray-300 rounded-xl shadow p-4 w-full max-w-3xl mx-auto">
 
-          editor.on('blur', () => {
-            const plainText = editor.getContent({ format: 'text' }).trim();
-            if (!plainText) {
+          <Editor
+            onInit={(_, editor) => {
+              editorRef.current = editor;
+
+              editor.on('focus', () => {
+                const plainText = editor.getContent({ format: 'text' }).trim();
+                if (plainText === PLACEHOLDER_TEXT) {
+                  editor.setContent('');
+                }
+              });
+
+              editor.on('blur', () => {
+                const plainText = editor.getContent({ format: 'text' }).trim();
+                if (!plainText) {
+                  editor.setContent(`<p style="color:gray;">${PLACEHOLDER_TEXT}</p>`);
+                }
+              });
+
               editor.setContent(`<p style="color:gray;">${PLACEHOLDER_TEXT}</p>`);
-            }
-          });
-
-          // Initial placeholder
-          editor.setContent(`<p style="color:gray;">${PLACEHOLDER_TEXT}</p>`);
-        
-        }}
-        apiKey="7ev4soi0997irmucipkmkeekowwgph6dxlo3yrhhoonc2ojr"
-        initialValue="<p>Write your content here...</p>"
-        init={{
-          height: 500,
-          convert_urls: false,
-          menubar: true,
-          plugins: [
-            'advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview',
-            'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen',
-            'insertdatetime', 'media', 'table', 'help', 'wordcount',
-            'emoticons', 'checklist', 'lineheight'
-          ],
-          toolbar: [
-            'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table |',
-            'align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat | code'
-          ],
-
-          // images_upload_handler: (
-          //   blobInfo: BlobInfo,
-          //   success: (url: string) => void,
-          //   failure: (error: string) => void
-          // ) => {
-          //   try {
-          //     const reader = new FileReader();
-          //     reader.onload = () => {
-          //       const base64 = reader.result as string;
-          //       success(base64);
-          //     };
-          //     reader.onerror = () => failure('Error reading image file');
-          //     reader.readAsDataURL(blobInfo.blob());
-          //   } catch (err) {
-          //     console.error('Image upload failed:', err);
-          //     failure('Unexpected error');
-          //   }
-          // },
-
-          file_picker_types: 'file image media',
-          // file_picker_callback: (
-          //   callback: (url: string, meta?: { title?: string }) => void,
-          //   value: string,
-          //   meta: FilePickerMeta
-          // ) => {
-          //   const input = document.createElement('input');
-          //   input.setAttribute('type', 'file');
-
-          //   if (meta.filetype === 'image') {
-          //     input.setAttribute('accept', 'image/*');
-          //   } else if (meta.filetype === 'media') {
-          //     input.setAttribute('accept', 'video/*');
-          //   }
-
-          //   input.onchange = () => {
-          //     const file = input.files?.[0];
-          //     if (!file) return;
-
-          //     const reader = new FileReader();
-          //     reader.onload = () => {
-          //       const base64 = reader.result as string;
-          //       if (meta.filetype === 'media') {
-          //         const html = `
-          //           <video controls style="max-width: 100%;">
-          //             <source src="${base64}" type="${file.type}" />
-          //             Your browser does not support video playback.
-          //           </video>
-          //         `;
-          //         callback(html, { title: file.name });
-          //       } else {
-          //         callback(base64, { title: file.name });
-          //       }
-          //     };
-          //     reader.onerror = () => console.error('Failed reading file');
-          //     reader.readAsDataURL(file);
-          //   };
-
-          //   input.click();
-          // },
-
-          content_style:
-            'body { font-family:Helvetica,Arial,sans-serif; font-size:14px }',
-        }}
-      />
-      <button onClick={handleSave} style={{ marginTop: '10px' }}>
-        Save Content
-      </button>
+            }}
+            
+            apiKey= {process.env.REACT_APP_TEXT_EDITOR_API_KEY}
+          initialValue="<p>Write your content here...</p>"
+          init={{
+            height: 500,
+            convert_urls: false,
+            menubar: true,
+            plugins: [
+              'advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview',
+              'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen',
+              'insertdatetime', 'media', 'table', 'help', 'wordcount',
+              'emoticons', 'checklist', 'lineheight'
+            ],
+            toolbar: [
+              'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table |',
+              'align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat | code | fullscreen'
+            ],
+            file_picker_types: 'file image media',
+            content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:14px }',
+          }}
+          />
+          <button onClick={handleSave} style={{ marginTop: '10px' }}>
+            Save Content
+          </button>
+        </div>
+      )}
     </div>
   );
 };
 
 export default RichTextEditor;
-
-
-// place holder for rich text editor
-
