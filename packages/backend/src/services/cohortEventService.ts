@@ -51,8 +51,8 @@ export class CohortEventService {
             .from(this.tableName)
             .select("*")
             .eq('id', id)
-            .gte('start_time', d.toISOString())
-            .lt('start_time', d2.toISOString())
+            .gte('start_time',d.toISOString())
+            .lt('start_time',d2.toISOString())
             .order('start_time', { ascending: true });
         if (error) {
             console.error('❌ Error fetching cohort event:', error);

@@ -12,7 +12,10 @@ import {
     TooltipTrigger,
 } from '../components/UI/tooltip';
 import Comments from '../components/Comments'; // הייבוא של קומפוננטת התגובות
+import CategoryArticles from './FilterByCategory'; // הייבוא של קומפוננטת הפילטר
 
+
+import SearchArticles from './SearchArticles';
 
 const LoadingDots: React.FC = () => (
     <div className="flex justify-center items-center gap-3 py-10">
@@ -72,6 +75,7 @@ export const KnowledgeHubPage: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [deleteCandidate, setDeleteCandidate] = useState<ContentItem | null>(null);
+    const [selectedCategories, setSelectedCategories] = useState<string[]>(['ALL']); // הוספת state לקטגוריות
     const navigate = useNavigate();
     const userId = localStorage.getItem("userId") || undefined; // הוספת userId
 
@@ -81,16 +85,32 @@ export const KnowledgeHubPage: React.FC = () => {
         loadCategories();
     }, []);
 
+    // איפוס מספר הפריטים הנראים כשמשנים פילטר
+    useEffect(() => {
+        setVisibleCount(3);
+    }, [selectedCategories]);
+
     useEffect(() => {
         const handleScroll = () => {
             const bottom = window.innerHeight + window.scrollY >= document.body.offsetHeight - 100;
-            if (bottom && visibleCount < contentItems.length) {
+            // חשב כמה פריטים מסוננים יש בסך הכל
+            const filteredItems = contentItems.filter(item => {
+                if (selectedCategories.includes('ALL')) {
+                    return true;
+                }
+                if (!item.categoryid) {
+                    return false;
+                }
+                return selectedCategories.includes(item.categoryid.toString());
+            });
+            
+            if (bottom && visibleCount < filteredItems.length) {
                 setVisibleCount((prev) => prev + 3);
             }
         };
         window.addEventListener('scroll', handleScroll);
         return () => window.removeEventListener('scroll', handleScroll);
-    }, [visibleCount, contentItems]);
+    }, [visibleCount, contentItems, selectedCategories]);
 
     const loadContent = async () => {
         setLoading(true);
@@ -118,6 +138,8 @@ export const KnowledgeHubPage: React.FC = () => {
         }
     };
 
+
+    
     const confirmDelete = (item: ContentItem) => {
         setDeleteCandidate(item);
     };
@@ -133,13 +155,21 @@ export const KnowledgeHubPage: React.FC = () => {
         }
     };
 
+    const handleSearchResults = (results: ContentItem[]) => {
+        setContentItems(results);
+        setVisibleCount(3)
+    };
+
+
+
     if (loading) return <LoadingDots />;
     if (error) return <p className="text-center py-4 text-destructive">{error}</p>;
     if (contentItems.length === 0) return <p className="text-center py-4">No articles available.</p>;
 
     return (
         <div className="flex flex-col items-center px-4 bg-card/80 mb-20 pb-52">
-            {deleteCandidate && (
+            <SearchArticles onSearchResults={handleSearchResults} onClearSearch={loadContent} />
+                        {deleteCandidate && (
                 <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
                     <div className="bg-card border border-white/20 rounded-lg p-6 shadow-lg max-w-md w-full text-white space-y-4">
                         <h2 className="text-xl font-bold">Delete Article</h2>
@@ -162,6 +192,15 @@ export const KnowledgeHubPage: React.FC = () => {
                 </h1>
             </div>
 
+            {/* הוספת קומפוננטת הפילטר */}
+            <div className="w-full max-w-7xl mb-6">
+                <CategoryArticles 
+                    selectedCategories={selectedCategories}
+                    setSelectedCategories={setSelectedCategories}
+                    categories={categories}
+                />
+            </div>
+
             <div className="w-full max-w-7xl flex justify-end mb-6">
                 <Button onClick={() => navigate('/add-content-type')} variant="default">
                     Add Article
@@ -170,6 +209,18 @@ export const KnowledgeHubPage: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-4 lg:grid-cols-6 gap-6 w-full max-w-7xl">
                 {contentItems
+                    .filter(item => {
+                        // אם נבחרה "All" או אין קטגוריות נבחרות, הצג הכל
+                        if (selectedCategories.includes('ALL')) {
+                            return true;
+                        }
+                        // אם לפריט אין קטגוריה ונבחרה קטגוריה ספציפית, לא להציג
+                        if (!item.categoryid) {
+                            return false;
+                        }
+                        // בדוק אם קטגוריית הפריט נמצאת ברשימת הקטגוריות הנבחרות
+                        return selectedCategories.includes(item.categoryid.toString());
+                    })
                     .slice(0, visibleCount)
                     .sort((a, b) => {
                         if (!a.publishedat) return 1;

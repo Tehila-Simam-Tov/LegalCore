@@ -7,6 +7,7 @@ import { Meeting, useEvents } from '../contexts/EventContext';
 import { FaPlayCircle, FaVideo, FaCalendarAlt } from 'react-icons/fa';
 import EventModal from '../features/event/EventModal';
 import AcceleratorOptions from '../pages/accelerator'
+import { logErrorToServer } from '../logFront/logger';
 export function isEventUpcoming(startTime: string): boolean {
     const now = new Date(); // עכשיו, לפי הדפדפן
     const eventStart = new Date(startTime); // זמן התחלת האירוע
@@ -35,6 +36,7 @@ const Accelerator = () => {
     const FaVideotIcon = FaVideo as unknown as React.FC<React.SVGProps<SVGSVGElement>>;
 
     const getNextMeetings = () => {
+        debugger
         axios.post('http://localhost:3001/api/zoom/All', {}, {
             headers: { Authorization: `Bearer ${token}` }
         })
@@ -51,7 +53,7 @@ const Accelerator = () => {
                 }
             })
             .catch((error) => {
-                console.error('Error fetching the meeting:', error);
+                logErrorToServer('trying connect to server', 'ERROR', error.message, 'error fetching the meeting');
             });
     };
 
@@ -86,7 +88,7 @@ const Accelerator = () => {
         return () => clearInterval(interval);
     }, [currentMeeting]); // ← הופך את הקוד לדינמי ומעודכן
     useEffect(() => {
-        
+
         getNextMeetings();
         const now = new Date();
         const midnight = new Date();
@@ -136,7 +138,7 @@ const Accelerator = () => {
                 <p style={paragraphStyle}><strong>Fall 2025:</strong> Blockchain for Legal Transparency (Applications Open Soon)</p>
                 <p style={paragraphStyle}><strong>Winter 2024:</strong> Community Mediation Technologies (View Recordings)</p>
                 <p style={paragraphStyle}><strong>Spring 2024:</strong> Regulatory Sandboxes in Justicetech (View Recordings)</p>
-                <Link to="/">
+                <Link to="/meetings-calendar">
                     <button style={buttonStyle}>
                         <FaCalendarAltIcon style={iconStyle} />
                         View Cohort Schedule
