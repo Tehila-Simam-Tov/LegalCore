@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { getAllContent, deleteContent } from '../services/contentServise';
+import { getAllContent, deleteContent,getAllCategories,ContentCategory } from '../services/contentServise';
 import { ContentItem } from '@base-project/shared/src/models/Content';
 import { Button } from '../components/UI/Button/button';
 import { useNavigate } from 'react-router-dom';
@@ -11,6 +11,8 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from '../components/UI/tooltip';
+import Comments from '../components/Comments'; // הייבוא של קומפוננטת התגובות
+
 
 import SearchArticles from './SearchArticles';
 
@@ -66,15 +68,18 @@ const handleDownloadPdf = async (id: string, title: string) => {
 };
 
 export const KnowledgeHubPage: React.FC = () => {
+    const [categories, setCategories] = useState<ContentCategory[]>([]);
     const [contentItems, setContentItems] = useState<ContentItem[]>([]);
     const [visibleCount, setVisibleCount] = useState(3);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [deleteCandidate, setDeleteCandidate] = useState<ContentItem | null>(null);
     const navigate = useNavigate();
+    const userId = localStorage.getItem("userId") || undefined; // הוספת userId
 
     useEffect(() => {
         loadContent();
+        loadCategories();
     }, []);
 
     useEffect(() => {
@@ -84,6 +89,7 @@ export const KnowledgeHubPage: React.FC = () => {
                 setVisibleCount((prev) => prev + 3);
             }
         };
+        window.scrollTo(0, 0);
         window.addEventListener('scroll', handleScroll);
         return () => window.removeEventListener('scroll', handleScroll);
     }, [visibleCount, contentItems]);
@@ -100,6 +106,20 @@ export const KnowledgeHubPage: React.FC = () => {
             setLoading(false);
         }
     };
+
+        const loadCategories = async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            const items = await getAllCategories();
+            setCategories(items);
+        } catch {
+            setError('Failed to load categories.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
 
     
     const confirmDelete = (item: ContentItem) => {
@@ -185,7 +205,6 @@ export const KnowledgeHubPage: React.FC = () => {
                                 </div>
                             )}
 
-
                             <h2 className="text-xl font-semibold mb-1 text-primary break-words whitespace-pre-wrap">
                                 {item.title}
                             </h2>
@@ -198,6 +217,12 @@ export const KnowledgeHubPage: React.FC = () => {
                                 <p className="text-xs text-gray-300 mb-2">
                                     Published on: {new Date(item.publishedat).toLocaleDateString()}
                                 </p>
+                            )}
+
+                            {item.categoryid && (
+                                <span style={{ width: 'fit-content' }} className="bg-primary/20 text-primary px-2 py-1 rounded-md text-xs">
+                                    {categories.find(cat => cat.id == item.categoryid)?.name}
+                                </span>
                             )}
 
                             {item.tags && item.tags.length > 0 && (
@@ -224,15 +249,13 @@ export const KnowledgeHubPage: React.FC = () => {
                                 </a>
                             )}
 
-
-
                             <div className="flex justify-between items-center mt-auto rtl:flex-row-reverse gap-2">
                                 <TooltipProvider>
                                     {/* כפתור Read More בצד ימין */}
                                     <Tooltip>
                                         <TooltipTrigger asChild>
                                             <Button
-                                                variant="ghost" // במקום "default"
+                                                variant="ghost"
                                                 size="sm"
                                                 onClick={() => navigate(`/article/${item.id}`)}
                                                 className="text-white px-3 flex items-center gap-2"
@@ -255,7 +278,6 @@ export const KnowledgeHubPage: React.FC = () => {
                                         </TooltipTrigger>
                                         <TooltipContent side="bottom">Read More</TooltipContent>
                                     </Tooltip>
-
 
                                     {/* שאר הכפתורים בשמאל */}
                                     <div className="flex gap-2">
@@ -301,9 +323,14 @@ export const KnowledgeHubPage: React.FC = () => {
                                 </TooltipProvider>
                             </div>
 
+                            {/* הוספת קומפוננטת התגובות מתחת לכל מאמר */}
+                            <div style={{ marginTop: "1.5rem", borderTop: "1px solid #444", paddingTop: "0.5rem" }}>
+                                <Comments articleId={item.id} userId={userId} />
+                            </div>
                         </div>
                     ))}
             </div>
         </div>
     );
 };
+//for commit

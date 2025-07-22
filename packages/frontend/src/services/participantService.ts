@@ -18,6 +18,7 @@ interface AddResponse {
 export interface Participant {
     user_id: string;
     name: string;
+    email: string;
 }
 
 //fetch all users

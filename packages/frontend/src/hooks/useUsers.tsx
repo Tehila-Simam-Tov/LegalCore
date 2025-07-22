@@ -6,6 +6,7 @@ import { AcceleratorApplication } from '@base-project/shared';
 interface Participant {
     user_id: string;
     name: string;
+    email: string;
 }
 
 export type {Participant}
@@ -71,6 +72,7 @@ export function useApplicationsByCohort(cohortId:string) {
 interface Participant {
     user_id: string;
     name: string;
+    email:string;
 }
 
 //fetch applications by cohort

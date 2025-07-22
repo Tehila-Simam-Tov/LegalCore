@@ -2,6 +2,11 @@ import axios from 'axios';
 import { ContentItem } from '@base-project/shared/src/models/Content';
 const API_URL = 'http://localhost:3000/api/content'; // כתובת ה-API שלך
 
+export interface ContentCategory {
+  id: number;
+  name: string;
+}
+
 export const getAllContent = async (): Promise<ContentItem[]> => {
   try {
     const response = await axios.get(API_URL);
@@ -11,6 +16,18 @@ export const getAllContent = async (): Promise<ContentItem[]> => {
     throw error;
   }
 };
+
+export const getAllCategories = async (): Promise<ContentCategory[]> => {
+  try {
+    const response = await axios.get(`${API_URL}/categories`);
+    return response.data.data; 
+  } catch (error) {
+    console.error('Error fetching categories:', error);
+    throw error;
+  }
+};
+
+
 export async function createContentApi(data: any) {
   const response = await fetch('/api/content', {
     method: 'POST',
