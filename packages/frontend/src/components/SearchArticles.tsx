@@ -37,13 +37,14 @@ const SearchArticles: React.FC<SearchProps> = ({ onSearchResults, onClearSearch 
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search articles.."
-                className="border border-pink-500 p-2 rounded bg-input text-white flex-grow mr-2"
+                className="border border-pink-500 p-2 rounded bg-background text-white w-1/5 ml-auto mr-2"
+
 
             />
             <button onClick={handleSearch} className="ml-2 p-2 bg-primary text-white rounded">
                 Search
             </button>
-           
+
 
             <button onClick={onClearSearch} className="ml-2 p-2 bg-primary text-white rounded">
                 Clear Search
