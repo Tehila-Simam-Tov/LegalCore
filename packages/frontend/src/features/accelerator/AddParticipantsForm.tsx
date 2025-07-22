@@ -92,35 +92,51 @@ export const AddParticipantsForm : React.FC<Props> = ({ onClose })=>{
       <h2>Add participants to Cohort</h2>
       <label htmlFor="cohortId">*Select Cohort:</label>
 
-      <Select
+     <Select
         id="cohortId"
         options={options}
         onChange={(selectedOption) => setValue('cohortId', selectedOption?.value || '')}
         styles={{
-          control: (provided) => ({
+          control: (provided, state) => ({
             ...provided,
-            display: 'flex',
-            borderColor: '#ccc',
+            width: '100%',
+            borderRadius: '0.375rem',
+            padding: '0.5rem 1rem',
+            border: '1px solid #ff338f', 
+            backgroundColor: 'var(--background)', 
+            color: 'white',
+            appearance: 'none',
+            cursor: 'pointer',
+            boxShadow: state.isFocused ? 'none' : 'none', 
+            '&:focus': {
+              outline: 'none', 
+            },
             '&:hover': {
-              borderColor: '#888',
+              borderColor: '#ff338f',
             },
           }),
           singleValue: (provided) => ({
             ...provided,
-            color: 'rgb(15 44 77)', 
+            color: 'white', 
           }),
           option: (provided, state) => ({
             ...provided,
             display: 'flex',
             justifyContent: 'space-between',
-            backgroundColor: state.isFocused ? '#e0e0e0' : '#fff', 
-            color: '#333', 
+            backgroundColor: state.isFocused ? '#e0e0e0' : 'rgb(15, 44, 77)',
+            color: 'white',
             '&:active': {
-              backgroundColor: '#c0c0c0', 
+              backgroundColor: '#ff338f',
             },
           }),
+          placeholder: (provided) => ({
+            ...provided,
+            color: 'gray', 
+          }),
         }}
+        placeholder="*Select Cohort"
       />
+
 
 
       {selectedCohortId && users &&

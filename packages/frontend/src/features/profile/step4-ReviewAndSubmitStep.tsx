@@ -16,6 +16,7 @@ interface FormData {
     keywords: string[];
     currentChallenge: string;
   };
+  
   step3: {
     connectionTypes: string[];
     engagementTypes: string[];
@@ -66,12 +67,18 @@ const ReviewAndSubmitStep: React.FC<Props> = ({ formData, prevStep, setStep }) =
     setSuccessMessage("");
     setErrorMessage("");
     setFieldErrors([]);
-
-    try {
+ try {
+   const user_id = localStorage.getItem("userId");
+    if (!user_id) {
+      setErrorMessage("User ID is missing. Please log in.");
+      setIsSubmitting(false);
+      return;
+    }
+   
       if (formData.step1.image instanceof File) {
         const form = new FormData();
+        form.append("user_id", user_id);
 
-        form.append("user_id", "efc64169-6f5b-45e5-b281-c7bf4fc1a93f");
         form.append("image", formData.step1.image);
         form.append("full_name", formData.step1.name);
         form.append("project_link", formData.step1.projectLink);
@@ -91,9 +98,17 @@ const ReviewAndSubmitStep: React.FC<Props> = ({ formData, prevStep, setStep }) =
         });
 
         setSuccessMessage(response.data.message || "Profile submitted successfully!");
+        
+        // ניקוי localStorage אחרי שמירה מוצלחת
+        const userId = localStorage.getItem('userId') || 'anonymous';
+        const draftKey = `profile_form_draft_${userId}`;
+        localStorage.removeItem(draftKey);
+        localStorage.removeItem(`${draftKey}_last_saved`);
+        
+        console.log(`🗑️ נוקה localStorage עבור ${draftKey} אחרי שמירה מוצלחת`);
       } else {
         const flattenedData = {
-          user_id: "efc64169-6f5b-45e5-b281-c7bf4fc1a93f",
+          user_id: user_id,
           full_name: formData.step1.name,
           project_link: formData.step1.projectLink,
           image: typeof formData.step1.image === "string" ? formData.step1.image : undefined,
@@ -109,6 +124,14 @@ const ReviewAndSubmitStep: React.FC<Props> = ({ formData, prevStep, setStep }) =
 
         const response = await axios.post("http://localhost:3001/api/profile", flattenedData);
         setSuccessMessage(response.data.message || "Profile submitted successfully!");
+        
+        // ניקוי localStorage אחרי שמירה מוצלחת
+        const userId = localStorage.getItem('userId') || 'anonymous';
+        const draftKey = `profile_form_draft_${userId}`;
+        localStorage.removeItem(draftKey);
+        localStorage.removeItem(`${draftKey}_last_saved`);
+        
+        console.log(`🗑️ נוקה localStorage עבור ${draftKey} אחרי שמירה מוצלחת`);
       }
     } catch (err: any) {
       if (err.response?.data?.errors && Array.isArray(err.response.data.errors)) {

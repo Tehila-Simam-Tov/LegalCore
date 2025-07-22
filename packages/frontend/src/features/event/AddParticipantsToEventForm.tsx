@@ -1,48 +1,61 @@
+// AddParticipantsToEventForm.tsx
 import React, { useEffect } from 'react';
-import Select from 'react-select';
-import DeleteIcon from '@mui/icons-material/Delete';
 import { useForm } from 'react-hook-form';
 import { useApplicationsDetailsByCohort } from '../../hooks/useUsers';
-import {useAddParticipantsToEvent} from '../../hooks/useEvents'
-import { useCohorts } from '../../hooks/useCohort';
+import { useAddParticipantsToEvent } from '../../hooks/useEvents';
+import { useAddGoogleParticipants } from '../../hooks/useParticipants';
 import { ParticipantsCheckboxList } from '../../components/ParticipantsCheckboxList';
 import { Button } from '../../components/UI/Button/button';
 
 type FormValues = { userIds: string[], eventId: string };
-type Props={
-  cohortId:string;
-  eventId:string;
-}
+type Props = {
+  cohortId: string;
+  eventId: string;
+  googleEventId: string;
+};
 
-export const AddParticipantsToEventForm: React.FC<Props> = ({cohortId,eventId}) => {
-   const { data: participants, loading, error } = useApplicationsDetailsByCohort(cohortId!);
-  const { addParticipants, isLoading, error: apiError, data: done } = useAddParticipantsToEvent(eventId);
+export const AddParticipantsToEventForm: React.FC<Props> = ({ cohortId, eventId,googleEventId }) => {
+  const { data: participants, loading, error } = useApplicationsDetailsByCohort(cohortId);
+  const { addParticipants: addToDb, isLoading, error: dbError, data: doneDb } = useAddParticipantsToEvent(eventId);
+  const { addParticipants: addToGoogle, loading: gLoading, error: gError, done: doneGoogle } = useAddGoogleParticipants(googleEventId);
   const { register, handleSubmit, watch, reset, setValue } = useForm<FormValues>({
-    defaultValues: { userIds: [], eventId: eventId },
+    defaultValues: { userIds: [], eventId },
   });
 
   const selectedIds = watch('userIds');
- 
-  useEffect(() => {
-    if (done) {
-      reset();
+
+useEffect(() => {
+  if (doneDb && doneGoogle) {
+    const eventLink = localStorage.getItem('googleEventLink');
+    if (eventLink) {
+      setTimeout(() => {
+        window.location.href = eventLink;
+      }, 1500);
     }
-  }, [done, reset]);
+    reset();
+  }
+}, [doneDb, doneGoogle, reset]);
 
   useEffect(() => {
     setValue('userIds', []);
-  }, [ setValue]);
+  }, [setValue]);
 
-  const onSubmit = (vals: FormValues) => addParticipants(vals.eventId, vals.userIds);
+  const onSubmit = async (vals: FormValues) => {
+    await addToDb(vals.eventId, vals.userIds);
+    const selectedUsers = participants?.filter(p => vals.userIds.includes(p.user_id));
+    const attendees = selectedUsers?.map(p => ({ email: p.email })) || [];
+    if (attendees.length > 0) {
+      await addToGoogle(attendees);
+    }
+
+  };
 
   const onCheckboxChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { value, checked } = event.target;
     const currentIds = watch('userIds');
-
     const updatedIds = checked
       ? [...currentIds, value]
       : currentIds.filter(id => id !== value);
-
     setValue('userIds', updatedIds);
   };
 
@@ -53,16 +66,28 @@ export const AddParticipantsToEventForm: React.FC<Props> = ({cohortId,eventId}) 
     <form onSubmit={handleSubmit(onSubmit)} style={{ maxWidth: 480, margin: '2rem auto' }}>
       <h2>Add participants to Cohort</h2>
 
+      {participants &&
+        <ParticipantsCheckboxList
+          participants={participants}
+          eventId={eventId}
+          cohortId={cohortId}
+          value={selectedIds}
+          onChange={onCheckboxChange}
+        />}
 
-      { participants &&
-        <ParticipantsCheckboxList participants={participants} eventId={eventId} cohortId={cohortId} value={selectedIds} onChange={onCheckboxChange} />}
-
-      <Button variant="default" size="default" type="submit" disabled={loading  || selectedIds.length === 0 || !cohortId} className="bg-primary hover:bg-primary/90 text-white w-full py-3 rounded-lg mt-3">
-        {isLoading  ? 'adding…' : 'Add Selected'}
+      <Button
+        variant="default"
+        size="default"
+        type="submit"
+        disabled={loading || selectedIds.length === 0 || !cohortId || isLoading || gLoading}
+        className="bg-primary hover:bg-primary/90 text-white w-full py-3 rounded-lg mt-3"
+      >
+        {(isLoading || gLoading) ? 'Adding…' : 'Add Selected'}
       </Button>
 
-      {apiError && <p style={{ color: '#c00' }}>{apiError}</p>}
-      {done && <p style={{ color: '#080' }}>Participants added successfully to the cohort!</p>}
+      {dbError && <p style={{ color: '#c00' }}>DB Error: {dbError}</p>}
+      {gError && <p style={{ color: '#c00' }}>Google Calendar Error: {gError}</p>}
+      {(doneDb && doneGoogle) && <p style={{ color: '#080' }}>Participants added successfully to the cohort and Google Calendar!</p>}
     </form>
   );
 };

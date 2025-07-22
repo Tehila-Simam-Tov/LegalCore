@@ -31,7 +31,7 @@ const Footer = () => {
           </div>
 
           {/* Platform */}
-          <div>
+          <div className="flex flex-col text-left">
             <h4 className="font-bold text-primary mb-4">Platform</h4>
             <ul className="space-y-3 text-muted-foreground">
               <li><Link to="/accelerator" className="hover:text-foreground transition-colors">Global Accelerator</Link></li>
@@ -41,8 +41,9 @@ const Footer = () => {
             </ul>
           </div>
 
+
           {/* Resources */}
-          <div>
+          <div className="flex flex-col text-left">
             <h4 className="font-bold text-primary mb-4">Resources</h4>
             <ul className="space-y-3 text-muted-foreground">
               <li><a href="coming-soon" className="hover:text-foreground transition-colors">Research Papers</a></li>
@@ -53,7 +54,7 @@ const Footer = () => {
           </div>
 
           {/* Company */}
-          <div>
+          <div className="flex flex-col text-left">
             <h4 className="font-bold text-primary mb-4">Company</h4>
             <ul className="space-y-3 text-muted-foreground">
               <li><Link to="/about" className="hover:text-foreground transition-colors">About Us</Link></li>

@@ -1,4 +1,3 @@
-
 import 'dotenv/config';
 console.log('SUPABASE_URL:', process.env.SUPABASE_URL);
 process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0'; // 🚨 רק לפיתוח
@@ -36,6 +35,12 @@ import cohortRoutes from './routes/cohorts';
 import applicationRoutes from './routes/applications';
 import receiptRouter from './routes/receiptRoutes';
 import contentAuthRouter from './routes/contentAuth';
+import routerEmail from './routes/emailRout';
+import { cleanupOldDrafts, cleanupOldVersions } from './services/draftService';
+import usersCommentsRoutes from './routes/usersComments';
+import calendarEventsRouter from './routes/calendarEventsRouter';
+import searchArticleRoutes from './routes/indexContentRoutes';
+import loggerRoute from './routes/logger.route';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -52,7 +57,15 @@ app.use(express.json());
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 app.use('/picture', express.static(path.join(__dirname, '../picture')));
 
+//********************** */
+import uploadFileRouter from './routes/uploadFile';
+
+app.use('/api/access-calendar-events', calendarEventsRouter);
+app.use('/api/upload', uploadFileRouter);
+/**************************** */
+
 // Routes setup
+app.use('/api/send-report', routerEmail);
 app.use('/api/forms', formsRouter);
 app.use('/api/content-auth', contentAuthRouter);
 app.use('/api/health', healthRoutes);
@@ -79,13 +92,21 @@ app.use('/api/events', EventRoute);
 app.use('/api/profile-search', profileSearchRoutes);
 app.use('/api/donations', DonationRoute);
 app.use('/api/donations/receipt', receiptRouter);
+app.use('/api/usersComments', usersCommentsRoutes);
+app.use('/api/searchArticle', searchArticleRoutes);
+app.use('/api/logger', loggerRoute);
 // app.use('/api/uploadFile', uploadFileRoutes); // Uncomment if needed
 
 // PayPal and dynamic donation route
 const paypalClientInstance = getPaypalClient();
 app.use('/api/donations', createDonationRouter(paypalClientInstance));
 
-// Server and DB initialization
+// Clean up old drafts and versions every 24 hours
+setInterval(() => {
+  cleanupOldDrafts();
+  cleanupOldVersions();
+}, 24 * 60 * 60 * 1000);
+
 (async () => {
   try {
     console.log('✅ PayPal client and donation routes initialized.');

@@ -6,6 +6,7 @@ import { AcceleratorApplication } from '@base-project/shared';
 interface Participant {
     user_id: string;
     name: string;
+    email: string;
 }
 
 export type {Participant}
@@ -39,7 +40,7 @@ export function useAddParticipants() {
     await addParticipantsToCohort(cohortId, userIds);
       setData(true);
     } catch (e: any) {
-      setError(e.message);
+      setError(e?.response?.data?.error!||e.message);
     } finally {
       setLoading(false);
     }
@@ -71,6 +72,7 @@ export function useApplicationsByCohort(cohortId:string) {
 interface Participant {
     user_id: string;
     name: string;
+    email:string;
 }
 
 //fetch applications by cohort
