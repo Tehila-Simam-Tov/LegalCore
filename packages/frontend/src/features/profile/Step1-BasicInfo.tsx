@@ -10,7 +10,6 @@ import { Button } from "../../components/UI/Button/button"
 const schema = yup.object({
   name: yup.string().required("Name is required"),
 })
-
 type FormValues = {
   name: string
   projectLink?: string

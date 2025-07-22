@@ -16,6 +16,7 @@ interface FormData {
     keywords: string[];
     currentChallenge: string;
   };
+  
   step3: {
     connectionTypes: string[];
     engagementTypes: string[];
