@@ -1,21 +1,20 @@
 import React from 'react';
 import Select from 'react-select';
-
-const categories = [
-  { value: 'ALL', label: 'All' },
-  { value: 'TOOLKITS_GUIDES', label: 'Toolkits & Guides' },
-  { value: 'WEBINARS', label: 'Webinars' },
-  { value: 'CASE_STUDIES', label: 'Case Studies' },
-  { value: 'INDUSTRY_NEWS', label: 'Industry News' },
-  { value: 'RESEARCH_PAPERS', label: 'Research Papers' }
-];
+import { ContentCategory } from '../services/contentServise';
 
 type Props = {
   selectedCategories: string[];
   setSelectedCategories: (categories: string[]) => void;
+  categories: ContentCategory[];
 };
 
-export default function CategoryArticles({ selectedCategories, setSelectedCategories }: Props) {
+export default function CategoryArticles({ selectedCategories, setSelectedCategories, categories }: Props) {
+  // יצירת רשימת אפשרויות עם "All" בתחילה ולאחר מכן הקטגוריות הדינמיות
+  const categoryOptions = [
+    { value: 'ALL', label: 'All' },
+    ...categories.map(cat => ({ value: cat.id.toString(), label: cat.name }))
+  ];
+
   const handleSelectChange = (selected: any) => {
     let selectedVals = selected ? selected.map((opt: any) => opt.value) : [];
     // אם נבחרה קטגוריה אחרת בנוסף ל-ALL, הסר את ALL
@@ -37,8 +36,8 @@ export default function CategoryArticles({ selectedCategories, setSelectedCatego
     <div className="w-full max-w-md mx-auto mb-6">
       <Select
         isMulti
-        options={categories}
-        value={categories.filter(opt => selectedCategories.includes(opt.value))}
+        options={categoryOptions}
+        value={categoryOptions.filter(opt => selectedCategories.includes(opt.value))}
         onChange={handleSelectChange}
         placeholder="Select categories..."
         className="react-select-container"
