@@ -1097,7 +1097,6 @@
     "@babel/helper-validator-identifier" "^7.27.1"
 
 "@base-project/backend@file:C:\\Users\\user\\דסי\\הנדסאים\\שנה ב\\פרקטיקום\\tryy\\legalcore\\packages\\backend":
-
   version "1.0.0"
   resolved "file:packages/backend"
   dependencies:

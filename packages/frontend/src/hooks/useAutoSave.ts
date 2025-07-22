@@ -11,7 +11,7 @@ interface UseAutoSaveOptions {
 
 export function useAutoSave<T>(initialData: T, options: UseAutoSaveOptions) {
   const { key, interval = 0, debounceMs = 5000, saveOnBlur = false, blurDelayMs = 5000 } = options;
-  
+
   // state ראשי עם טעינה אוטומטית מה-localStorage
   const [data, setData] = useState<T>(() => {
     try {
