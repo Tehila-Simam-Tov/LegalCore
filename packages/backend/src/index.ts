@@ -43,6 +43,7 @@ import { cleanupOldDrafts, cleanupOldVersions } from './services/draftService'; 
 import usersCommentsRoutes from './routes/usersComments'; // Import the users comments routes
 import calendarEventsRouter from './routes/calendarEventsRouter';
 import searchArticleRoutes from './routes/indexContentRoutes'; 
+import loggerRoute from './routes/logger.route';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -96,6 +97,7 @@ app.use('/api/donations', DonationRoute);
 app.use('/api/donations/receipt', receiptRouter);
 app.use('/api/usersComments', usersCommentsRoutes);
 app.use('/api/searchArticle', searchArticleRoutes); //ראוטר חיפוש מאמרים
+app.use('/api/logger',loggerRoute); 
 
 // app.use('/api/uploadFile', uploadFileRoutes); // אם תרצי להפעיל, תוציאי את הקומנט
  const paypalClientInstance = getPaypalClient();
