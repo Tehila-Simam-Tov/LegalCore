@@ -141,9 +141,6 @@ const Calendar: React.FC<CalendarProps> = ({ onDateSelect, events }) => {
 
         const clickedDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
 
-        if (selectedDate instanceof Date && clickedDate.getTime() === selectedDate.getTime()) {
-            return;
-        }
 
         // if (selectionMode === "single") {
         setSelectedDate(clickedDate);
@@ -173,7 +170,7 @@ const Calendar: React.FC<CalendarProps> = ({ onDateSelect, events }) => {
         // }
 
         // Call onDateSelect only if selectedDate is not null
-        if (selectedDate !== null && onDateSelect) {
+        if (clickedDate !== null && onDateSelect) {
             onDateSelect(clickedDate);
         }
     };

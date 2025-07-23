@@ -7,6 +7,36 @@ import axios from "axios";
 import { Button } from "./UI/Button/button";
 import { useNavigate } from "react-router-dom";
 
+
+const LoadingDots: React.FC = () => (
+    <div className="flex justify-center items-center gap-3 py-10">
+        {[0, 1, 2].map((i) => (
+            <span key={i} className="dot" style={{ animationDelay: `${i * 0.3}s` }} />
+        ))}
+        <style>{`
+      .dot {
+        width: 12px;
+        height: 12px;
+        background-color: white;
+        border-radius: 50%;
+        transform: scale(1);
+        animation: pulseScale 1.2s infinite ease-in-out;
+      }
+      @keyframes pulseScale {
+        0%, 100% {
+          transform: scale(0.8);
+          opacity: 0.3;
+        }
+        50% {
+          transform: scale(1.8);
+          opacity: 1;
+        }
+      }
+    `}</style>
+    </div>
+);
+
+
 export const MyAccelarator = () => {
     const [isModalOpen, setModalOpen] = useState<boolean>(false);
     const [date, setDate] = useState<Date>(new Date());
@@ -115,7 +145,6 @@ export const MyAccelarator = () => {
     }
 
     const onDateSelect = (date: Date | { start: Date, end: Date }) => {
-        debugger
         // alert("Selected date:" + date); // Handle the selected date here
         if (date instanceof Date || date == null)
             setDate(date);
@@ -123,7 +152,6 @@ export const MyAccelarator = () => {
         setEvent(null);
         if (events)
             for (let i = 0; i < events?.length; i++) {
-                debugger
                 // const eventStartTIme = events.at(i)?.startTime;
                 const newDate = new Date(events[i].startTime)
                 // alert(JSON.stringify(events[i]))
@@ -141,7 +169,7 @@ export const MyAccelarator = () => {
         openModal();
     }
     if (error) return <div>Error: {error}</div>
-    if (loading) return <div>Loading...</div>
+    if(loading) return <LoadingDots></LoadingDots>
     // if(events)
     // debugger
     return <>
