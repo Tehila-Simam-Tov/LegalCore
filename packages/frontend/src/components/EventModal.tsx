@@ -1,5 +1,13 @@
 import { CohortEvent } from "@base-project/shared/src/models/CohortEvent";
-import React from "react";
+import { PencilLine, Trash2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Button } from "../components/UI/Button/button";
+import UpdateEventForm from './UpdateEventForm'
+import {useDeleteEvent} from '../hooks/useEvents'
+import {Tooltip,TooltipContent, TooltipProvider, TooltipTrigger,} from "../components/UI/tooltip";
+import {X } from "lucide-react"; 
+import React, { useEffect, useState } from "react";
+import '../features/event/EventModal.css'
 
 interface ModalProps {
     isOpen: boolean,
@@ -15,6 +23,11 @@ const EventModal: React.FC<ModalProps> = ({ isOpen, onClose, content }) => {
      <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
 </svg>`;
 
+    const [events, setEvents] = useState<CohortEvent[]>(content);
+    const [selectedEventEdit, setSelectedEventEdit]=useState<string|null>(null);
+    const [selectedEventDelete, setSelectedEventDelete]=useState<string|null>(null);
+    const {data, loading,error}=useDeleteEvent(selectedEventDelete!);
+    const navigate = useNavigate();
     const cardContainerStyle: React.CSSProperties = {
         display: 'flex',
         flexDirection: 'column', // Stack elements vertically
@@ -23,13 +36,14 @@ const EventModal: React.FC<ModalProps> = ({ isOpen, onClose, content }) => {
     };
 
     const cardStyle: React.CSSProperties = {
-        backgroundColor: '#fff', // White background for cards
-        border: '1px solid #ccc', // Light border
-        borderRadius: '8px', // Rounded corners
-        boxShadow: '0 2px 10px rgba(0, 0, 0, 0.1)', // Subtle shadow for depth
         padding: '16px', // Inner padding
-        width: '100%', // Full width for cards
         transition: 'transform 0.2s', // Smooth scale effect on hover
+        margin: '10px 0',
+        backgroundColor: 'rgb(15 44 77)',
+        color: '#f9f9f9',
+        border: '1px solid #ff338f',
+        borderRadius:'15px',
+        // textAlign:'center'
     };
 
     const titleStyle: React.CSSProperties = {
@@ -57,13 +71,44 @@ const EventModal: React.FC<ModalProps> = ({ isOpen, onClose, content }) => {
         marginBottom: '16px', // Space below h5
     };
 
+    useEffect(() => {
+        if (data) {
+            setEvents(events.filter(event => event.id !== selectedEventDelete));
+            setSelectedEventDelete(null);
+        }
+    }, [data,selectedEventDelete]);
+
+    useEffect(()=>{
+
+    },[loading,error])
 
     if (!isOpen) return null;
-    debugger
     return (
-        <div style={styles.modal}>
-            <div style={styles.modalContent}>
-                <span style={styles.close} onClick={onClose}>&times;</span>
+        <div className="modal-overlay">
+            <div className="modal-content">
+                <TooltipProvider>
+                    <div className='close-button' >
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={onClose}
+                                >
+                                    <X className="w-5 h-5 text-white" />
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent
+                                side="bottom"
+                                sideOffset={6}
+                                className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
+                            >
+                                close
+                            </TooltipContent>
+                        </Tooltip>
+                    </div>
+                </TooltipProvider>
+
                 <div style={cardContainerStyle}>
                     {/* <p>זהו תוכן החלונית הקופצת! </p>
                 <p>זהו תוכן החלונית הקופצת! </p> */}
@@ -81,13 +126,15 @@ const EventModal: React.FC<ModalProps> = ({ isOpen, onClose, content }) => {
                     {/* </> */}
                     {/* ) : ( */}
                     <>
-                        {content.length == 1 ?
-                            <h5 style={h5Style} className="text-xl text-muted-foreground">You have one meeting today:</h5> :
-                            <h5 style={h5Style} className="text-xl text-muted-foreground">You have several meetings today:</h5>
+                        {events.length == 1 ?
+                            <h5 style={h5Style} className="text-xl text-muted-foreground mt-10">You have one meeting today:</h5> :
+                            <h5 style={h5Style} className="text-xl text-muted-foreground mt-10">You have several meetings today:</h5>
                         }
 
-
-                        {content.map((e, i) => (
+                        {loading&&<p>deleting event...</p>}
+                        {error&&<p>{error}</p>}
+                        {data&&<p>event deleted successfully</p>}
+                        {events.map((e, i) => (
                             <div key={i} style={cardStyle}>
                                 <h3 style={titleStyle}>{e.title}</h3>
                                 <p style={descriptionStyle}>{e.description}</p>
@@ -96,47 +143,50 @@ const EventModal: React.FC<ModalProps> = ({ isOpen, onClose, content }) => {
                                     <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg> {new Date(e.startTime).toLocaleString().split(",")[1]} - {new Date(e.endTime).toLocaleString().split(",")[1]}</p>
                                 <p><a target="_blank" rel="noopener noreferrer" style={linkStyle} href={e.zoomJoinUrl}>Join meeting now</a></p>
-                            </div>
+                                              <div className="flex gap-2">
+                            <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={()=>{setSelectedEventEdit(e.id)}}
+                                >
+                                    <PencilLine className="w-5 h-5 text-white" />
+                                </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom" sideOffset={6} className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md">
+                                Edit
+                                </TooltipContent>
+                            </Tooltip>
+
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={()=>{setSelectedEventDelete(e.id)}}
+                                >
+                                    <Trash2 className="w-5 h-5 text-white" />
+                                </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom" sideOffset={6} className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md">
+                                Delete
+                                </TooltipContent>
+                            </Tooltip>
+                            </TooltipProvider>
+                        </div>
+                                        </div>
                         ))}
+                        {selectedEventEdit&&
+                        <div
+                        className="modal-overlay">
+                        <UpdateEventForm eventId={selectedEventEdit} onClose={()=>{setSelectedEventEdit(null)}}></UpdateEventForm></div> }
                     </>
-                    {/* // )
-                    // } */}
                 </div>
             </div>
         </div>
     );
 };
-
-
-const styles: { modal: React.CSSProperties; modalContent: React.CSSProperties; close: React.CSSProperties; } = {
-    modal: {
-        display: 'flex',
-        position: 'fixed',
-        zIndex: 1,
-        left: 0,
-        top: 0,
-        width: '100%',
-        height: '100%',
-        overflow: 'auto',
-        backgroundColor: 'rgba(0,0,0,0.4)',
-    },
-    modalContent: {
-        backgroundColor: '#fefefe',
-        margin: '15% auto',
-        padding: '20px',
-        border: '1px solid #888',
-        width: '50%',
-        maxHeight: '80%', // Limit the height of the modal content
-        overflowY: 'auto', // Enable vertical scrolling
-        color: "black"
-    },
-    close: {
-        color: '#aaa',
-        float: 'right',
-        fontSize: '28px',
-        fontWeight: 'bold',
-        cursor: 'pointer',
-    }
-}
 
 export default EventModal;
