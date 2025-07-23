@@ -36,7 +36,6 @@ const Accelerator = () => {
     const FaVideotIcon = FaVideo as unknown as React.FC<React.SVGProps<SVGSVGElement>>;
 
     const getNextMeetings = () => {
-        debugger
         axios.post('http://localhost:3001/api/zoom/All', {}, {
             headers: { Authorization: `Bearer ${token}` }
         })
@@ -58,8 +57,9 @@ const Accelerator = () => {
     };
 
     const checkEndMeetingTime = () => {
-        if (!currentMeeting || !allEvents || allEvents.length === 0 || currentIndex == allEvents.length - 1) {
-            setCurrentMeeting(null); // No more meetings
+        if (!currentMeeting || !allEvents || allEvents.length === 0) {
+            setCurrentMeeting(null);
+             // No more meetings
             return; // No current meeting to check
         }
         const now = new Date();
@@ -78,7 +78,6 @@ const Accelerator = () => {
         };
     }
     useEffect(() => {
-        window.scrollTo(0, 0);
 
         const interval = setInterval(() => {
 
@@ -88,18 +87,9 @@ const Accelerator = () => {
         return () => clearInterval(interval);
     }, [currentMeeting]); // ← הופך את הקוד לדינמי ומעודכן
     useEffect(() => {
+        window.scrollTo(0, 0);
 
-        getNextMeetings();
-        const now = new Date();
-        const midnight = new Date();
-        midnight.setHours(24, 0, 0, 0);
-        const timeUntilMidnight = midnight.getTime() - now.getTime();
-        const timerId = setTimeout(() => {
-            getNextMeetings();
-            const intervalId = setInterval(getNextMeetings, 24 * 60 * 60 * 1000);
-            return () => clearInterval(intervalId);
-        }, timeUntilMidnight);
-        return () => clearTimeout(timerId);
+        getNextMeetings(); 
     }, []);
     return (
         <>

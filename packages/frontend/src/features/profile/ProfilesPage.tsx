@@ -201,6 +201,67 @@ console.log("Current User ID:", currentUserId);
 
   const handleSortChange = (newSortBy: string) => {
     setSortBy(newSortBy);
+    
+    // Immediately sort existing profiles without fetching from server
+    if (profiles.length > 0) {
+      const sortedProfiles = [...profiles];
+      
+   switch (newSortBy) {
+        case 'name':
+          // מיון לפי שם מלא עם תמיכה בעברית ואנגלית
+          sortedProfiles.sort((a, b) => {
+            const nameA = (a.full_name || '').trim().toLowerCase();
+            const nameB = (b.full_name || '').trim().toLowerCase();
+            return nameA.localeCompare(nameB, 'he', { sensitivity: 'base' });
+          });
+          break;
+          
+        case 'country':
+          // מיון לפי מדינה עם מיון מקונן (מדינה ואז עיר)
+          sortedProfiles.sort((a, b) => {
+            const countryA = (a.country_region || '').trim().toLowerCase();
+            const countryB = (b.country_region || '').trim().toLowerCase();
+            
+            // קודם מיון לפי מדינה
+            const countryComparison = countryA.localeCompare(countryB, 'he', { sensitivity: 'base' });
+            
+            // אם אותה מדינה - מיון לפי עיר
+            if (countryComparison === 0) {
+              const cityA = countryA.split(/[,-]/)[0].trim();
+              const cityB = countryB.split(/[,-]/)[0].trim();
+              return cityA.localeCompare(cityB, 'he', { sensitivity: 'base' });
+            }
+            
+            return countryComparison;
+          });
+          break;
+          
+        case 'role':
+          // מיון לפי תיאור תפקיד עם תמיכה בעברית ואנגלית
+          sortedProfiles.sort((a, b) => {
+            const roleA = (a.role_description || '').trim().toLowerCase();
+            const roleB = (b.role_description || '').trim().toLowerCase();
+            return roleA.localeCompare(roleB, 'he', { sensitivity: 'base' });
+          });
+          break;
+          
+        case 'recent':
+          // מיון לפי תאריך יצירה (החדש ביותר קודם)
+          sortedProfiles.sort((a, b) => {
+            const dateA = a.created_at ? new Date(a.created_at).getTime() : 0;
+            const dateB = b.created_at ? new Date(b.created_at).getTime() : 0;
+            return dateB - dateA; // יורד (החדש ביותר קודם)
+          });
+          break;
+          
+        default:
+          // ללא מיון - השארת הסדר המקורי
+          break;
+      }
+      
+      // עדכון הפרופילים הממוינים
+      setProfiles(sortedProfiles);
+    }
   };
 
   return (
