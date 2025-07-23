@@ -1,5 +1,3 @@
-
-
 export enum typeDonation{
     "one-time",
     "recurring"
@@ -10,8 +8,6 @@ export enum statusDonation{
     "failed",
     "In progress"}
 
-
-
 export interface AddDonation {
      donor_email?:string,
     donor_name?:string,
@@ -21,9 +17,9 @@ export interface AddDonation {
     metadata?:string,
     is_anonymous:boolean,
     created_at?: Date;
-    status: statusDonation;
+    status?: statusDonation;
     times?: number;
-    payment_provider_id: string;
+    payment_provider_id?: string;
     day_in_month?: number;
 }
 export interface Donation {
