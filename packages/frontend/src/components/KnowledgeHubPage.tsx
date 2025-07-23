@@ -11,8 +11,8 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from '../components/UI/tooltip';
-import Comments from '../components/Comments'; // הייבוא של קומפוננטת התגובות
-import CategoryArticles from './FilterByCategory'; // הייבוא של קומפוננטת הפילטר
+import Comments from '../components/Comments';
+import CategoryArticles from './FilterByCategory';
 import SearchArticles from './SearchArticles';
 
 const LoadingDots: React.FC = () => (
@@ -43,7 +43,6 @@ const LoadingDots: React.FC = () => (
     </div>
 );
 
-// PDF download handler
 const handleDownloadPdf = async (id: string, title: string) => {
     try {
         const response = await fetch(`http://localhost:3001/api/content/${id}/pdf`);
@@ -84,8 +83,8 @@ export const KnowledgeHubPage: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [deleteCandidate, setDeleteCandidate] = useState<ContentItem | null>(null);
-    const [isAdmin, setIsAdmin] = useState(false); // from test1
-    const [selectedCategories, setSelectedCategories] = useState<string[]>(['ALL']); // from main
+    const [isAdmin, setIsAdmin] = useState(false); // מה-test1
+    const [selectedCategories, setSelectedCategories] = useState<string[]>(['ALL']); // מה-main
     const navigate = useNavigate();
     const userId = localStorage.getItem("userId") || undefined;
 
@@ -94,7 +93,6 @@ export const KnowledgeHubPage: React.FC = () => {
         loadCategories();
     }, []);
 
-    // איפוס מספר הפריטים הנראים כשמשנים פילטר
     useEffect(() => {
         setVisibleCount(3);
     }, [selectedCategories]);
@@ -201,7 +199,6 @@ export const KnowledgeHubPage: React.FC = () => {
                 </h1>
             </div>
 
-            {/* הוספת קומפוננטת הפילטר */}
             <div className="w-full max-w-7xl mb-6">
                 <CategoryArticles
                     selectedCategories={selectedCategories}
@@ -216,7 +213,6 @@ export const KnowledgeHubPage: React.FC = () => {
                 </Button>
             </div>
 
-            {/* קישור למערכת ניהול תגיות - רק לאדמין */}
             {isAdmin && (
                 <div className="flex justify-end mb-4">
                     <Link to="/admin/tags">
@@ -305,7 +301,6 @@ export const KnowledgeHubPage: React.FC = () => {
 
                             <div className="flex justify-between items-center mt-auto rtl:flex-row-reverse gap-2">
                                 <TooltipProvider>
-                                    {/* כפתור Read More בצד ימין */}
                                     <Tooltip>
                                         <TooltipTrigger asChild>
                                             <Button
@@ -333,7 +328,6 @@ export const KnowledgeHubPage: React.FC = () => {
                                         <TooltipContent side="bottom">Read More</TooltipContent>
                                     </Tooltip>
 
-                                    {/* שאר הכפתורים בשמאל */}
                                     <div className="flex gap-2">
                                         <Tooltip>
                                             <TooltipTrigger asChild>
@@ -377,7 +371,6 @@ export const KnowledgeHubPage: React.FC = () => {
                                 </TooltipProvider>
                             </div>
 
-                            {/* הוספת קומפוננטת התגובות מתחת לכל מאמר */}
                             <div style={{ marginTop: "1.5rem", borderTop: "1px solid #444", paddingTop: "0.5rem" }}>
                                 <Comments articleId={item.id} userId={userId} />
                             </div>

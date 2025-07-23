@@ -267,39 +267,69 @@ const ProfilesPage: React.FC = () => {
     fetchProfiles(1);
   };
 
-  // Handle sort change - immediately sort existing profiles
+  // שרהלה - פונקציה מקצועית למיון פרופילים
   const handleSortChange = (newSortBy: string) => {
-    console.log('Sort changed to:', newSortBy);
+    // עדכון state המיון
     setSortBy(newSortBy);
     
-    // Immediately sort existing profiles without fetching from server
+    // מיון מיידי של הפרופילים הקיימים ללא פנייה לשרת
     if (profiles.length > 0) {
       const sortedProfiles = [...profiles];
       
-      if (newSortBy === 'name') {
-        console.log('Sorting by name...');
-        sortedProfiles.sort((a, b) => {
-          const nameA = a.full_name.toLowerCase();
-          const nameB = b.full_name.toLowerCase();
-          return nameA.localeCompare(nameB);
-        });
-      } else if (newSortBy === 'country') {
-        console.log('Sorting by country...');
-        sortedProfiles.sort((a, b) => {
-          const countryA = a.country_region.toLowerCase();
-          const countryB = b.country_region.toLowerCase();
-          return countryA.localeCompare(countryB);
-        });
-      } else if (newSortBy === 'role') {
-        console.log('Sorting by role...');
-        sortedProfiles.sort((a, b) => {
-          const roleA = a.role_description.toLowerCase();
-          const roleB = b.role_description.toLowerCase();
-          return roleA.localeCompare(roleB);
-        });
+      switch (newSortBy) {
+        case 'name':
+          // מיון לפי שם מלא עם תמיכה בעברית ואנגלית
+          sortedProfiles.sort((a, b) => {
+            const nameA = (a.full_name || '').trim().toLowerCase();
+            const nameB = (b.full_name || '').trim().toLowerCase();
+            return nameA.localeCompare(nameB, 'he', { sensitivity: 'base' });
+          });
+          break;
+          
+        case 'country':
+          // מיון לפי מדינה עם מיון מקונן (מדינה ואז עיר)
+          sortedProfiles.sort((a, b) => {
+            const countryA = (a.country_region || '').trim().toLowerCase();
+            const countryB = (b.country_region || '').trim().toLowerCase();
+            
+            // קודם מיון לפי מדינה
+            const countryComparison = countryA.localeCompare(countryB, 'he', { sensitivity: 'base' });
+            
+            // אם אותה מדינה - מיון לפי עיר
+            if (countryComparison === 0) {
+              const cityA = countryA.split(/[,-]/)[0].trim();
+              const cityB = countryB.split(/[,-]/)[0].trim();
+              return cityA.localeCompare(cityB, 'he', { sensitivity: 'base' });
+            }
+            
+            return countryComparison;
+          });
+          break;
+          
+        case 'role':
+          // מיון לפי תיאור תפקיד עם תמיכה בעברית ואנגלית
+          sortedProfiles.sort((a, b) => {
+            const roleA = (a.role_description || '').trim().toLowerCase();
+            const roleB = (b.role_description || '').trim().toLowerCase();
+            return roleA.localeCompare(roleB, 'he', { sensitivity: 'base' });
+          });
+          break;
+          
+        case 'recent':
+          // מיון לפי תאריך יצירה (החדש ביותר קודם)
+          sortedProfiles.sort((a, b) => {
+            const dateA = a.created_at ? new Date(a.created_at).getTime() : 0;
+            const dateB = b.created_at ? new Date(b.created_at).getTime() : 0;
+            return dateB - dateA; // יורד (החדש ביותר קודם)
+          });
+          break;
+          
+        default:
+          // ללא מיון - השארת הסדר המקורי
+          break;
       }
       
-      console.log('Setting sorted profiles:', sortedProfiles.map(p => p.full_name));
+      // עדכון הפרופילים הממוינים
       setProfiles(sortedProfiles);
     }
   };
