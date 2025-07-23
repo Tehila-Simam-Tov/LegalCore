@@ -6,7 +6,18 @@ import App from './App';
 import { BrowserRouter } from 'react-router-dom';
 import AppRoutes from './routes/appRoutes'; 
 import { EventsProvider } from './contexts/EventContext';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 // import TreatySignRouts from './routes/TreatySignRouts';
+
+// יצירת QueryClient
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 // ייבוא כלי Debug לשמירה אוטומטית (רק בפיתוח)
 if (process.env.NODE_ENV === 'development') {
@@ -20,16 +31,17 @@ const root = ReactDOM.createRoot(
 );
 root.render(
   <React.StrictMode>
-    
-    <EventsProvider>
-    <BrowserRouter>
-      <AppRoutes /> 
-     
-          {/* <TreatySignRouts/>  */}
-       
-            
-    </BrowserRouter>
-    </EventsProvider>
+    <QueryClientProvider client={queryClient}>
+      <EventsProvider>
+        <BrowserRouter>
+          <AppRoutes /> 
+         
+              {/* <TreatySignRouts/>  */}
+           
+                
+        </BrowserRouter>
+      </EventsProvider>
+    </QueryClientProvider>
   </React.StrictMode>
 );
 
