@@ -1,21 +1,20 @@
 import React from 'react';
 import Select from 'react-select';
-
-const categories = [
-  { value: 'ALL', label: 'All' },
-  { value: 'TOOLKITS_GUIDES', label: 'Toolkits & Guides' },
-  { value: 'WEBINARS', label: 'Webinars' },
-  { value: 'CASE_STUDIES', label: 'Case Studies' },
-  { value: 'INDUSTRY_NEWS', label: 'Industry News' },
-  { value: 'RESEARCH_PAPERS', label: 'Research Papers' }
-];
+import { ContentCategory } from '../services/contentServise';
 
 type Props = {
   selectedCategories: string[];
   setSelectedCategories: (categories: string[]) => void;
+  categories: ContentCategory[];
 };
 
-export default function CategoryArticles({ selectedCategories, setSelectedCategories }: Props) {
+export default function CategoryArticles({ selectedCategories, setSelectedCategories, categories }: Props) {
+  // יצירת רשימת אפשרויות עם "All" בתחילה ולאחר מכן הקטגוריות הדינמיות
+  const categoryOptions = [
+    { value: 'ALL', label: 'All' },
+    ...categories.map(cat => ({ value: cat.id.toString(), label: cat.name }))
+  ];
+
   const handleSelectChange = (selected: any) => {
     let selectedVals = selected ? selected.map((opt: any) => opt.value) : [];
     // אם נבחרה קטגוריה אחרת בנוסף ל-ALL, הסר את ALL
@@ -34,74 +33,98 @@ export default function CategoryArticles({ selectedCategories, setSelectedCatego
   };
 
   return (
-    <div className="w-full max-w-md mx-auto mb-6">
-      <Select
+    <div className="w-full max-w-7xl mb-6 flex">
+      <div className="w-1/4 ml-auto mr-48">
+        <Select
         isMulti
-        options={categories}
-        value={categories.filter(opt => selectedCategories.includes(opt.value))}
+        options={categoryOptions}
+        value={categoryOptions.filter(opt => selectedCategories.includes(opt.value))}
         onChange={handleSelectChange}
-        placeholder="Select categories..."
+        placeholder="Sort by"
         className="react-select-container"
         classNamePrefix="react-select"
         styles={{
           control: (provided, state) => ({
             ...provided,
-            backgroundColor: '#334155',
-            borderColor: state.isFocused ? '#D5006D' : '#475569',
-            borderWidth: state.isFocused ? '4px' : '1px',
-            borderRadius: '12px',
+            backgroundColor: 'transparent', // רקע שקוף כמו העמוד
+            borderColor: state.isFocused ? '#ffffff' : '#ffffff', // מסגרת לבנה
+            borderWidth: '1px',
+            borderRadius: '8px',
             minHeight: '48px',
-            boxShadow: state.isFocused ? '0 0 0 3px rgba(213, 0, 109, 0.1)' : 'none',
+            maxHeight: '48px', // גובה קבוע
+            width: '100%', // רוחב מלא של הcontainer
+            boxShadow: 'none',
             '&:hover': {
-              borderColor: '#D5006D',
-              borderWidth: '4px'
+              borderColor: '#ffffff'
             }
+          }),
+          valueContainer: (provided) => ({
+            ...provided,
+            maxHeight: '46px',
+            overflowY: 'hidden',
+            overflowX: 'auto',
+            flexWrap: 'nowrap',
+            display: 'flex',
+            alignItems: 'center',
+            '::-webkit-scrollbar': {
+              height: '4px',
+            },
+            '::-webkit-scrollbar-track': {
+              background: 'transparent',
+            },
+            '::-webkit-scrollbar-thumb': {
+              background: '#475569',
+              borderRadius: '2px',
+            },
           }),
           menu: (provided) => ({
             ...provided,
-            backgroundColor: '#334155',
-            borderRadius: '12px',
-            border: '4px solid #D5006D',
-            boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.5)',
+            backgroundColor: 'hsl(var(--card))', // משתמש במשתנה העמוד
+            borderRadius: '8px',
+            border: '1px solid #475569',
+            boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.3)',
             zIndex: 9999
           }),
           option: (provided, state) => ({
             ...provided,
             backgroundColor: state.isSelected 
-              ? '#D5006D' 
+              ? '#475569' 
               : state.isFocused 
               ? '#475569' 
               : 'transparent',
             color: '#ffffff',
             padding: '12px 16px',
+            fontSize: '14px',
             '&:hover': {
-              backgroundColor: state.isSelected ? '#D5006D' : '#475569'
+              backgroundColor: '#475569'
             }
           }),
           multiValue: (provided) => ({
             ...provided,
-            backgroundColor: '#D5006D',
-            borderRadius: '8px',
-            overflow: 'hidden'
+            backgroundColor: '#475569',
+            borderRadius: '6px',
+            overflow: 'hidden',
+            flexShrink: 0, // לא יתכווץ
+            minWidth: 'fit-content'
           }),
           multiValueLabel: (provided) => ({
             ...provided,
             color: '#ffffff',
-            fontSize: '14px',
+            fontSize: '12px',
             fontWeight: '500'
           }),
           multiValueRemove: (provided) => ({
             ...provided,
             color: '#ffffff',
             '&:hover': {
-              backgroundColor: '#B8005A',
+              backgroundColor: '#64748b',
               color: '#ffffff'
             }
           }),
           placeholder: (provided) => ({
             ...provided,
-            color: '#94a3b8',
-            fontSize: '16px'
+            color: '#cbd5e1', // slate-300
+            fontSize: '14px'
           }),
           input: (provided) => ({
             ...provided,
@@ -117,13 +140,21 @@ export default function CategoryArticles({ selectedCategories, setSelectedCatego
           }),
           dropdownIndicator: (provided) => ({
             ...provided,
-            color: '#94a3b8',
+            color: '#cbd5e1',
             '&:hover': {
-              color: '#D5006D'
+              color: '#ffffff'
+            }
+          }),
+          clearIndicator: (provided) => ({
+            ...provided,
+            color: '#cbd5e1',
+            '&:hover': {
+              color: '#ffffff'
             }
           })
         }}
       />
+      </div>
     </div>
   );
 }

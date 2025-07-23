@@ -90,31 +90,51 @@ const FileUploadButton = () => {
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
   const handleButtonClick = () => {
-    fileInputRef.current?.click();
+    try {
+      fileInputRef.current?.click();
+    } catch (err) {
+      console.error('שגיאה בפתיחת חלון בחירת קובץ:', err);
+      setErrors((prev) => ({ ...prev, file: 'שגיאה בפתיחת חלון בחירת קובץ.' }));
+    }
   };
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      setSelectedFile(file);
-      setErrors((prev) => ({ ...prev, file: '' })); // לנקות שגיאה אם יש
+    try {
+      const file = event.target.files?.[0];
+      if (file) {
+        setSelectedFile(file);
+        setErrors((prev) => ({ ...prev, file: '' }));
+      }
+    } catch (err) {
+      console.error('שגיאה בבחירת קובץ:', err);
+      setErrors((prev) => ({ ...prev, file: 'שגיאה בבחירת קובץ.' }));
     }
   };
 
   const handleCategoryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const value = e.target.value === '' ? '' : Number(e.target.value);
-    setCategory(value);
-    const selectedOption = e.target.selectedOptions[0];
-    setCategoryText(selectedOption ? selectedOption.text : '');
-    setErrors((prev) => ({ ...prev, category: '' })); // לנקות שגיאה אם יש
+    try {
+      const value = e.target.value === '' ? '' : Number(e.target.value);
+      setCategory(value);
+      const selectedOption = e.target.selectedOptions[0];
+      setCategoryText(selectedOption ? selectedOption.text : '');
+      setErrors((prev) => ({ ...prev, category: '' }));
+    } catch (err) {
+      console.error('שגיאה בבחירת קטגוריה:', err);
+      setErrors((prev) => ({ ...prev, category: 'שגיאה בבחירת קטגוריה.' }));
+    }
   };
 
   const handleTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const value = e.target.value === '' ? '' : Number(e.target.value);
-    setType(value);
-    const selectedOption = e.target.selectedOptions[0];
-    setTypeText(selectedOption ? selectedOption.text : '');
-    setErrors((prev) => ({ ...prev, type: '' })); // לנקות שגיאה אם יש
+    try {
+      const value = e.target.value === '' ? '' : Number(e.target.value);
+      setType(value);
+      const selectedOption = e.target.selectedOptions[0];
+      setTypeText(selectedOption ? selectedOption.text : '');
+      setErrors((prev) => ({ ...prev, type: '' }));
+    } catch (err) {
+      console.error('שגיאה בבחירת סוג:', err);
+      setErrors((prev) => ({ ...prev, type: 'שגיאה בבחירת סוג.' }));
+    }
   };
 
   const handleUpload = async () => {
@@ -144,24 +164,32 @@ const FileUploadButton = () => {
     const token = localStorage.getItem('jwtToken');
     if (!token) {
       alert('You are not logged in. Please log in to upload a file.');
+      console.error('שגיאה: אין טוקן JWT ב-localStorage.');
       return;
     }
 
     const formData = new FormData();
-    formData.append("files", selectedFile as Blob); // המרת selectedFile ל-Blob
-    formData.append("categoryid", String(categoryid));
-    formData.append("typeid", String(typeid));
-    formData.append("categoryText", categoryText);
-    formData.append("typeText", typeText);
-    formData.append("description", description);
-    formData.append("downloadurl", downloadUrl);
-    formData.append("attachmenturls", attachmentUrls);
-    formData.append("tags", tags);
-    formData.append("externalUrl", externalUrl);
+    try {
+      formData.append("files", selectedFile as Blob);
+      formData.append("categoryid", String(categoryid));
+      formData.append("typeid", String(typeid));
+      formData.append("categoryText", categoryText);
+      formData.append("typeText", typeText);
+      formData.append("description", description);
+      formData.append("downloadurl", downloadUrl);
+      formData.append("attachmenturls", attachmentUrls);
+      formData.append("tags", tags);
+      formData.append("externalUrl", externalUrl);
+    } catch (err) {
+      console.error('שגיאה בבניית נתוני הטופס:', err);
+      alert('שגיאה בבניית נתוני הטופס.');
+      setLoading(false);
+      return;
+    }
 
     setLoading(true);
     try {
-      const response = await fetch('http://localhost:3001/api/uploadFile/upload', {
+      const response = await fetch('http://localhost:3001/api/upload/upload', {
         method: 'POST',
         body: formData,
         headers: {
@@ -169,10 +197,12 @@ const FileUploadButton = () => {
         }
       });
       if (!response.ok) {
+        console.error('שגיאה בתגובה מהרשת:', response.status, response.statusText);
         throw new Error('Network response was not ok');
       }
       alert('File uploaded successfully!');
     } catch (error) {
+      console.error('שגיאה בהעלאת קובץ:', error);
       alert('Error uploading file.');
     } finally {
       setLoading(false);
@@ -289,5 +319,3 @@ const FileUploadButton = () => {
 };
 
 export default FileUploadButton;
-
-

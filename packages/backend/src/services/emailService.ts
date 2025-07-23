@@ -19,5 +19,13 @@ export const sendEmail = async (to: string, subject: string, text: string): Prom
         text,
     };
 
-    await transporter.sendMail(mailOptions);
+    try {
+        await transporter.sendMail(mailOptions);
+        console.log(`✅ Email sent to ${to} with subject: ${subject}`);
+    } catch (error: any) {
+        console.error('❌ Error sending email:', error);
+        throw error;
+    }
 };
+
+

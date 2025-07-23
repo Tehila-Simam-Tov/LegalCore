@@ -11,7 +11,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "../../components/UI/tooltip";
-
 export type Profile = {
   id: string;
   full_name: string;
@@ -20,6 +19,7 @@ export type Profile = {
   value_sentence: string;
   keywords: string[];
   profile_image_url?: string;
+  created_at?: string; // Optional field for sorting by recent
 };
 
 const LoadingDots: React.FC = () => (
@@ -61,7 +61,8 @@ const ProfilesPage: React.FC = () => {
   const [country, setCountry] = useState("");
   const [connectionTypes, setConnectionTypes] = useState<string[]>([]);
   const [engagementTypes, setEngagementTypes] = useState<string[]>([]);
-  const [keywords, setKeywords] = useState("");
+  // State for sorting options
+  const [sortBy, setSortBy] = useState("");
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const pageSize = 6;
@@ -94,7 +95,8 @@ const ProfilesPage: React.FC = () => {
         params.set("connection_types", connectionTypes.join(","));
       if (engagementTypes.length > 0)
         params.set("engagement_types", engagementTypes.join(","));
-      if (keywords) params.set("keywords", keywords);
+      // Add sort parameter to the API request only if a sort option is selected
+      if (sortBy) params.set("sort_by", sortBy);
       params.set("page", pageToLoad.toString());
       params.set("pageSize", pageSize.toString());
 
@@ -110,6 +112,62 @@ const ProfilesPage: React.FC = () => {
       if (json.data.profiles.length < pageSize) {
         setHasMore(false);
       }
+
+      // Sort profiles like a phone book based on selected sort option
+      let sortedProfiles = [...json.data.profiles];
+      
+      console.log('=== SORT DEBUG ===');
+      console.log('Current sortBy value:', sortBy);
+      console.log('Type of sortBy:', typeof sortBy);
+      
+      if (sortBy === 'name') {
+        // Sort by name like a phone book (A-Z)
+        console.log('=== SORTING BY NAME ===');
+        console.log('Before sort - names:', sortedProfiles.map(p => p.full_name));
+        console.log('Before sort - roles:', sortedProfiles.map(p => p.role_description));
+        sortedProfiles.sort((a, b) => {
+          const nameA = a.full_name.toLowerCase();
+          const nameB = b.full_name.toLowerCase();
+          console.log(`Comparing names: "${nameA}" vs "${nameB}"`);
+          const result = nameA.localeCompare(nameB);
+          console.log(`Result: ${result}`);
+          return result;
+        });
+        console.log('After sort - names:', sortedProfiles.map(p => p.full_name));
+        console.log('After sort - roles:', sortedProfiles.map(p => p.role_description));
+      } else if (sortBy === 'country') {
+        // Sort by country like a phone book (A-Z)
+        sortedProfiles.sort((a, b) => {
+          const countryA = a.country_region.toLowerCase();
+          const countryB = b.country_region.toLowerCase();
+          return countryA.localeCompare(countryB);
+        });
+      } else if (sortBy === 'role') {
+        // Sort by role like a phone book (A-Z)
+        console.log('=== SORTING BY ROLE ===');
+        console.log('Before sort - roles:', sortedProfiles.map(p => p.role_description));
+        console.log('Before sort - names:', sortedProfiles.map(p => p.full_name));
+        sortedProfiles.sort((a, b) => {
+          const roleA = a.role_description.toLowerCase();
+          const roleB = b.role_description.toLowerCase();
+          console.log(`Comparing roles: "${roleA}" vs "${roleB}"`);
+          const result = roleA.localeCompare(roleB);
+          console.log(`Result: ${result}`);
+          return result;
+        });
+        console.log('After sort - roles:', sortedProfiles.map(p => p.role_description));
+        console.log('After sort - names:', sortedProfiles.map(p => p.full_name));
+      }
+
+      console.log('=== FINAL RESULT ===');
+      console.log('Sort option:', sortBy);
+      console.log('Profiles to set:', sortedProfiles.map(p => p.full_name));
+      
+      if (pageToLoad === 1) {
+        setProfiles(sortedProfiles);
+      } else {
+        setProfiles((prev) => [...prev, ...sortedProfiles]);
+      }
     } catch (error) {
       console.error("Error fetching profiles:", error);
       if (pageToLoad === 1) setProfiles([]);
@@ -123,10 +181,157 @@ const ProfilesPage: React.FC = () => {
     window.scrollTo(0, 0);
   }, [page]);
 
+  // Sort profiles function - sorts like a phone book (alphabetical order)
+  const sortProfiles = (profilesToSort: Profile[]) => {
+    console.log('=== SORT PROFILES FUNCTION ===');
+    console.log('Input profiles count:', profilesToSort.length);
+    
+    // Remove duplicates first
+    const uniqueProfiles = profilesToSort.filter((profile, index, self) => 
+      index === self.findIndex(p => p.id === profile.id)
+    );
+    
+    console.log('Unique profiles count:', uniqueProfiles.length);
+    console.log('Unique profiles:', uniqueProfiles.map(p => p.full_name));
+    
+    const sorted = [...uniqueProfiles];
+    
+    switch (sortBy) {
+      case 'name':
+        // Sort by full name like a phone book (A-Z, character by character)
+        console.log('Starting name sort...');
+        sorted.sort((a, b) => {
+          const nameA = a.full_name.trim().toLowerCase();
+          const nameB = b.full_name.trim().toLowerCase();
+          console.log(`Comparing: "${nameA}" vs "${nameB}"`);
+          
+          // Simple string comparison for better control
+          if (nameA < nameB) {
+            console.log(`Result: -1 (${nameA} comes before ${nameB})`);
+            return -1;
+          } else if (nameA > nameB) {
+            console.log(`Result: 1 (${nameA} comes after ${nameB})`);
+            return 1;
+          } else {
+            console.log(`Result: 0 (${nameA} equals ${nameB})`);
+            return 0;
+          }
+        });
+        console.log('Name sort completed');
+        break;
+      case 'country':
+        // Sort by country first, then by city if same country (nested sorting)
+        sorted.sort((a, b) => {
+          const countryA = a.country_region.trim().toLowerCase();
+          const countryB = b.country_region.trim().toLowerCase();
+          
+          // First compare by country
+          const countryComparison = countryA.localeCompare(countryB, 'he', { sensitivity: 'base' });
+          
+          // If countries are the same, sort by city (assuming city is part of country_region)
+          if (countryComparison === 0) {
+            // Extract city from country_region (assuming format: "City, Country" or "City - Country")
+            const cityA = a.country_region.split(/[,-]/)[0].trim().toLowerCase();
+            const cityB = b.country_region.split(/[,-]/)[0].trim().toLowerCase();
+            return cityA.localeCompare(cityB, 'he', { sensitivity: 'base' });
+          }
+          
+          return countryComparison;
+        });
+        break;
+      case 'role':
+        // Sort by role description like a phone book (A-Z, character by character)
+        sorted.sort((a, b) => {
+          const roleA = a.role_description.trim().toLowerCase();
+          const roleB = b.role_description.trim().toLowerCase();
+          return roleA.localeCompare(roleB, 'he', { sensitivity: 'base' });
+        });
+        break;
+      case 'recent':
+        // Sort by most recent first
+        sorted.sort((a, b) => {
+          if (a.created_at && b.created_at) {
+            return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+          }
+          return 0;
+        });
+        break;
+    }
+    
+    return sorted;
+  };
+
   const handleSearch = () => {
     setPage(1);
     setHasMore(true);
     fetchProfiles(1);
+  };
+
+  // שרהלה - פונקציה מקצועית למיון פרופילים
+  const handleSortChange = (newSortBy: string) => {
+    // עדכון state המיון
+    setSortBy(newSortBy);
+    
+    // מיון מיידי של הפרופילים הקיימים ללא פנייה לשרת
+    if (profiles.length > 0) {
+      const sortedProfiles = [...profiles];
+      
+      switch (newSortBy) {
+        case 'name':
+          // מיון לפי שם מלא עם תמיכה בעברית ואנגלית
+          sortedProfiles.sort((a, b) => {
+            const nameA = (a.full_name || '').trim().toLowerCase();
+            const nameB = (b.full_name || '').trim().toLowerCase();
+            return nameA.localeCompare(nameB, 'he', { sensitivity: 'base' });
+          });
+          break;
+          
+        case 'country':
+          // מיון לפי מדינה עם מיון מקונן (מדינה ואז עיר)
+          sortedProfiles.sort((a, b) => {
+            const countryA = (a.country_region || '').trim().toLowerCase();
+            const countryB = (b.country_region || '').trim().toLowerCase();
+            
+            // קודם מיון לפי מדינה
+            const countryComparison = countryA.localeCompare(countryB, 'he', { sensitivity: 'base' });
+            
+            // אם אותה מדינה - מיון לפי עיר
+            if (countryComparison === 0) {
+              const cityA = countryA.split(/[,-]/)[0].trim();
+              const cityB = countryB.split(/[,-]/)[0].trim();
+              return cityA.localeCompare(cityB, 'he', { sensitivity: 'base' });
+            }
+            
+            return countryComparison;
+          });
+          break;
+          
+        case 'role':
+          // מיון לפי תיאור תפקיד עם תמיכה בעברית ואנגלית
+          sortedProfiles.sort((a, b) => {
+            const roleA = (a.role_description || '').trim().toLowerCase();
+            const roleB = (b.role_description || '').trim().toLowerCase();
+            return roleA.localeCompare(roleB, 'he', { sensitivity: 'base' });
+          });
+          break;
+          
+        case 'recent':
+          // מיון לפי תאריך יצירה (החדש ביותר קודם)
+          sortedProfiles.sort((a, b) => {
+            const dateA = a.created_at ? new Date(a.created_at).getTime() : 0;
+            const dateB = b.created_at ? new Date(b.created_at).getTime() : 0;
+            return dateB - dateA; // יורד (החדש ביותר קודם)
+          });
+          break;
+          
+        default:
+          // ללא מיון - השארת הסדר המקורי
+          break;
+      }
+      
+      // עדכון הפרופילים הממוינים
+      setProfiles(sortedProfiles);
+    }
   };
 
   return (
@@ -184,14 +389,34 @@ const ProfilesPage: React.FC = () => {
           onKeyDown={(e) => e.key === "Enter" && handleSearch()}
           className="flex-1 rounded-md px-4 py-2 border border-primary bg-background text-white placeholder:text-gray-400"
         />
-        <input
-          type="text"
-          placeholder="Keywords"
-          value={keywords}
-          onChange={(e) => setKeywords(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-          className="flex-1 rounded-md px-4 py-2 border border-primary bg-background text-white placeholder:text-gray-400"
-        />
+        {/* Dropdown for sorting options */}
+        <div className="flex-1 relative group">
+          <div className="relative w-full">
+                      <select
+            value={sortBy}
+            onChange={(e) => handleSortChange(e.target.value)}
+            className="w-full rounded-md px-4 py-2 border border-primary bg-background text-white appearance-none cursor-pointer"
+          >
+            <option value="" style={{display: 'none'}}></option>
+            <option value="name">Name</option>
+            <option value="country">Country</option>
+            <option value="role">Role</option>
+            <option value="recent">Recent</option>
+          </select>
+            {!sortBy && (
+              <div className="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-gray-400">
+                Sort by
+              </div>
+            )}
+          </div>
+          {/* Custom dropdown arrow with border styling */}
+          <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+            <div className="w-px h-6 border-l border-primary group-focus-within:border-white mr-2"></div>
+            <svg className={`w-4 h-4 ${sortBy ? 'text-white' : 'text-gray-400'} group-focus-within:text-white`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
         <Button onClick={handleSearch}>Search</Button>
         <Button onClick={() => navigate("/create-profile")}>Add Profile</Button>
       </div>

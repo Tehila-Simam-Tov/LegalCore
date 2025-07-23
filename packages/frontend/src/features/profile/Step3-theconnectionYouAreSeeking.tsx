@@ -14,7 +14,6 @@ const connectionOptions = [
   "Collaboration",
   "Knowledge sharing",
 ]
-
 const engagementOptions = [
   "Virtual meetings",
   "In person meetings",

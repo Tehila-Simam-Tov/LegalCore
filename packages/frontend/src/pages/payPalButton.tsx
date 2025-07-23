@@ -1,424 +1,262 @@
 
-// import { useState } from 'react';
 
-// import { PayPalScriptProvider, PayPalButtons } from '@paypal/react-paypal-js';
-// import React, { useEffect, useRef } from 'react';
+import React, { useState } from 'react';
+import { PayPalScriptProvider, PayPalButtons } from '@paypal/react-paypal-js';
+import axios from 'axios';
+import { toast } from "../components/UI/use-toast"; // Correct toast import
 
-// // Import the specific enums from the shared models file with their exact casing
-// // Note: We are NOT importing AddDonation from here directly, as its definition in d.ts might be too restrictive
-// // for the full set of fields we need to send. We will define a comprehensive AddDonation locally.
-// import { typeDonation,statusDonation } from '@base-project/shared/dist/models/donations';
-// // Adjust the import path for 'shared' based on your project structure.
+import { typeDonation, statusDonation } from '@base-project/shared/dist/models/donations';
 
-// // Define a local interface for AddDonation that includes all fields needed for the backend,
-// // using the imported numeric enums for 'type' and 'status'.
-// export interface AddDonation {
-//     donor_email?: string | null;
-//     donor_name?: string | null;
-//     amount: number;
-//     currency: string;
-//     type: typeDonation; // Use the imported numeric enum (e.g., typeDonation["one-time"])
-//     metadata?: string | null; // Corresponds to 'message' from frontend
-//     is_anonymous: boolean;
-//     created_at?: string; // ISO string, backend might set this
-//     status?: statusDonation | null; // Use the imported numeric enum (e.g., statusDonation.success)
-//     times?: number | null; // For recurring, backend might manage; for one-time, could be 1 or null
-//     payment_provider_id?: string | null; // PayPal Order ID, optional, allow null
-//     day_in_month?: number | null; // For recurring donations, optional, allow null
-//     phone?: string | null; // Added phone, optional, allow null
-//     timeZone?: string | null; // Added timeZone, optional, allow null
-// }
+interface PayPalButtonProps {
+    amount: string;
+    currency: string;
+    onSuccess: () => void;
+    onCancel: () => void;
+    onError: () => void;
+    validateParentForm: () => Promise<boolean>;
+    donationData: {
+        amount: string;
+        currency: string;
+        type: typeDonation;
+        isAnonymous: boolean;
+        donorName?: string; // Optional
+        donorEmail?: string; // Optional
+        phone?: string; // Optional
+        message: string; // From DonationPage, this is always a string (can be empty)
+        // --- FIX START: Corrected type for billingDay and added created_at ---
+        billingDay?: number; // Changed from `number | ''` to `number | undefined`
+                             // as DonationPage sends `undefined` when not applicable.
+        created_at: string;  // Added this property, which was missing
+        // --- FIX END ---
+        timeZone: string | null; // Matches what DonationPage sends
+    };
+}
 
-// // Corrected DonationDataType to match what's passed from DonationPage
-// // This type is for props received by PayPalTestPage
-// type DonationDataType = {
-//   amount: string; // Amount is passed as string from input
-//   currency: string;
-//   type: typeDonation; // Now explicitly typeDonation (numeric enum)
-//   isAnonymous: boolean;
-//   donorName?: string; // string | undefined
-//   donorEmail?: string;
-//   phone?: string;
-//   message?: string;
-//   billingDay?: number | ''; // number | '' | undefined
-//   timeZone?: string | null; // Allows string or null
-// };
+const PayPalTestPage: React.FC<PayPalButtonProps> = ({
+    amount,
+    currency,
+    onSuccess,
+    onCancel,
+    onError,
+    validateParentForm,
+    donationData
+}) => {
+    const [isProcessing, setIsProcessing] = useState(false);
 
-// type PayPalTestPageProps = {
-//   amount: string; // This is the raw string amount from the parent
-//   currency: string;
-//   onSuccess: () => void;
-//   // New prop: a function to trigger validation in the parent component
-//   validateParentForm: () => Promise<boolean>;
-//   donationData: DonationDataType; // Prop to receive all donation data
-// };
+    const createOrder = async () => {
+        setIsProcessing(true);
 
-// export default function PayPalTestPage({ amount, currency, onSuccess, validateParentForm, donationData }: PayPalTestPageProps) {
-//   const paypalActionsRef = useRef<any>(null); // Ref to store PayPal actions
+        // Validate the parent form before creating the order
+        const isValid = await validateParentForm();
+        if (!isValid) {
+            toast({
+                title: "Please fill in all required fields correctly before payment.",
+                variant: "destructive"
+            });
+            setIsProcessing(false);
+            throw new Error("Form validation failed"); // Throwing an error stops the PayPal flow
+        }
 
-//   // Effect to manage PayPal button state based on parent form validity
-//   useEffect(() => {
-//     const checkInitialValidity = async () => {
-//       console.log("PayPalTestPage useEffect: Checking initial validity...");
-//       const isValid = await validateParentForm();
-//       console.log("PayPalTestPage useEffect: Parent form is valid?", isValid);
-//       if (paypalActionsRef.current) {
-//         if (isValid) {
-//           paypalActionsRef.current.enable();
-//           console.log("PayPal button enabled.");
-//         } else {
-//           paypalActionsRef.current.disable();
-//           console.log("PayPal button disabled.");
-//         }
-//       }
-//     };
-//     checkInitialValidity();
-//     // Re-run this effect if the validation logic or data changes
-//   }, [validateParentForm, amount, currency]); // Added dependencies to re-run effect
+        try {
+            const response = await fetch('http://localhost:3001/api/donations/create-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    amount: parseFloat(amount),
+                    currency: currency
+                }),
+            });
 
-//   const createOrder = () => {
-//     const numericAmount = parseFloat(amount);
-//     if (isNaN(numericAmount) || numericAmount <= 0) {
-//       console.error("Attempted to create PayPal order with invalid amount:", amount);
-//       throw new Error("Invalid amount for PayPal order. Must be a positive number.");
-//     }
+            if (!response.ok) {
+                const errorData = await response.json();
+                console.error("Failed to create PayPal order:", errorData);
+                toast({
+                    title: "Error creating PayPal order.",
+                    description: "Please try again.",
+                    variant: "destructive"
+                });
+                throw new Error(errorData.message || 'Failed to create PayPal order');
+            }
 
-//     return fetch('http://localhost:3001/api/donations/create-order', {
-//       method: 'POST',
-//       headers: { 'Content-Type': 'application/json' },
-//       body: JSON.stringify({ amount, currency }),
-//     })
-//       .then((res) => {
-//         if (!res.ok) {
-//           console.error("Backend error creating order:", res.status, res.statusText);
-//           throw new Error('Failed to create PayPal order on server.');
-//         }
-//         return res.json();
-//       })
-//       .then((data) => data.id)
-//       .catch((err) => {
-//         console.error('Error creating order:', err);
-//         alert('שגיאה ביצירת ההזמנה עם פייפאל. אנא וודא שכל השדות מלאים ותקינים ונסה שוב.');
-//         throw err; // Re-throw to propagate to onError
-//       });
-//   };
+            const data = await response.json();
+            setIsProcessing(false);
+            return data.id;
+        } catch (error) {
+            console.error("Error in createOrder:", error);
+            toast({
+                title: "Error during order creation.",
+                description: "Please try again.",
+                variant: "destructive"
+            });
+            setIsProcessing(false);
+            throw error; // Re-throw to ensure PayPalButtons handles it as an error
+        }
+    };
 
-//   const onApprove = async (data: any) => {
-//     try {
-//       // 1. Verify payment with your backend and send all donation data
-//       // Construct the AddDonation object to send to the backend
-//       const donationToSend: AddDonation = {
-//         amount: parseFloat(donationData.amount), // Convert string amount to number
-//         currency: donationData.currency,
-//         type: donationData.type, // Use the numeric typeDonation enum value directly
-//         is_anonymous: donationData.isAnonymous,
-//         donor_name: donationData.donorName || null, // Map and handle null
-//         donor_email: donationData.donorEmail || null, // Map and handle null
-//         phone: donationData.phone || null, // Map and handle null
-//         metadata: donationData.message || null, // 'message' maps to 'metadata', handle null
-//         payment_provider_id: data.orderID, // PayPal Order ID
-//         created_at: new Date().toISOString(), // Current timestamp
-//         status: statusDonation.success, // Set status as 'success' using the numeric statusDonation enum
-//         times: donationData.type === typeDonation["one-time"] ? 1 : null, // Use numeric typeDonation enum
-//         day_in_month: donationData.billingDay === '' ? null : donationData.billingDay || null, // Handle '' and undefined to null
-//         timeZone: donationData.timeZone || null, // Map and handle null
-//       };
-      
-//       // Send the full donation object to your backend for verification and saving
-//       const response = await fetch('http://localhost:3001/api/donations/one-time', {
-//         method: 'POST',
-//         headers: { 'Content-Type': 'application/json' },
-//         body: JSON.stringify(donationToSend), // Send the full AddDonation object
-//       });
+    const onApprove = async (data: any, actions: any) => {
+        setIsProcessing(true);
+        try {
+            // 1. Capture the payment in PayPal
+            const details = await actions.order.capture();
+            console.log('PayPal capture details:', details);
 
-//       if (!response.ok) {
-//         console.error("Backend error during payment approval and data save:", response.status, response.statusText);
-//         throw new Error('Failed to verify payment or save donation data on server.');
-//       }
-//       const backendResponse = await response.json();
-//       console.log('Backend response after payment and save:', backendResponse);
+            const transactionId = details.id || 'N/A';
+            const payerEmailFromPayPal = details.payer?.email_address || 'N/A';
+            const donationDate = new Date().toISOString(); // Using current date for receipt, consistent with created_at
 
-//       alert('תשלום הצליח והתרומה נשמרה!');
-//       onSuccess(); // Navigate to home page
-      
-//     } catch (err) {
-//       console.error('שגיאה באישור התשלום או בשמירת הנתונים בשרת:', err);
-//       alert('שגיאה באישור התשלום או בשמירת הנתונים. אנא נסה שוב.');
-//     }
-//   };
+            // Metadata object to include all additional data from donationData and PayPal response
+            const metadata = {
+                amount: parseFloat(donationData.amount),
+                currency: donationData.currency,
+                isAnonymous: donationData.isAnonymous,
+                donorName: donationData.isAnonymous ? undefined : donationData.donorName,
+                donorEmail: donationData.isAnonymous ? payerEmailFromPayPal : donationData.donorEmail || payerEmailFromPayPal, // Use PayPal email if anonymous, otherwise preferred or PayPal
+                phone: donationData.phone,
+                message: donationData.message,
+                billingDay: (donationData.type === typeDonation.recurring && typeof donationData.billingDay === 'number') ? donationData.billingDay : undefined, // Ensure number or undefined
+                timeZone: donationData.timeZone,
+                payerId: details.payer?.payer_id || 'N/A',
+                paymentProcessor: "PayPal",
+                paypalResponse: details,
+            };
 
-//   const onError = (err: any) => {
-//     console.error('PayPal Buttons error:', err);
-//     alert('אירעה שגיאה בתהליך התשלום עם פייפאל. אנא נסה שוב מאוחר יותר.');
-//   };
+            // The payload sent to the backend
+            const donationPayload = {
+                amount: parseFloat(donationData.amount),
+                currency: donationData.currency,
+                type: donationData.type,
+                status: statusDonation.success, // Set status as success
+                payment_provider_id: transactionId,
+                donor_email: donationData.isAnonymous ? payerEmailFromPayPal : donationData.donorEmail,
+                donor_name: donationData.isAnonymous ? undefined : donationData.donorName,
+                is_anonymous: donationData.isAnonymous,
+                metadata: metadata,
+                created_at: donationData.created_at, // Use the created_at passed from DonationPage
+                // If your backend `AddDonation` type expects `day_in_month` directly,
+                // you might need to add it here, converting `billingDay` if necessary.
+                // For example:
+                // day_in_month: (donationData.type === typeDonation.recurring && typeof donationData.billingDay === 'number') ? donationData.billingDay : undefined,
+            };
 
-//   // Crucial: The onClick handler for the PayPal button
-//   const onClick = async (data: any, actions: any) => {
-//     console.log("PayPal button clicked. Validating parent form...");
-//     const isValid = await validateParentForm();
+            console.log("PayPalTestPage: Saving donation to DB with payload:", donationPayload);
 
-//     if (!isValid) {
-//       console.log("Form is invalid, rejecting PayPal flow.");
-//       alert("אנא השלם את כל השדות הנדרשים כראוי לפני שתמשיך לפייפאל.");
-//       return actions.reject(); // This prevents the PayPal popup
-//     }
+            // 2. Save the donation to the DB
+            try {
+                const saveDonationResponse = await axios.post("http://localhost:3001/api/donations/add", donationPayload);
+                console.log("Donation saved to DB:", saveDonationResponse.data);
 
-//     console.log("Form is valid, proceeding with PayPal flow.");
-//     return actions.resolve();
-//   };
+                // 3. Send receipt email (if not anonymous and email exists)
+                // Use the donorEmail from donationData, falling back to PayPal's if anonymous
+                const finalDonorEmailForReceipt = donationData.isAnonymous ? payerEmailFromPayPal : donationData.donorEmail;
 
+                if (finalDonorEmailForReceipt) { // Only send if an email is available
+                    const receiptPayload = {
+                        donorEmail: finalDonorEmailForReceipt,
+                        donorName: donationData.isAnonymous ? "Anonymous Donor" : donationData.donorName, // Provide a name for anonymous receipts
+                        amount: donationData.amount,
+                        currency: donationData.currency,
+                        date: donationDate, // Use the date from PayPal capture or current date
+                        receiptNumber: Math.floor(Math.random() * 1000000).toString(),
+                        transactionId: transactionId,
+                        isAnonymous: donationData.isAnonymous,
+                        timeZone: donationData.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone
+                    };
+                    console.log("PayPalTestPage: Sending receipt email with payload:", receiptPayload);
 
-//   return (
-//     <PayPalScriptProvider options={{ clientId: 'sb', currency }}>
-//       <div
-//         style={{
-//           maxWidth: 400,
-//           margin: '20px auto',
-//           padding: 24,
-//           border: '1px solid transparent',
-//           borderRadius: 12,
-//           backgroundColor: 'transparent',
-//         }}
-//       >
-//         <PayPalButtons
-//           style={{
-//             layout: 'horizontal',
-//             color: 'silver',
-//             shape: 'pill',
-//             label: 'paypal',
-//             height: 45,
-//             tagline: false,
-//           }}
-//           fundingSource="paypal"
-//           createOrder={createOrder}
-//           onApprove={onApprove}
-//           onError={onError}
-//           onInit={(data, actions) => {
-//             paypalActionsRef.current = actions;
-//             // Initial state: if form isn't valid, disable button
-//             // This will be overridden by the useEffect above which calls validateParentForm
-//             // and the onClick handler.
-//             actions.disable(); // Initially disable, let useEffect/onClick handle enabling
-// export default function PayPalTestPage() {
-//   const [donorEmail, setDonorEmail] = useState('');
-//   const [donorName, setDonorName] = useState('');
-//   const [amount, setAmount] = useState('2.00');
-//   const [isAnonymous, setIsAnonymous] = useState(false);
+                    try {
+                        const receiptResponse = await axios.post('http://localhost:3001/api/donations/receipt', receiptPayload);
+                        console.log('PayPalTestPage: Receipt email sent response:', receiptResponse.data);
 
-//   return (
-//     <PayPalScriptProvider options={{ clientId: 'sb', currency: 'USD' }}>
-//       <div style={{ maxWidth: 400, margin: '40px auto', padding: 24, border: '1px solid #eee', borderRadius: 8 }}>
-//         <h2>PayPal Donation</h2>
+                        if (receiptResponse.data.success) {
+                            toast({
+                                title: "✉️ A receipt has been sent to your email!",
+                                description: "",
+                            });
+                        } else {
+                            toast({
+                                title: "⚠️ Payment received, but there was an issue sending the receipt email.",
+                                description: "Please contact support.",
+                                variant: "destructive"
+                            });
+                        }
+                    } catch (receiptError: any) {
+                        console.error('PayPalTestPage: Error sending receipt email:', receiptError);
+                        toast({
+                            title: "⚠️ Payment received, but a technical error occurred while sending the receipt email.",
+                            description: "Please contact support.",
+                            variant: "destructive"
+                        });
+                    }
+                }
 
-//         {/* טופס תרומה */}
-//         <input
-//           placeholder="Email"
-//           type="email"
-//           value={donorEmail}
-//           onChange={(e) => setDonorEmail(e.target.value)}
-//           style={{ width: '100%', marginBottom: 10 }}
-//         />
-//         <input
-//           placeholder="Full Name"
-//           value={donorName}
-//           onChange={(e) => setDonorName(e.target.value)}
-//           disabled={isAnonymous}
-//           style={{ width: '100%', marginBottom: 10 }}
-//         />
-//         <input
-//           placeholder="Amount"
-//           value={amount}
-//           onChange={(e) => setAmount(e.target.value)}
-//           style={{ width: '100%', marginBottom: 10 }}
-//         />
-//         <label>
-//           <input
-//             type="checkbox"
-//             checked={isAnonymous}
-//             onChange={(e) => setIsAnonymous(e.target.checked)}
-//           />{' '}
-//           Donate Anonymously
-//         </label>
+                // Call the parent component's success function
+                onSuccess();
 
-//         <br /><br />
+            } catch (dbError: any) {
+                console.error("PayPalTestPage: Error saving donation to DB:", dbError);
+                toast({
+                    title: "Payment went through, but an error occurred saving donation details to the database.",
+                    description: "Please contact support.",
+                    variant: "destructive"
+                });
+                onError(); // Call onError for the parent to handle
+            }
+        } catch (err: any) {
+            console.error('❌ PayPalTestPage: Critical error during payment approval process (capture/PayPal):', err);
+            const errorMessage = err.response?.data?.message || err.message || 'An unexpected error occurred.';
+            toast({
+                title: "❌ Payment failed",
+                description: errorMessage,
+                variant: "destructive"
+            });
+            onError(); // Call onError for the parent to handle
+        } finally {
+            setIsProcessing(false);
+        }
+    };
 
-//         {/* כפתור PayPal */}
-//         <PayPalButtons
-//           style={{ layout: 'vertical', color: 'blue', shape: 'rect', label: 'paypal' }}
-//           createOrder={() => {
-//             return fetch('http://localhost:3001/api/donations/create-order', {
-//               method: 'POST',
-//               headers: { 'Content-Type': 'application/json' },
-//               body: JSON.stringify({ amount, currency: 'USD' }),
-//             })
-//               .then((res) => res.json())
-//               .then((data) => data.id);
-//           }}
-//           onApprove={async (data) => {
-//             try {
-//               const res = await fetch('http://localhost:3001/api/donations/one-time', {
-//                 method: 'POST',
-//                 headers: { 'Content-Type': 'application/json' },
-//                 body: JSON.stringify({ orderId: data.orderID }),
-//               });
+    const onCancelCallback = (data: any) => {
+        console.log('PayPalTestPage: PayPal transaction cancelled:', data);
+        toast({
+            title: "Payment canceled."
+        });
+        onCancel(); // Call parent's onCancel
+        setIsProcessing(false);
+    };
 
-//               const details = await res.json();
+    const onErrorCallback = (err: any) => {
+        console.error('PayPalTestPage: PayPal transaction error:', err);
+        toast({
+            title: "A technical error occurred with PayPal payment.",
+            variant: "destructive"
+        });
+        onError(); // Call parent's onError
+        setIsProcessing(false);
+    };
 
-//               if (!res.ok) {
-//                 throw new Error(details?.error || 'Failed to capture PayPal order');
-//               }
+    return (
+        <PayPalScriptProvider options={{ clientId: 'sb', currency: currency }}>
+            <PayPalButtons
+                style={{ layout: 'vertical', color: 'blue', shape: 'rect', label: 'paypal' }}
+                createOrder={createOrder}
+                onApprove={onApprove}
+                onCancel={onCancelCallback}
+                onError={onErrorCallback}
+                disabled={isProcessing || parseFloat(amount) <= 0}
+            />
+            {isProcessing && (
+                <div className="text-center mt-2 text-gray-600">
+                    Processing payment...
+                </div>
+            )}
+        </PayPalScriptProvider>
+    );
+};
 
-//               const transactionId = details?.capture?.id || 'N/A';
-
-//               const receiptRes = await fetch('http://localhost:3001/api/donations/receipt', {
-//                 method: 'POST',
-//                 headers: { 'Content-Type': 'application/json' },
-//                 body: JSON.stringify({
-//                   donorEmail,
-//                   donorName,
-//                   amount,
-//                   date: new Date().toISOString(),
-//                   receiptNumber: Math.floor(Math.random() * 1000000).toString(),
-//                   transactionId,
-//                   isAnonymous,
-//                 }),
-//               });
-
-//               const receipt = await receiptRes.json();
-
-//               if (receipt.success) {
-//                 alert('🎉 תשלום וקבלה נשלחו!');
-//               } else {
-//                 alert('⚠️ התשלום הצליח אבל הקבלה לא נשלחה');
-//                 console.error(receipt);
-//               }
-
-//             } catch (err) {
-//               console.error('❌ תקלה בתשלום או בשליחת הקבלה:', err);
-//               alert('❌ התשלום נכשל או לא ניתן ללכוד אותו');
-//             }
-
-//           }}
-//           onClick={onClick} // This is the key!
-//         />
-//       </div>
-//     </PayPalScriptProvider>
-//   );
-// }
-
-export{}
+export default PayPalTestPage;
 
 
 
 
-//קוד סופי של ש'הם 17.7.25/ 02:32
-// import { useState } from 'react';
-// import { PayPalScriptProvider, PayPalButtons } from '@paypal/react-paypal-js';
 
-// export default function PayPalTestPage() {
-//   const [donorEmail, setDonorEmail] = useState('');
-//   const [donorName, setDonorName] = useState('');
-//   const [amount, setAmount] = useState('2.00');
-//   const [isAnonymous, setIsAnonymous] = useState(false);
 
-//   return (
-//     <PayPalScriptProvider options={{ clientId: 'sb', currency: 'USD' }}>
-//       <div style={{ maxWidth: 400, margin: '40px auto', padding: 24, border: '1px solid #eee', borderRadius: 8 }}>
-//         <h2>PayPal Donation</h2>
-
-//         {/* טופס תרומה */}
-//         <input
-//           placeholder="Email"
-//           type="email"
-//           value={donorEmail}
-//           onChange={(e) => setDonorEmail(e.target.value)}
-//           style={{ width: '100%', marginBottom: 10 }}
-//         />
-//         <input
-//           placeholder="Full Name"
-//           value={donorName}
-//           onChange={(e) => setDonorName(e.target.value)}
-//           disabled={isAnonymous}
-//           style={{ width: '100%', marginBottom: 10 }}
-//         />
-//         <input
-//           placeholder="Amount"
-//           value={amount}
-//           onChange={(e) => setAmount(e.target.value)}
-//           style={{ width: '100%', marginBottom: 10 }}
-//         />
-//         <label>
-//           <input
-//             type="checkbox"
-//             checked={isAnonymous}
-//             onChange={(e) => setIsAnonymous(e.target.checked)}
-//           />{' '}
-//           Donate Anonymously
-//         </label>
-
-//         <br /><br />
-
-//         {/* כפתור PayPal */}
-//         <PayPalButtons
-//           style={{ layout: 'vertical', color: 'blue', shape: 'rect', label: 'paypal' }}
-//           createOrder={() => {
-//             return fetch('http://localhost:3001/api/donations/create-order', {
-//               method: 'POST',
-//               headers: { 'Content-Type': 'application/json' },
-//               body: JSON.stringify({ amount, currency: 'USD' }),
-//             })
-//               .then((res) => res.json())
-//               .then((data) => data.id);
-//           }}
-//           onApprove={async (data) => {
-//             try {
-//               const res = await fetch('http://localhost:3001/api/donations/one-time', {
-//                 method: 'POST',
-//                 headers: { 'Content-Type': 'application/json' },
-//                 body: JSON.stringify({ orderId: data.orderID }),
-//               });
-
-//               const details = await res.json();
-
-//               if (!res.ok) {
-//                 throw new Error(details?.error || 'Failed to capture PayPal order');
-//               }
-
-//               const transactionId = details?.capture?.id || 'N/A';
-
-//               const receiptRes = await fetch('http://localhost:3001/api/donations/receipt', {
-//                 method: 'POST',
-//                 headers: { 'Content-Type': 'application/json' },
-//                 body: JSON.stringify({
-//                   donorEmail,
-//                   donorName,
-//                   amount,
-//                   date: new Date().toISOString(),
-//                   receiptNumber: Math.floor(Math.random() * 1000000).toString(),
-//                   transactionId,
-//                   isAnonymous,
-//                   currency: 'USD', // הוסף את זה
-//                   timeZone: 'Asia/Jerusalem' // הוסף גם את זה או תחשב לפי המיקום של המשתמש
-//                 }),
-//               });
-
-//               const receipt = await receiptRes.json();
-
-//               if (receipt.success) {
-//                 alert('🎉 Payment and receipt sent successfully!');
-//               } else {
-//                 alert('⚠️ Payment succeeded but the receipt was not sent');
-//                 console.error(receipt);
-//               }
-
-//             } catch (err) {
-//               console.error('❌ Error during payment or sending receipt:', err);
-//               alert('❌ Payment failed or could not be captured');
-//             }
-//           }}
-
-//         />
-//       </div>
-//     </PayPalScriptProvider>
-//   );
-// }

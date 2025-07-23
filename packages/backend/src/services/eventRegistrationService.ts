@@ -38,25 +38,24 @@ export class EventRegistrationService {
     }
 
     //fetch all registered by eventId
-      async getRegisteredByEvent(eventId:string): Promise<EventRegistration[]> {
-        try{
-          const { data, error } = await this.getClient()
-            .from(this.tableName)
-            .select('*')
-            .eq('event_id', eventId)
-            
-          if (error) {
-            console.error('DB error fetching registered for event:', error)
-            throw new Error('Failed to fetch registered for event from database.')
-          }
-          return (data || []).map(row => camelcaseKeys(row, { deep: true })) as unknown as EventRegistration[]
+    async getRegisteredByEvent(eventId: string): Promise<EventRegistration[]> {
+        try {
+            const { data, error } = await this.getClient()
+                .from(this.tableName)
+                .select('*')
+                .eq('event_id', eventId)
+
+            if (error) {
+                console.error('DB error fetching registered for event:', error)
+                throw new Error('Failed to fetch registered for event from database.')
+            }
+            return (data || []).map(row => camelcaseKeys(row, { deep: true })) as unknown as EventRegistration[]
         }
-        catch(error)
-        {
-          console.error('Error in getRegisteredByEvent:',error);
-          throw error;
+        catch (error) {
+            console.error('Error in getRegisteredByEvent:', error);
+            throw error;
         }
-      }
+    }
 
 
     async getByUserId(userId: string): Promise<EventRegistration[]> {
@@ -69,15 +68,17 @@ export class EventRegistrationService {
             .eq('user_id', userId);
         if (error) {
             console.error("Error fetching event registrations:", error);
-            throw new Error(":x: Failed to fetch event registrations");
+            throw new Error("❌ Failed to fetch event registrations");
         }
         if (!data || data.length == 0) {
-            console.warn(":warning: No event registrations found for user:", userId, " within the next 30 days.");
+            console.warn("⚠️ No event registrations found for user:", userId, " within the next 30 days.");
             return [];
         }
         const camelData = (data || []).map(snakeToCamel) as EventRegistration[];
+        console.log("✔️ Fetched event registrations:", camelData);
         return camelData;
     }
+
     async add(registration: EventRegistration): Promise<EventRegistration> {
         const payload = snakecaseKeys(registration as unknown as Record<string, unknown>, { deep: true })
         const { data, error } = await this.getClient()
