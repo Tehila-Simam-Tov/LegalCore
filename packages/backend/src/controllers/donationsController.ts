@@ -39,6 +39,8 @@ export const getAllDonations = async (req: Request, res: Response) => {
 export const updateDonation = async (req: Request, res: Response) => {
     const { donation_id } = req.params;
     const updates = req.body;
+    if( 'donor_id' in updates || 'type' in updates||'standing_order_id' in updates )
+        return res.status(400).json({ error: 'donor_id, type and standing_order_id cannot be updated' });
     try {
         const { data, error } = await supabase
             .from('donations')

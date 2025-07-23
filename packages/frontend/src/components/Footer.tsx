@@ -1,6 +1,25 @@
 import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
 
 const Footer = () => {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  // בדיקה אם המשתמש מחובר
+  useEffect(() => {
+    const checkAuth = () => {
+      const token = localStorage.getItem('jwtToken');
+      setIsLoggedIn(!!token);
+    };
+
+    checkAuth();
+    // מאזין לשינויים ב-localStorage
+    window.addEventListener('storage', checkAuth);
+    
+    return () => {
+      window.removeEventListener('storage', checkAuth);
+    };
+  }, []);
+
   return (
     <footer className="py-16 px-6 border-t border-border">
       <div className="container mx-auto">
@@ -30,19 +49,21 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Platform */}
-          <div>
-            <h4 className="font-bold text-primary mb-4">Platform</h4>
-            <ul className="space-y-3 text-muted-foreground">
-              <li><Link to="/accelerator" className="hover:text-foreground transition-colors">Global Accelerator</Link></li>
-              <li><Link to="/knowledge-hub" className="hover:text-foreground transition-colors">Knowledge Hub</Link></li>
-              <li><Link to="/coming-soon" className="hover:text-foreground transition-colors">Stakeholders Directory</Link></li>
-              <li><Link to="/coming-soon" className="hover:text-foreground transition-colors">Apply Now</Link></li>
-            </ul>
-          </div>
+          {/* Platform - מוצג רק למשתמשים מחוברים */}
+          {isLoggedIn && (
+            <div className="flex flex-col text-left">
+              <h4 className="font-bold text-primary mb-4">Platform</h4>
+              <ul className="space-y-3 text-muted-foreground">
+                <li><Link to="/accelerator" className="hover:text-foreground transition-colors">Global Accelerator</Link></li>
+                <li><Link to="/knowledge-hub" className="hover:text-foreground transition-colors">Knowledge Hub</Link></li>
+                <li><Link to="/coming-soon" className="hover:text-foreground transition-colors">Stakeholders Directory</Link></li>
+                <li><Link to="/coming-soon" className="hover:text-foreground transition-colors">Apply Now</Link></li>
+              </ul>
+            </div>
+          )}
 
           {/* Resources */}
-          <div>
+          <div className="flex flex-col text-left">
             <h4 className="font-bold text-primary mb-4">Resources</h4>
             <ul className="space-y-3 text-muted-foreground">
               <li><a href="coming-soon" className="hover:text-foreground transition-colors">Research Papers</a></li>
@@ -53,7 +74,7 @@ const Footer = () => {
           </div>
 
           {/* Company */}
-          <div>
+          <div className="flex flex-col text-left">
             <h4 className="font-bold text-primary mb-4">Company</h4>
             <ul className="space-y-3 text-muted-foreground">
               <li><Link to="/about" className="hover:text-foreground transition-colors">About Us</Link></li>

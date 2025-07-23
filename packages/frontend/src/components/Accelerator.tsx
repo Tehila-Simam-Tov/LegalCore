@@ -7,6 +7,7 @@ import { Meeting, useEvents } from '../contexts/EventContext';
 import { FaPlayCircle, FaVideo, FaCalendarAlt } from 'react-icons/fa';
 import EventModal from '../features/event/EventModal';
 import AcceleratorOptions from '../pages/accelerator'
+import { logErrorToServer } from '../logFront/logger';
 export function isEventUpcoming(startTime: string): boolean {
     const now = new Date(); // עכשיו, לפי הדפדפן
     const eventStart = new Date(startTime); // זמן התחלת האירוע
@@ -51,13 +52,14 @@ const Accelerator = () => {
                 }
             })
             .catch((error) => {
-                console.error('Error fetching the meeting:', error);
+                logErrorToServer('trying connect to server', 'ERROR', error.message, 'error fetching the meeting');
             });
     };
 
     const checkEndMeetingTime = () => {
-        if (!currentMeeting || !allEvents || allEvents.length === 0 || currentIndex == allEvents.length - 1) {
-            setCurrentMeeting(null); // No more meetings
+        if (!currentMeeting || !allEvents || allEvents.length === 0) {
+            setCurrentMeeting(null);
+             // No more meetings
             return; // No current meeting to check
         }
         const now = new Date();
@@ -76,7 +78,6 @@ const Accelerator = () => {
         };
     }
     useEffect(() => {
-        window.scrollTo(0, 0);
 
         const interval = setInterval(() => {
 
@@ -86,18 +87,9 @@ const Accelerator = () => {
         return () => clearInterval(interval);
     }, [currentMeeting]); // ← הופך את הקוד לדינמי ומעודכן
     useEffect(() => {
-        
-        getNextMeetings();
-        const now = new Date();
-        const midnight = new Date();
-        midnight.setHours(24, 0, 0, 0);
-        const timeUntilMidnight = midnight.getTime() - now.getTime();
-        const timerId = setTimeout(() => {
-            getNextMeetings();
-            const intervalId = setInterval(getNextMeetings, 24 * 60 * 60 * 1000);
-            return () => clearInterval(intervalId);
-        }, timeUntilMidnight);
-        return () => clearTimeout(timerId);
+        window.scrollTo(0, 0);
+
+        getNextMeetings(); 
     }, []);
     return (
         <>
@@ -136,7 +128,7 @@ const Accelerator = () => {
                 <p style={paragraphStyle}><strong>Fall 2025:</strong> Blockchain for Legal Transparency (Applications Open Soon)</p>
                 <p style={paragraphStyle}><strong>Winter 2024:</strong> Community Mediation Technologies (View Recordings)</p>
                 <p style={paragraphStyle}><strong>Spring 2024:</strong> Regulatory Sandboxes in Justicetech (View Recordings)</p>
-                <Link to="/">
+                <Link to="/meetings-calendar">
                     <button style={buttonStyle}>
                         <FaCalendarAltIcon style={iconStyle} />
                         View Cohort Schedule

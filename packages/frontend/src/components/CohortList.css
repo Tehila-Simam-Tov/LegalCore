@@ -1,0 +1,11 @@
+.datepicker-black .react-datepicker__input-container input,
+.datepicker-black input,
+.datepicker-black input:focus,
+.datepicker-black input:active,
+.form-control.datepicker-black,
+.form-control.datepicker-black input,
+.form-control.datepicker-black input:focus,
+.form-control.datepicker-black input:active {
+  color: black !important;
+  background: white !important;
+}

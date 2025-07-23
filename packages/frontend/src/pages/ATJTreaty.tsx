@@ -1,7 +1,5 @@
 import Header from "../components/Header";
-import Footer from "../components/Footer";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "../services/client";
 import '../index.css'
 
 import {
@@ -13,10 +11,11 @@ import {
   TableRow,
 } from "../components/UI/Table"
     
-import type { Tables } from "../services/types";
 import { Link } from "react-router-dom";
 import{Button} from "../components/UI/Button/button";
-import { useState } from "react";
+import { fetchAllSignatories, type SignatoryData } from "../services/atjService";
+
+import { useEffect, useState } from "react";
 // לא היתה לי אפשרות לבצע קריאת שרת, אז השתמשתי במערך זמני 
 
 
@@ -39,22 +38,29 @@ interface Signatory {
     representative_title: string;
 }
 
-    
+
 
 
 const ATJTreaty = () => {
 
-  // const {
-  //   data: signatories,
-  //   isLoading,
-  //   error,
-  // } = useQuery<Tables<"atj_treaty_signatories">[]>({
-  //   queryKey: ["signatories"],
-  //  // queryFn: fetchSignatories,
-  // });
-  // במקום לעשות קריאת שרת נשתמש במערך זמני
-  // יצירת מערך ריק של אובייקטים מסוג Signatory
-    const [signatories, setSignatories] = useState<Signatory[]>([]);
+  const {
+    data: signatories,
+    isLoading,
+    error,
+  } = useQuery<SignatoryData[]>({
+    queryKey: ["signatories"],
+    queryFn: fetchAllSignatories,
+  });
+
+  console.log('🖥️ ATJTreaty Component State:', {
+    isLoading,
+    error: error?.message,
+    signatories,
+    signatoriesLength: signatories?.length
+  });
+        useEffect(() => {
+        window.scrollTo(0, 0);
+    }, []);
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header framed={false} />
@@ -70,16 +76,22 @@ const ATJTreaty = () => {
           </p>
         </div>
 
-        {/* {isLoading && (
+        {isLoading && (
           <p className="text-center text-muted-foreground">
             Loading signatories...
           </p>
         )}
         {error && (
-          <p className="text-center text-destructive">
-            There was an error loading the signatories. Please try again later.
-          </p>
-        )} */}
+          <div className="text-center text-destructive">
+            <p>There was an error loading the signatories. Please try again later.</p>
+            <details className="mt-2 text-sm">
+              <summary className="cursor-pointer">Show error details</summary>
+              <pre className="mt-2 p-2 bg-gray-100 rounded text-left">
+                {error.message || JSON.stringify(error, null, 2)}
+              </pre>
+            </details>
+          </div>
+        )}
 
         {signatories && signatories.length >0 && (
           <div className="border border-border rounded-lg overflow-hidden">
@@ -100,12 +112,15 @@ const ATJTreaty = () => {
                     </TableCell>
                     <TableCell>{signatory.country}</TableCell>
                     <TableCell className="capitalize">
-                      {signatory.type}
+                      {signatory.type === 'individual' ? 'Individual' : 'Organization'}
                     </TableCell>
                     <TableCell>
-                      {signatory.representative_name &&
-                      signatory.representative_title
+                      {signatory.type === 'organization' && 
+                       signatory.representative_name &&
+                       signatory.representative_title
                         ? `${signatory.representative_name} (${signatory.representative_title})`
+                        : signatory.type === 'individual' 
+                        ? "Individual"
                         : "N/A"}
                     </TableCell>
                   </TableRow>
