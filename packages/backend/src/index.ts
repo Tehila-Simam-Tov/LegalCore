@@ -32,6 +32,7 @@ import uploadFileRoutes from './routes/uploadFile';
 import resetRoutes from './routes/resetRoutes';
 import FormsRouter from './routes/Forms.routes';
 import DonationRoute from './routes/donationsRouter';
+import atjRoutes from './routes/atjRoutes';
 import getPaypalClient from './utils/paypalClient';
 import zoomRoutes from './routes/zoom.routes';
 import contributionFormsRouter from './routes/ContribtionForm';
@@ -94,6 +95,7 @@ app.use('/api/events', EventRoute);
 app.use('/api/profile-search', profileSearchRoutes);
 app.use('/api/contribution-forms', contributionFormsRouter);
 app.use('/api/donations', DonationRoute);
+app.use('/api/atj', atjRoutes);
 app.use('/api/donations/receipt', receiptRouter);
 app.use('/api/usersComments', usersCommentsRoutes);
 app.use('/api/searchArticle', searchArticleRoutes); //ראוטר חיפוש מאמרים

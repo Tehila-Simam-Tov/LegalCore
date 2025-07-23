@@ -11,6 +11,24 @@ const ThreePillars = () => {
     }
 
     const [pillars, setPillars] = useState<Pillar[]>([]);
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+    // בדיקה אם המשתמש מחובר
+    useEffect(() => {
+        const checkAuth = () => {
+            const token = localStorage.getItem('jwtToken');
+            setIsLoggedIn(!!token);
+        };
+
+        checkAuth();
+        // מאזין לשינויים ב-localStorage
+        window.addEventListener('storage', checkAuth);
+        
+        return () => {
+            window.removeEventListener('storage', checkAuth);
+        };
+    }, []);
+
     useEffect(() => {
         const fetchPillars = async () => {
             try {
@@ -24,6 +42,11 @@ const ThreePillars = () => {
         };
         fetchPillars();
     }, []);
+
+    // אם המשתמש לא מחובר - לא מציגים את הקטע
+    if (!isLoggedIn) {
+        return null;
+    }
 
     return (
         <section className="py-20 px-6">
