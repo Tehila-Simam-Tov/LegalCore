@@ -38,7 +38,8 @@ import contributionFormsRouter from './routes/ContribtionForm';
 import cohortRoutes from './routes/cohorts';
 import applicationRoutes from './routes/applications';
 import receiptRouter from './routes/receiptRoutes'; // ודא שייצוא ראוטר קבלה תקין
-import  routerEmail  from './routes/emailRout';
+import routerEmail from './routes/emailRout';
+import cancelRoute from './routes/cancelDonationRoutes';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -85,8 +86,10 @@ app.use('/api/contribution-forms', contributionFormsRouter);
 app.use('/api/donations', DonationRoute);
 app.use('/api/donations/receipt', receiptRouter);
 // app.use('/api/uploadFile', uploadFileRoutes); // אם תרצי להפעיל, תוציאי את הקומנט
- const paypalClientInstance = getPaypalClient();
-    app.use('/api/donations', createDonationRouter(paypalClientInstance));
+const paypalClientInstance = getPaypalClient();
+app.use('/api/donations', createDonationRouter(paypalClientInstance));
+app.use('/api/cancel-standing-order', cancelRoute); // חבר את הראוטר לנתיב הבסיס שלו
+
 // אתחול PayPal ושימוש בנתיב ה-donations עם האינסטנס שלו
 (async () => {
   try {

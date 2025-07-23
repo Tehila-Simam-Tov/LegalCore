@@ -146,7 +146,7 @@ const SignTreatyOrganization = () => {
           </Form>
         </div>
       </main>
-      <Footer />
+      {/* <Footer /> */}
     </div>
   );
 };
