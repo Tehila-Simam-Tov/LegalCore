@@ -1,41 +1,37 @@
-// שרהלה
-import React, { useState } from "react"
-import Step1 from "./Step1-BasicInfo"
-import Step2 from "./Step2-TheValueYouBring"
-import Step3 from "./Step3-theconnectionYouAreSeeking"
-import ReviewAndSubmitStep from "./step4-ReviewAndSubmitStep"
-import { useAutoSave } from "../../hooks/useAutoSave"
-import { useNavigate } from "react-router-dom"
-
-
+import React, { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import Step1 from "./Step1-BasicInfo";
+import Step2 from "./Step2-TheValueYouBring";
+import Step3 from "./Step3-theconnectionYouAreSeeking";
+import ReviewAndSubmitStep from "./step4-ReviewAndSubmitStep";
+import { useAutoSave } from "../../hooks/useAutoSave";
 type FormData = {
   step1: {
-    name: string
-    projectLink: string
-    image?: File | string
-    previewUrl?: string
-  }
+    name: string;
+    projectLink: string;
+    image?: File | string;
+    previewUrl?: string; // אם דרוש
+  };
   step2: {
-    role_description: string
-    countryRegion: string
-    valueSentence: string
-    keywords: string[]
-    currentChallenge: string
-  }
+    role_description: string;
+    countryRegion: string;
+    valueSentence: string;
+    keywords: string[];
+    currentChallenge: string;
+  };
   step3: {
-    connectionTypes: string[]
-    engagementTypes: string[]
+    connectionTypes: string[];
+    engagementTypes: string[];
     contactInfo: {
-      phone: string
-      linkedInUrl: string
-      websiteUrl: string
-      other: string
-    }
-    isVisible: boolean
-  }
-}
+      phone: string;
+      linkedInUrl: string;
+      websiteUrl: string;
+      other: string;
+    };
+    isVisible: boolean;
+  };
+};
 
-// נתונים ראשוניים לטופס
 const initialFormData: FormData = {
   step1: { name: "", projectLink: "", image: undefined },
   step2: {
@@ -48,69 +44,138 @@ const initialFormData: FormData = {
   step3: {
     connectionTypes: [],
     engagementTypes: [],
-    contactInfo: {
-      phone: "",
-      linkedInUrl: "",
-      websiteUrl: "",
-      other: "",
-    },
+    contactInfo: { phone: "", linkedInUrl: "", websiteUrl: "", other: "" },
     isVisible: false,
   },
-}
+};
 
-const MainFormCeateProfile: React.FC = () => {
-  // קבלת ה-ID של המשתמש הנוכחי
-  const userId = localStorage.getItem('userId') || 'anonymous';
-  
-  // שימוש ב-hook לשמירה אוטומטית 5 שניות אחרי הקלדה
-  const { data: formData, setData: setFormData } = useAutoSave(initialFormData, {
-    key: `profile_form_draft_${userId}`,
-    interval: 0, // ללא שמירה תקופתית
-    debounceMs: 5000, // 5 שניות
-  })
+const mapServerDataToFormData = (data: any): FormData => ({
+  step1: {
+    name: data.full_name || "",
+    projectLink: data.project_link || "",
+    image: data.image || undefined,
+  },
+  step2: {
+    role_description: data.role_description || "",
+    countryRegion: data.country_region || "",
+    valueSentence: data.value_sentence || "",
+    keywords: data.keywords || [],
+    currentChallenge: data.current_challenge || "",
+  },
+  step3: {
+    connectionTypes: data.connection_types || [],
+    engagementTypes: data.engagement_types || [],
+    contactInfo: {
+      phone: data.contact_info?.phone || "",
+      linkedInUrl: data.contact_info?.linkedInUrl || "",
+      websiteUrl: data.contact_info?.websiteUrl || "",
+      other: data.contact_info?.other || "",
+    },
+    isVisible: data.is_visible ?? false,
+  },
+});
 
-  const [currentStep, setCurrentStep] = useState<number>(1)
-  const [editingFromReview, setEditingFromReview] = useState<null | number>(null)
+const MainFormCreateProfile: React.FC = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isUpdate = location.pathname.includes("update-profile");
+  const initialStep = isUpdate ? 4 : 1;
 
-  const nextStep = () => setCurrentStep((prev) => Math.min(prev + 1, 4))
-  const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 1))
-  const goToStep = (step: number) => setCurrentStep(step)
+  const [formData, setFormData] = useState<FormData>();
+  const [currentStep, setCurrentStep] = useState<number>(initialStep);
+  const [editingFromReview, setEditingFromReview] = useState<null | number>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  const navigate = useNavigate()
+  useEffect(() => {
+    const loadData = async () => {
+      if (isUpdate) {
+        // עדכון: טעינה מהשרת
+        const userId = localStorage.getItem("userId");
+        if (!userId) {
+          console.error("❌ userId לא נמצא");
+          setFormData(initialFormData);
+          setIsLoading(false);
+          return;
+        }
+        try {
+          const res = await fetch(`/api/profile/${userId}`);
+          if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+          const data = await res.json();
+          const mapped = mapServerDataToFormData(data.data);
+          setFormData(mapped);
+        } catch (err) {
+          console.error("⚠️ שגיאה בטעינת הפרופיל:", err);
+          setFormData(initialFormData);
+        } finally {
+          setIsLoading(false);
+        }
+      } else {
+        // הוספה חדשה: בדיקה ב-localStorage
+        const userId = localStorage.getItem("userId") || "anonymous";
+        const savedDraft = localStorage.getItem(`profile_form_draft_${userId}`);
+        if (savedDraft) {
+          try {
+            setFormData(JSON.parse(savedDraft));
+          } catch {
+            setFormData(initialFormData);
+          }
+        } else {
+          setFormData(initialFormData);
+        }
+        setIsLoading(false);
+      }
+    };
 
+    loadData();
+  }, [isUpdate]);
 
-  const handleSkip = () => {
-    navigate("/")  // או כל כתובת אחרת שתרצי שיקח את המשתמש אליה
-  }
+  // שימוש ב-autoSave עם debounce והפעלה רק לאחר טעינת הנתונים
+  useAutoSave(formData, {
+    key: `profile_form_draft_${localStorage.getItem("userId") || "anonymous"}`,
+    interval: 0,
+    debounceMs: 5000,
+    enabled: !isLoading && !!formData,
+    setData: setFormData,
+  });
 
+  const nextStep = () => setCurrentStep((p) => Math.min(p + 1, 4));
+  const prevStep = () => setCurrentStep((p) => Math.max(p - 1, 1));
+  const goToStep = (s: number) => setCurrentStep(s);
+  const handleSkip = () => navigate("/");
 
-  // פונקציה לעדכון נתונים של שלב ספציפי
   const handleDataChange = (data: any) => {
-    setFormData((prev) => ({
-      ...prev,
-      [`step${currentStep}`]: data,
-    }))
+    setFormData((prev) => {
+      if (!prev) return prev;
+      return { ...prev, [`step${currentStep}`]: data } as FormData;
+    });
+  };
+
+  if (isLoading || !formData) {
+    return (
+      <div className="text-center py-10 text-gray-600">🔄 טוען את הנתונים שלך...</div>
+    );
   }
 
-  const stepLabels = ["Basic Info", "Your Value", "Connection", "Review"]
+  const stepLabels = ["Basic Info", "Your Value", "Connection", "Review"];
 
   const renderStepIndicator = () => (
     <div className="flex items-center justify-center mb-10">
       {stepLabels.map((label, index) => {
-        const step = index + 1
-        const isActive = currentStep === step
-        const isCompleted = currentStep > step
+        const step = index + 1;
+        const isActive = currentStep === step;
+        const isCompleted = currentStep > step;
 
         return (
           <div className="flex items-center" key={step}>
             <div
               className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold
-                ${isActive
+              ${
+                isActive
                   ? "bg-pink-500 text-white"
                   : isCompleted
-                    ? "bg-pink-300 text-white"
-                    : "bg-gray-200 text-gray-600"
-                }`}
+                  ? "bg-pink-300 text-white"
+                  : "bg-gray-200 text-gray-600"
+              }`}
             >
               {step}
             </div>
@@ -118,10 +183,10 @@ const MainFormCeateProfile: React.FC = () => {
               <div className="w-10 h-0.5 bg-gray-300 mx-2" />
             )}
           </div>
-        )
+        );
       })}
     </div>
-  )
+  );
 
   const renderCurrentStep = () => {
     switch (currentStep) {
@@ -135,7 +200,7 @@ const MainFormCeateProfile: React.FC = () => {
             setStep={setCurrentStep}
             setEditingFromReview={setEditingFromReview}
           />
-        )
+        );
       case 2:
         return (
           <Step2
@@ -147,7 +212,7 @@ const MainFormCeateProfile: React.FC = () => {
             setStep={setCurrentStep}
             setEditingFromReview={setEditingFromReview}
           />
-        )
+        );
       case 3:
         return (
           <Step3
@@ -156,39 +221,39 @@ const MainFormCeateProfile: React.FC = () => {
             handleDataChange={handleDataChange}
             initialData={formData.step3}
           />
-        )
+        );
       case 4:
         return (
           <ReviewAndSubmitStep
             formData={formData}
             prevStep={prevStep}
-            setStep={(step: number) => {
-              setEditingFromReview(4)
-              goToStep(step)
+            setStep={(s) => {
+              setEditingFromReview(4);
+              goToStep(s);
             }}
+            isUpdate={isUpdate}
           />
-        )
+        );
       default:
-        return null
+        return null;
     }
-  }
+  };
 
   return (
     <div className="max-w-3xl mx-auto px-4 pt-32 pb-10">
-
-
+      <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700">
+        💾 הנתונים נשמרים אוטומטית 5 שניות אחרי עריכה
+      </div>
       {renderStepIndicator()}
       {renderCurrentStep()}
-
       <button
         onClick={handleSkip}
-        className="mt-8 px-6 py-3 bg-pink-500 hover:bg-pink-600 text-white font-semibold rounded-md transition-colors duration-200"
+        className="mt-8 px-6 py-3 bg-pink-500 hover:bg-pink-600 text-white rounded-md transition-colors duration-200"
       >
-        Skip and Complete Later
+        Skip and complete later
       </button>
-
     </div>
-  )
-}
+  );
+};
 
-export default MainFormCeateProfile
+export default MainFormCreateProfile;

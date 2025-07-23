@@ -47,6 +47,7 @@ import searchArticleRoutes from './routes/indexContentRoutes';
 import loggerRoute from './routes/logger.route';
 import cancelRoute from './routes/cancelDonationRoutes';
 
+
 const app = express();
 const PORT = process.env.PORT || 3001;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
@@ -111,6 +112,7 @@ setInterval(() => {
   cleanupOldDrafts();
   cleanupOldVersions(); // Assuming 1 is the draftId, you might want to adjust this
 }, 24 * 60 * 60 * 1000);
+
 // אתחול PayPal ושימוש בנתיב ה-donations עם האינסטנס שלו
 (async () => {
   try {

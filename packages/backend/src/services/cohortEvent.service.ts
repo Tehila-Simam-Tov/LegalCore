@@ -50,10 +50,12 @@ async fetchActiveCohortEvents(): Promise<{ cohort: Cohort; events: CohortEvent[]
       .from('cohort')
       .select(`
           *,
-          cohort_events ( id, google_event_id, title, description, start_time, end_time, zoom_meeting_id, zoom_join_url, zoom_password, is_required )
+          cohort_events ( 
+          id, google_event_id, title, description, start_time, end_time, zoom_meeting_id, zoom_join_url, zoom_password, is_required )
       `)
       .eq('is_active', true)
-      .single(); // Assuming there's only one active cohort
+      .limit(1) // Limits to only one result
+      .single(); // assuming there is only one active cohort
 
     if (error) {
       console.error('DB error listing cohort:', error);
@@ -62,17 +64,17 @@ async fetchActiveCohortEvents(): Promise<{ cohort: Cohort; events: CohortEvent[]
 
     const { cohort_events, ...cohort } = data;
 
-    // חישוב התאריך של חודש אחורה
+    // calculate the date in month ago
     const oneMonthAgo = new Date();
     oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
     
-    // תאריך נוכחי
+    // current date
     const now = new Date();
 
-    // סינון האירועים מהחודש האחרון ומהעבר
+    // Filtering events from the last month and the past
     const events = (cohort_events || []).filter((event: any) => {
       const eventStartTime = new Date(event.start_time);
-      return eventStartTime >= oneMonthAgo && eventStartTime < now; // אירועים מהחודש האחרון ומהעבר
+      return eventStartTime >= oneMonthAgo && eventStartTime < now; // events from the last month
     }).map((row: any) => camelcaseKeys(row, { deep: true })) as unknown as CohortEvent[];
 
     return {

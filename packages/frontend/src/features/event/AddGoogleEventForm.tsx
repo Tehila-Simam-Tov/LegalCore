@@ -1,0 +1,202 @@
+// src/components/AddGoogleEventForm.tsx
+import React, { useState } from 'react';
+import Select from 'react-select';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { useAddGoogleEvent } from '../../hooks/useAddGoogleEvent';
+import { AddParticipantsToEventForm } from '../event/AddParticipantsToEventForm';
+import { useCohorts } from '../../hooks/useCohort';
+import { useForm } from 'react-hook-form';
+
+// Define the shape of the form data
+type FormData = {
+  summary: string;
+  description: string;
+  start: string;
+  end: string;
+  cohortId: string;
+};
+
+const AddGoogleEventForm = () => {
+  // Fetch list of cohorts
+  const { data: cohorts } = useCohorts();
+
+  // Initialize form management
+  const { register, handleSubmit, setValue, watch } = useForm<FormData>({
+    defaultValues: {
+      summary: '',
+      description: '',
+      start: '',
+      end: '',
+      cohortId: '',
+    },
+  });
+
+  // State to store event details after creation
+  const [eventInfo, setEventInfo] = useState<{
+    eventId: string;
+    cohortId: string;
+    googleEventId: string;
+  } | null>(null);
+
+  // Hook to handle adding a Google Calendar event
+  const { addEvent, loading, message, error } = useAddGoogleEvent();
+
+  // Convert cohorts into select options with custom display
+  const options =
+    cohorts?.map(cohort => ({
+      value: cohort.id,
+      label: (
+        <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
+          <span>{cohort.name}</span>
+          {!cohort.isActive && (
+            <span style={{ color: 'red', display: 'flex', alignItems: 'center', gap: 4 }}>
+              archived <DeleteIcon fontSize="small" />
+            </span>
+          )}
+        </div>
+      ),
+      isDisabled: !cohort.isActive,
+    })) || [];
+
+  // Watch the selected cohort ID from the form
+  const selectedCohortId = watch('cohortId');
+
+  // Handle form submission
+  const onSubmit = async (data: FormData) => {
+    if (!data.cohortId) {
+      alert('Please select a cohort');
+      return;
+    }
+
+    // Pass both form and cohortId explicitly
+    const result = await addEvent(data, data.cohortId);
+
+    // Save the event info to show participant form
+    if (result?.eventId && result?.cohortId && result?.googleEventId) {
+      setEventInfo({
+        eventId: result.eventId,
+        cohortId: result.cohortId,
+        googleEventId: result.googleEventId,
+      });
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-background px-6">
+      <div className="max-w-md w-full space-y-8">
+        {/* Header Section */}
+        <div className="text-center">
+          <div className="flex items-center justify-center space-x-2 mb-6">
+            <div className="w-12 h-12 flex items-center justify-center">
+              <img
+                src="/company_logo.png"
+                alt="JustLaw Logo"
+                className="w-full h-full object-contain brightness-0 invert"
+              />
+            </div>
+            <span className="text-xl font-bold text-primary">JustLaw</span>
+          </div>
+          <h2 className="text-3xl font-bold text-primary">Add Meeting to Calendar</h2>
+          <p className="mt-2 text-muted-foreground">Add a new meeting to your Google Calendar</p>
+        </div>
+
+        {/* Form Section */}
+        <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
+          {/* Summary input */}
+          <input
+            id="summary"
+            {...register('summary', { required: true })}
+            type="text"
+            placeholder="Work meeting"
+            className="w-full px-4 py-3 bg-background border border-border rounded-lg text-foreground placeholder-muted-foreground"
+          />
+
+          {/* Description textarea */}
+          <textarea
+            id="description"
+            {...register('description')}
+            rows={3}
+            placeholder="Meeting description"
+            className="w-full px-4 py-3 bg-background border border-border rounded-lg text-foreground placeholder-muted-foreground resize-none"
+          />
+
+          {/* Start date-time */}
+          <input
+            id="start"
+            {...register('start', { required: true })}
+            type="datetime-local"
+            className="w-full px-4 py-3 bg-background border border-border rounded-lg text-foreground"
+          />
+
+          {/* End date-time */}
+          <input
+            id="end"
+            {...register('end', { required: true })}
+            type="datetime-local"
+            className="w-full px-4 py-3 bg-background border border-border rounded-lg text-foreground"
+          />
+
+          {/* Cohort select field */}
+          <Select
+            inputId="cohortId"
+            options={options}
+            value={options.find(o => o.value === selectedCohortId) || null}
+            onChange={selectedOption => setValue('cohortId', selectedOption?.value || '')}
+            styles={{
+              control: provided => ({
+                ...provided,
+                display: 'flex',
+                borderColor: '#ccc',
+                '&:hover': {
+                  borderColor: '#888',
+                },
+              }),
+              singleValue: provided => ({
+                ...provided,
+                color: 'rgb(15 44 77)',
+              }),
+              option: (provided, state) => ({
+                ...provided,
+                display: 'flex',
+                justifyContent: 'space-between',
+                backgroundColor: state.isFocused ? '#E0E0E0' : '#fff',
+                color: '#333',
+                '&:active': {
+                  backgroundColor: '#C0C0C0',
+                },
+              }),
+            }}
+          />
+
+          {/* Submit button */}
+          <button
+            type="submit"
+            disabled={loading || !watch('summary') || !watch('start') || !watch('end') || !watch('cohortId')}
+            className={`w-full h-10 px-4 py-3 rounded-md font-medium text-white transition-colors duration-200
+              ${!watch('summary') || !watch('start') || !watch('end') || !watch('cohortId') ? 'bg-gray-300 cursor-not-allowed' : loading ? 'bg-gray-400 cursor-wait' : 'bg-primary hover:bg-primary/90'}`}
+          >
+            {loading ? 'Submitting...' : 'Add to Calendar'}
+          </button>
+        </form>
+
+        {/* Display success or error message */}
+        {message && <div className="text-center text-green-600 font-bold">✅ {message}</div>}
+        {error && <div className="text-center text-red-600 font-bold">❌ {error}</div>}
+
+        {/* Show participant invitation form after event created */}
+        {eventInfo && (
+          <div className="mt-10 border-t pt-6">
+            <h3 className="text-xl font-semibold text-primary mb-4">Invite Participants</h3>
+            <AddParticipantsToEventForm
+              cohortId={eventInfo.cohortId}
+              eventId={eventInfo.eventId}
+              googleEventId={eventInfo.googleEventId}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default AddGoogleEventForm;

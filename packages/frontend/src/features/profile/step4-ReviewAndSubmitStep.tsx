@@ -1,6 +1,13 @@
-
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
+import {
+  UserIcon,
+  BriefcaseIcon,
+  UsersIcon,
+  SparklesIcon,
+} from "@heroicons/react/24/solid";
+import { PencilLine } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 interface FormData {
   step1: {
@@ -33,25 +40,39 @@ interface Props {
   formData: FormData;
   prevStep: () => void;
   setStep: (stepNumber: number) => void;
+  isUpdate: boolean;
 }
 
-const ReviewAndSubmitStep: React.FC<Props> = ({ formData, prevStep, setStep }) => {
+const ReviewAndSubmitStep: React.FC<Props> = ({ formData, setStep, isUpdate }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<{ field: string; message: string }[]>([]);
 
-  const { step1, step2, step3 } = formData;
+  const { step1, step2, step3 } = formData || {};
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (successMessage || errorMessage) {
+      const timer = setTimeout(() => {
+        navigate("/");
+      }, 30000);
+      return () => clearTimeout(timer);
+    }
+  }, [successMessage, errorMessage, navigate]);
 
   const isFormValid = () => {
     return (
-      step1.name.trim() &&
-      step2.role_description.trim() &&
-      step2.countryRegion.trim() &&
-      step2.valueSentence.trim() &&
+      step1?.name.trim().length > 0 &&
+      step2?.role_description.trim().length > 0 &&
+      step2?.countryRegion.trim().length > 0 &&
+      step2?.valueSentence.trim().length > 0 &&
+      Array.isArray(step2?.keywords) &&
       step2.keywords.length > 0 &&
-      step2.currentChallenge.trim() &&
+      step2?.currentChallenge.trim().length > 0 &&
+      Array.isArray(step3?.connectionTypes) &&
       step3.connectionTypes.length > 0 &&
+      Array.isArray(step3?.engagementTypes) &&
       step3.engagementTypes.length > 0
     );
   };
@@ -67,43 +88,48 @@ const ReviewAndSubmitStep: React.FC<Props> = ({ formData, prevStep, setStep }) =
     setErrorMessage("");
     setFieldErrors([]);
 
+    const userId = localStorage.getItem("userId");
+    if (!userId) {
+      setErrorMessage("User ID is missing. Please log in.");
+      setIsSubmitting(false);
+      return;
+    }
+
     try {
+      const apiUrl = isUpdate
+        ? `http://localhost:3001/api/profile/${userId}`
+        : "http://localhost:3001/api/profile";
+      const method = isUpdate ? "put" : "post";
+
       if (formData.step1.image instanceof File) {
         const form = new FormData();
-
-        form.append("user_id", "efc64169-6f5b-45e5-b281-c7bf4fc1a93f");
+        form.append("user_id", userId);
         form.append("image", formData.step1.image);
         form.append("full_name", formData.step1.name);
-        form.append("project_link", formData.step1.projectLink);
-
+        form.append("project_link", formData.step1.projectLink || "");
         form.append("role_description", formData.step2.role_description);
         form.append("country_region", formData.step2.countryRegion);
         form.append("value_sentence", formData.step2.valueSentence);
         form.append("keywords", JSON.stringify(formData.step2.keywords));
         form.append("current_challenge", formData.step2.currentChallenge);
-
         form.append("connection_types", JSON.stringify(formData.step3.connectionTypes));
         form.append("engagement_types", JSON.stringify(formData.step3.engagementTypes));
+        form.append("contact_info", JSON.stringify(formData.step3.contactInfo));
         form.append("is_visible", String(formData.step3.isVisible));
 
-        const response = await axios.post("http://localhost:3001/api/profile", form, {
+        const response = await axios({
+          method,
+          url: apiUrl,
+          data: form,
           headers: { "Content-Type": "multipart/form-data" },
         });
 
         setSuccessMessage(response.data.message || "Profile submitted successfully!");
-        
-        // ניקוי localStorage אחרי שמירה מוצלחת
-        const userId = localStorage.getItem('userId') || 'anonymous';
-        const draftKey = `profile_form_draft_${userId}`;
-        localStorage.removeItem(draftKey);
-        localStorage.removeItem(`${draftKey}_last_saved`);
-        
-        console.log(`🗑️ נוקה localStorage עבור ${draftKey} אחרי שמירה מוצלחת`);
       } else {
         const flattenedData = {
-          user_id: "efc64169-6f5b-45e5-b281-c7bf4fc1a93f",
+          user_id: userId,
           full_name: formData.step1.name,
-          project_link: formData.step1.projectLink,
+          project_link: formData.step1.projectLink || "",
           image: typeof formData.step1.image === "string" ? formData.step1.image : undefined,
           role_description: formData.step2.role_description,
           country_region: formData.step2.countryRegion,
@@ -112,20 +138,25 @@ const ReviewAndSubmitStep: React.FC<Props> = ({ formData, prevStep, setStep }) =
           current_challenge: formData.step2.currentChallenge,
           connection_types: formData.step3.connectionTypes,
           engagement_types: formData.step3.engagementTypes,
+          contact_info: formData.step3.contactInfo,
           is_visible: formData.step3.isVisible,
         };
 
-        const response = await axios.post("http://localhost:3001/api/profile", flattenedData);
+        const response = await axios({
+          method,
+          url: apiUrl,
+          data: flattenedData,
+        });
+
         setSuccessMessage(response.data.message || "Profile submitted successfully!");
-        
-        // ניקוי localStorage אחרי שמירה מוצלחת
-        const userId = localStorage.getItem('userId') || 'anonymous';
-        const draftKey = `profile_form_draft_${userId}`;
-        localStorage.removeItem(draftKey);
-        localStorage.removeItem(`${draftKey}_last_saved`);
-        
-        console.log(`🗑️ נוקה localStorage עבור ${draftKey} אחרי שמירה מוצלחת`);
       }
+
+      // ניקוי טיוטה מה-localStorage
+      const draftKey = `profile_form_draft_${userId}`;
+      localStorage.removeItem(draftKey);
+      localStorage.removeItem(`${draftKey}_last_saved`);
+      console.log(`🗑️ נוקה localStorage עבור ${draftKey} אחרי שמירה מוצלחת`);
+
     } catch (err: any) {
       if (err.response?.data?.errors && Array.isArray(err.response.data.errors)) {
         setErrorMessage("Validation failed");
@@ -142,106 +173,123 @@ const ReviewAndSubmitStep: React.FC<Props> = ({ formData, prevStep, setStep }) =
     }
   };
 
+  const imageSrc =
+    step1?.image
+      ? typeof step1.image === "string"
+        ? step1.image
+        : URL.createObjectURL(step1.image)
+      : null;
+
   return (
     <div className="space-y-10">
-      <h2 className="text-3xl font-oswald text-primary text-center font-bold">🎯 Review & Submit</h2>
+      <h2 className="text-3xl font-oswald text-white text-center font-bold flex items-center justify-center gap-2">
+        <SparklesIcon className="h-8 w-8 text-white" />
+        Review & Submit
+      </h2>
 
-      {/* STEP 1 - BASIC INFO */}
-      <section className="bg-gray-100 p-6 rounded-md shadow-sm">
+      {/* --- STEP 1 --- */}
+      <section className="border-2 border-pink-600 p-6 rounded-md transition-transform transform hover:scale-105 text-white">
         <div className="flex justify-between items-start mb-4">
-          <h3 className="text-xl font-oswald text-primary font-bold">🧍 Basic Information</h3>
-          <button onClick={() => setStep(1)} className="text-sm text-blue-600 hover:underline">
-            ✏️ Edit
+          <h3 className="text-xl font-oswald font-bold flex items-center gap-2">
+            <UserIcon className="h-6 w-6 text-white" />
+            Basic Information
+          </h3>
+          <button onClick={() => setStep(1)} className="flex items-center text-sm text-white hover:underline gap-1">
+            <PencilLine className="w-5 h-5 text-white" />
           </button>
         </div>
         <div className="flex items-center gap-5">
-          {step1.image && (
+          {imageSrc && (
             <img
-              src={typeof step1.image === "string" ? step1.image : URL.createObjectURL(step1.image)}
+              src={imageSrc}
               alt="Profile"
               className="w-28 h-28 rounded-full object-cover border border-gray-300"
             />
           )}
-          <div className="space-y-1 text-gray-700">
-            <p><strong>Name:</strong> {step1.name}</p>
+          <div className="space-y-1">
+            <p><strong>Name:</strong> {step1?.name}</p>
             <p>
               <strong>Project Link:</strong>{" "}
-              <a href={step1.projectLink} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
-                {step1.projectLink}
+              <a
+                href={step1?.projectLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-400 hover:underline"
+              >
+                {step1?.projectLink}
               </a>
             </p>
           </div>
         </div>
       </section>
 
-      {/* STEP 2 - VALUE */}
-      <section className="bg-gray-100 p-6 rounded-md shadow-sm">
+      {/* --- STEP 2 --- */}
+      <section className="border-2 border-pink-600 p-6 rounded-md transition-transform transform hover:scale-105 text-white">
         <div className="flex justify-between items-start mb-4">
-          <h3 className="text-xl font-oswald text-primary font-bold">💼 The Value You Bring</h3>
-          <button onClick={() => setStep(2)} className="text-sm text-blue-600 hover:underline">
-            ✏️ Edit
+          <h3 className="text-xl font-oswald font-bold flex items-center gap-2">
+            <BriefcaseIcon className="h-6 w-6 text-white" />
+            The Value You Bring
+          </h3>
+          <button onClick={() => setStep(2)} className="flex items-center text-sm text-white hover:underline gap-1">
+            <PencilLine className="w-5 h-5 text-white" />
           </button>
         </div>
-        <div className="text-gray-700 space-y-1">
-          <p><strong>Role Description:</strong> {step2.role_description}</p>
-          <p><strong>Region:</strong> {step2.countryRegion}</p>
-          <p><strong>Value Sentence:</strong> {step2.valueSentence}</p>
-          <p><strong>Keywords:</strong> {step2.keywords.join(", ")}</p>
-          <p><strong>Current Challenge:</strong> {step2.currentChallenge}</p>
+        <div className="space-y-1">
+          <p><strong>Role Description:</strong> {step2?.role_description}</p>
+          <p><strong>Region:</strong> {step2?.countryRegion}</p>
+          <p><strong>Value Sentence:</strong> {step2?.valueSentence}</p>
+          <p><strong>Keywords:</strong> {step2?.keywords.join(", ")}</p>
+          <p><strong>Current Challenge:</strong> {step2?.currentChallenge}</p>
         </div>
       </section>
 
-      {/* STEP 3 - CONNECTION */}
-      <section className="bg-gray-100 p-6 rounded-md shadow-sm">
+      {/* --- STEP 3 --- */}
+      <section className="border-2 border-pink-600 p-6 rounded-md transition-transform transform hover:scale-105 text-white">
         <div className="flex justify-between items-start mb-4">
-          <h3 className="text-xl font-oswald text-primary font-bold">🤝 Connection Preferences</h3>
-          <button onClick={() => setStep(3)} className="text-sm text-blue-600 hover:underline">
-            ✏️ Edit
+          <h3 className="text-xl font-oswald font-bold flex items-center gap-2">
+            <UsersIcon className="h-6 w-6 text-white" />
+            Connection Preferences
+          </h3>
+          <button onClick={() => setStep(3)} className="flex items-center text-sm text-white hover:underline gap-1">
+            <PencilLine className="w-5 h-5 text-white" />
           </button>
         </div>
-        <div className="text-gray-700 space-y-1">
-          <p><strong>Connection Types:</strong> {step3.connectionTypes.join(", ")}</p>
-          <p><strong>Engagement Types:</strong> {step3.engagementTypes.join(", ")}</p>
-          <p><strong>Phone:</strong> {step3.contactInfo.phone}</p>
-          <p><strong>LinkedIn:</strong> {step3.contactInfo.linkedInUrl}</p>
-          <p><strong>Website:</strong> {step3.contactInfo.websiteUrl}</p>
-          <p><strong>Other Contact:</strong> {step3.contactInfo.other}</p>
-          <p><strong>Profile Visibility:</strong> {step3.isVisible ? "Public" : "Private"}</p>
+        <div className="space-y-1">
+          <p><strong>Connection Types:</strong> {step3?.connectionTypes.join(", ")}</p>
+          <p><strong>Engagement Types:</strong> {step3?.engagementTypes.join(", ")}</p>
+          <p><strong>Phone:</strong> {step3?.contactInfo.phone}</p>
+          <p><strong>LinkedIn:</strong> {step3?.contactInfo.linkedInUrl}</p>
+          <p><strong>Website:</strong> {step3?.contactInfo.websiteUrl}</p>
+          <p><strong>Other Contact:</strong> {step3?.contactInfo.other}</p>
+          <p><strong>Visibility:</strong> {step3?.isVisible ? "Visible" : "Hidden"}</p>
         </div>
       </section>
 
-      {/* Status Messages */}
+      {/* הודעות הצלחה ושגיאה */}
       {successMessage && (
-        <div className="bg-green-100 border border-green-300 text-green-800 px-4 py-2 rounded">
-          {successMessage}
-        </div>
+        <div className="text-pink-500 font-semibold">{successMessage}</div>
       )}
-
       {errorMessage && (
-        <div className="bg-red-50 border border-red-300 text-red-800 px-4 py-3 rounded space-y-1">
-          <h4 className="font-semibold">{errorMessage}</h4>
-          {fieldErrors.length > 0 && (
-            <ul className="list-disc list-inside">
-              {fieldErrors.map(({ field, message }, idx) => (
-                <li key={idx}>
-                  <strong>{field}:</strong> {message}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <div className="text-red-500 font-semibold">{errorMessage}</div>
+      )}
+      {fieldErrors.length > 0 && (
+        <ul className="text-red-500 list-disc ml-5">
+          {fieldErrors.map(({ field, message }, idx) => (
+            <li key={idx}>
+              <strong>{field}:</strong> {message}
+            </li>
+          ))}
+        </ul>
       )}
 
-      <div className="flex justify-between">
-        <button onClick={prevStep} className="px-4 py-2 bg-gray-300 text-gray-800 rounded hover:bg-gray-400">
-          ⬅️ Back
-        </button>
+      {/* כפתור שליחה */}
+      <div className="text-center">
         <button
-          onClick={handleSubmit}
-          className={`px-6 py-2 rounded text-white ${isSubmitting ? "bg-gray-400" : "bg-primary hover:bg-primary-dark"}`}
           disabled={isSubmitting}
+          onClick={handleSubmit}
+          className="px-8 py-3 bg-pink-600 text-white font-semibold rounded-md hover:bg-pink-700 transition-colors disabled:opacity-50"
         >
-          {isSubmitting ? "Submitting..." : "Submit ✅"}
+          {isSubmitting ? "Submitting..." : "Submit"}
         </button>
       </div>
     </div>

@@ -129,7 +129,7 @@ export const saveToVersionHistory = async (
   draftId: number,
   content: string
 ): Promise<void> => {
-  await cleanupOldVersions(draftId);
+  await cleanupOldVersions();
 
   // שליפת הטיוטה כדי לקבל את ה-user
   const draft = await getDraftById(draftId);
@@ -214,7 +214,7 @@ export const cleanupOldDrafts = async () => {
 /**
  * ניקוי גרסאות ישנות (90 יום)
  */
-export const cleanupOldVersions = async (draftId: number) => {
+export const cleanupOldVersions = async () => {
   const cutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
   await supabase
     .from("version_history")
@@ -265,5 +265,5 @@ export const createDraftFromVersion = async (userId: string, versionId: number) 
 //   await supabase.from("drafts").delete();
 //   await supabase.from("version_history").delete();
 // };
-// //for commit
+// 
 

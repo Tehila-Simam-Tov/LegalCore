@@ -5,6 +5,7 @@ import camelcaseKeys from 'camelcase-keys'
 interface Participant {
     user_id: string;
     name: string;
+    email: string;
 }
 
 export class AcceleratorService {
@@ -78,7 +79,7 @@ async getApplicationsNamesByCohortId(cohortId: string): Promise<Participant[]> {
             .from(this.tableName)
             .select(`
                 user_id,
-                users: user_id (username)
+                users: user_id (username, email)
             `)
             .eq('cohort_id', cohortId);
 
@@ -88,7 +89,8 @@ async getApplicationsNamesByCohortId(cohortId: string): Promise<Participant[]> {
 
         return data.map((item: any) => ({
             user_id: item.user_id,
-            name: item.users.username
+            name: item.users.username,
+            email: item.users.email
         })) as Participant[];
     } catch (error) {
         console.error('Error in getApplicationsNamesByCohortId:', error);
