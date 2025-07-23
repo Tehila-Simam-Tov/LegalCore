@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import * as contentService from '../services/contentService';
 import { ContentItem } from '@base-project/shared/src/models/Content';
+import { v4 as uuidv4 } from 'uuid';
 
 // get all content
 export const getAllContent = async (req: Request, res: Response) => {
@@ -49,30 +50,30 @@ export const getAllContent = async (req: Request, res: Response) => {
 //     return data; }
 // קבלת תוכן לפי שם קטגוריה (endpoint ל-API)
 export const getByCategoryName = async (req: Request, res: Response) => {
-    let categoryNames: string[] = [];
-    if (Array.isArray(req.body.categoryNames)) {
-      categoryNames = req.body.categoryNames;
-    } else if (typeof req.body.categoryNames === 'string') {
-      categoryNames = [req.body.categoryNames];
+  let categoryNames: string[] = [];
+  if (Array.isArray(req.body.categoryNames)) {
+    categoryNames = req.body.categoryNames;
+  } else if (typeof req.body.categoryNames === 'string') {
+    categoryNames = [req.body.categoryNames];
+  } else {
+    return res.status(400).json({ error: 'יש לספק categoryNames (מערך או מחרוזת)' });
+  }
+  try {
+    const categories = await Promise.all(
+      categoryNames.map((name) => contentService.getCategoryIdByName(name))
+    );
+    const itemsArr = await Promise.all(
+      categories.map((catId) => contentService.getByCategoryId(catId))
+    );
+    const allItems = itemsArr.flat();
+    res.json(allItems);
+  } catch (err: unknown) {
+    if (err instanceof Error) {
+      res.status(404).json({ error: err.message });
     } else {
-      return res.status(400).json({ error: 'יש לספק categoryNames (מערך או מחרוזת)' });
+      res.status(500).json({ error: 'An unexpected error occurred' });
     }
-    try {
-      const categories = await Promise.all(
-        categoryNames.map((name) => contentService.getCategoryIdByName(name))
-      );
-      const itemsArr = await Promise.all(
-        categories.map((catId) => contentService.getByCategoryId(catId))
-      );
-      const allItems = itemsArr.flat();
-      res.json(allItems);
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        res.status(404).json({ error: err.message });
-      } else {
-        res.status(500).json({ error: 'An unexpected error occurred' });
-      }
-    }
+  }
 };
 
 
@@ -107,29 +108,38 @@ export const getContentById = async (req: Request, res: Response) => {
 //   }
 // };
 // יצירת תוכן חדש (למנהל)
+// export const createContent = async (req: Request, res: Response) => {
+//   try {
+//     const { metadata, ...content } = req.body;
+
+//     const created = await contentService.createContent(content, metadata);
+
+//     res.status(201).json(created);
+//   } catch (error) {
+//     console.error('Error creating content:', error);
+//     res.status(500).json({ error: 'Failed to create content' });
+//   }
+// };
+
+// add new content
 export const createContent = async (req: Request, res: Response) => {
   try {
-    const created = await contentService.createContent(req.body);
-    return res.status(201).json({ success: true, data: created });
-  } catch (error: any) {
-    console.error('❌ Error in createContent:', error);
+    const id = uuidv4();
+    const { title, description, authorid, metadata, ...rest } = req.body;
 
-    // אם זו שגיאה של Supabase – נשלוף ממנה את הפרטים
-    const message = error?.message || 'Unknown error';
-    const details = error?.details || null;
-    const hint = error?.hint || null;
-    const code = error?.code || null;
+    const newContent: ContentItem = {
+      id,
+      title,
+      description,
+      authorid,
+      ...rest,
+    };
+    const created = await contentService.createContent(newContent, metadata);
 
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to create content',
-      error: {
-        message,
-        details,
-        hint,
-        code,
-      },
-    });
+    res.status(201).json(created);
+  } catch (error) {
+    console.error('Error creating content:', error);
+    res.status(500).json({ error: 'Failed to create content', details: error });
   }
 };
 
@@ -152,7 +162,7 @@ export const updateContent = async (req: Request, res: Response) => {
   }
 };
 
-// מחיקת תוכן (למנהל)
+// delete content
 export const deleteContent = async (req: Request, res: Response) => {
   const { id } = req.params;
 
@@ -167,5 +177,22 @@ export const deleteContent = async (req: Request, res: Response) => {
   } catch (error) {
     console.error('Error in deleteContent:', error);
     return res.status(500).json({ success: false, message: 'Failed to delete content' });
+  }
+};
+
+
+// fetch all categories
+export const getAllCategories = async (req: Request, res: Response) => {
+  try {
+    const categories = await contentService.getAllCategories();
+
+    if (!categories) {
+      return res.status(404).json({ success: false, message: 'Categories not found' });
+    }
+
+    return res.status(200).json({ success: true,data:categories });
+  } catch (error) {
+    console.error('Error in getAllCategories:', error);
+    return res.status(500).json({ success: false, message: 'Failed to fetch categories' });
   }
 };

@@ -3,10 +3,15 @@ import { saveContent } from '../controllers/UserController';
 import { authenticateJWT } from '../middlewares/auth';
 import * as contentController from '../controllers/contentController';
 import { downloadArticlePdf } from '../controllers/downloadArticlePdfController';
+import { createContent } from '../controllers/contentController';
 
 const router = express.Router();
 // קבלת תוכן לפי שם קטגוריה
 router.post('/category/names', contentController.getByCategoryName);
+
+//get all categories
+router.get('/categories', contentController.getAllCategories);
+
 // הגדרת המסלול לשמירת תוכן עם Middleware לאימות
 //router.post('/', authenticateJWT, saveContent);
 // קבלת כל התכנים
@@ -21,7 +26,7 @@ router.post('/', contentController.createContent);
 // עדכון תוכן לפי מזהה (למנהל)
 router.put('/:id', contentController.updateContent);
 
-// מחיקת תוכן לפי מזהה (למנהל)
+// delete content by ID 
 router.delete('/:id', contentController.deleteContent);
 
 

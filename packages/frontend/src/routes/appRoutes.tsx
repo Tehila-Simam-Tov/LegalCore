@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import App from '../App';
@@ -33,7 +34,7 @@ import Footer from '../components/Footer';
 import { KnowledgeHubPage } from '../components/KnowledgeHubPage';
 import { AddArticlePage } from '../components/AddArticlePage';
 import { AddLinkOrDocumentPage } from '../components/AddLinkOrDocumentPage';
-// import { EditArticlePage } from '../components/EditArticlePage';
+import  EditArticlePage  from '../components/EditArticlePage';
 import ArticlePage from '../components/ArticlePage';
 import MainFormCeateProfile from '../features/profile/MainFormCeateProfile';
 // import MainForm from '../features/profile/MainForm'; //
@@ -41,6 +42,11 @@ import Acclerator from '../components/Accelerator';
 import { Zoom } from '@mui/material';
 import MeetingComponent from '../components/Zoom';
 import { AddContentTypeSelector } from '../components/AddContentTypeSelector';
+import Draft  from '../features/content/Draft';
+import { Toaster } from '../components/UI/toaster'; // **ודא שהנתיב נכון לאצלך!**
+import AddGoogleEventForm from '../features/event/AddGoogleEventForm';
+import LoginToCalenderPage from '../features/auth/LoginToCalenderPage';
+
 /*
 import ContributeFunding from "../pages/Contribute/ContributeFunding";
 import ContributionSection from '../components/ContributionSection';
@@ -54,9 +60,12 @@ import ContributeLanding from '../pages/Contribute/ContributeLanding';
 
 import ProfilesPage from '../features/profile/ProfilesPage';
 
-
+// import DonationPage from '../pages/DonationPage'; // ייבוא רכיב תרומה
 import Accelerator from '../components/Accelerator';
 import DonorDashboard from '../components/DonorDashboard';
+import DonationPage from '../pages/donatiomPage';
+import { MyAccelarator } from '../components/myAccelarator';
+// import DonationPage from '../pages/';
 
 // כאן אמור להיות המשתמש מהקונטקסט/סטייט, כרגע דוגמה:
 const user = { role: 'admin' };
@@ -71,6 +80,8 @@ export default function AppRoutes() {
         {/* <Route path="/contact" element={<LoginPage/>} /> */}
         <Route path="/treaty" element={<ATJTreaty />} />
         <Route path="/" element={<App />} />
+          <Route path="/edit-draft" element={<Draft />} />
+
 <Route path='/accelerator'  element={<Accelerator/>}></Route>
 // Pass an empty array or the correct meetings data as a prop
 <Route path='/zoom' element={<MeetingComponent  />}></Route>
@@ -89,26 +100,33 @@ export default function AppRoutes() {
         <Route path="/Form/:type" element={<DynamicFormPage />} />
         {/* <Route path='/stakeholders-directory' element={<MainFormCeateProfile />} /> */}
         <Route path='/coming-soon' element={<ComingSoon />} />
-       { /* <Route path="/signup" element={<SignupForm />} />
+        { /* <Route path="/signup" element={<SignupForm />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/reset-password" element={<ResetPasswordForm />} />
         <Route path="/logout" element={<Logout />} /> {/* :point_left: הוספה */}
         <Route path="/contribute/funding" element={<ContributeFunding />} />
         <Route path="/signUp" element={<RegisterPage />} /> {/* :point_left: הוספה */}
-       {/*} <Route path='/stakeholders-directory' element={<MainForm />} />
+        {/*} <Route path='/stakeholders-directory' element={<MainForm />} />
         <Route path='/coming-soon' element={<ComingSoon />} />
         <Route path="/contribute" element={<ContributeLanding />} />
         <Route path="/contribute/:type" element={<DynamicContributeFormPage />} /> */}
         <Route path="/knowledge-hub" element={<KnowledgeHubPage />} />
         <Route path="/add-article" element={<AddArticlePage />} />
-        {/* <Route path="/edit-article/:id" element={<EditArticlePage />} />     */}
+        <Route path="/edit-article/:id" element={<EditArticlePage />} />    
         <Route path="/article/:id" element={<ArticlePage />} />
         <Route path="/add-content-type" element={<AddContentTypeSelector />} />
         <Route path="/add-link-or-document" element={<AddLinkOrDocumentPage />} />
         <Route path='/stakeholders-directory' element={<ProfilesPage />} />
         <Route path='/create-profile' element={<MainFormCeateProfile />} />
+        <Route path="/donation-page" element={<DonationPage />} />
+        <Route path="/google-calendar" element={<LoginToCalenderPage />} />
+        <Route path='add-event' element={<AddGoogleEventForm />} />
+        <Route path='/meetings-calendar' element={<MyAccelarator />} />
+
       </Routes>
       <Footer />
+            <Toaster /> {/* **הוסף את זה כאן, בתוך הקומפוננטה הראשית שמרונדרת ע"י הראוטר, אבל מחוץ ל-Routes!** */}
+
     </>
   );
 }

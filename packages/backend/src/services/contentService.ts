@@ -1,7 +1,8 @@
 
 import { createClient } from '@supabase/supabase-js';
-import { ContentItem, ContentCategory, ContentStatus, ContentType } from '@base-project/shared/src/models/Content';
+import { ContentItem, ContentCategory, ContentStatus, ContentType, ContentMetadata  } from '@base-project/shared/src/models/Content';
 //import {supabase} from './supabaseClient'
+import { databaseService } from './database';
 
 
 const supabase = createClient(
@@ -102,22 +103,22 @@ export const getContentById = async (id: string): Promise<ContentItem | null> =>
   return mapDbToContentItem(data);
 };
 
-// ➕ יצירה
-export const createContent = async (
-  content: Omit<ContentItem, 'id' | 'createdat' | 'updatedat'>
-): Promise<ContentItem> => {
-  const newContent = mapContentToDb(content);
-
-  const { data, error } = await supabase
-    .from(TABLE_NAME)
-    .insert(newContent)
-    .select()
-    .single();
-
-  if (error) throw error;
-
-  return mapDbToContentItem(data);
+// ➕ create content
+export const createContent = async (content: ContentItem, metadata?: ContentMetadata): Promise<ContentItem> => {
+  console.log('In service, content id:', content.id);
+  const createdContent = await databaseService.createContentItem(content);
+  if (metadata) {
+    console.log('Content in service:', content);
+    await databaseService.createContentMetadata({
+      ...metadata,
+      contentid: createdContent.id,
+    });
+  }
+  return createdContent;
 };
+
+
+
 
 // ✏️ עדכון
 export const updateContent = async (
@@ -157,7 +158,7 @@ export const updateContent = async (
   return mapDbToContentItem(data);
 };
 
-// ❌ מחיקה
+// ❌ delete
 export const deleteContent = async (id: string): Promise<boolean> => {
   const { error } = await supabase
     .from(TABLE_NAME)
@@ -195,6 +196,17 @@ export const getCategoryIdByName = async (categoryName: string): Promise<string>
   if (error) throw new Error(error.message);
   if (!data) throw new Error('Category not found');
   return data.id;
+};
+
+//get all categories
+export const getAllCategories = async (): Promise<ContentCategory[]> => {
+  const { data, error } = await supabase
+    .from('contentcategory')
+    .select('*');
+
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error('Failed to fetch categories');
+  return data;
 };
 // // import { supabase } from './database';
 // import {supabase} from './supabaseClient'

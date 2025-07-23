@@ -15,7 +15,6 @@ const avatarOptions = [
   '/avatars/8.jpg',
   '/avatars/9.jpg',
 ]
-
 export const AvatarSelector: React.FC<{
   previewUrl: string | null
   onImageSelected: (file: File) => void

@@ -5,11 +5,17 @@ import { useForm } from 'react-hook-form';
 import { useUsers, useAddParticipants } from '../../hooks/useUsers';
 import { useCohorts } from '../../hooks/useCohort';
 import { UserCheckboxList } from '../../components/UserCheckboxList';
-import { Button } from '../../components/UI/Button/button';
+import {Button} from '../../components/UI/Button/button'
+import {X } from "lucide-react"; 
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../../components/UI/tooltip";
+
 
 type FormValues = { userIds: string[], cohortId: string };
+type Props = {
+  onClose:()=>void;
+};
 
-export const AddParticipantsForm = () => {
+export const AddParticipantsForm : React.FC<Props> = ({ onClose })=>{
   const { data: users, loading, error } = useUsers();
   const { data: cohorts, loading: loadCohorts, error: errorCohorts } = useCohorts();
   const { addParticipants, isLoading, error: apiError, data: done } = useAddParticipants();
@@ -43,7 +49,6 @@ export const AddParticipantsForm = () => {
     setValue('userIds', updatedIds);
   };
 
-  if (loading) return <p>Loading users…</p>;
   if (error) return <p>Error: {error}</p>;
 
   const options = cohorts?.map(cohort => ({
@@ -58,39 +63,80 @@ export const AddParticipantsForm = () => {
   })) || [];
 
   return (
+    <div  className="modal-overlay" >
+    <div className="bg-card border border-border rounded-3xl p-8 mx-auto" style={{maxWidth: '50%', padding: '2rem'}}>
+    <TooltipProvider>
+        <div  style={{alignSelf: 'flex-end'}} >
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={onClose}
+                    >
+                        <X className="w-5 h-5 text-white" />
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent
+                    side="bottom"
+                    sideOffset={6}
+                    className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
+                >
+                    close
+                </TooltipContent>
+            </Tooltip>
+        </div>
+    </TooltipProvider>
+    {loading?(<p>loading users...</p>):(
     <form onSubmit={handleSubmit(onSubmit)} style={{ maxWidth: 480, margin: '2rem auto' }}>
       <h2>Add participants to Cohort</h2>
       <label htmlFor="cohortId">*Select Cohort:</label>
 
-      <Select
+     <Select
         id="cohortId"
         options={options}
         onChange={(selectedOption) => setValue('cohortId', selectedOption?.value || '')}
         styles={{
-          control: (provided) => ({
+          control: (provided, state) => ({
             ...provided,
-            display: 'flex',
-            borderColor: '#ccc',
+            width: '100%',
+            borderRadius: '0.375rem',
+            padding: '0.5rem 1rem',
+            border: '1px solid #ff338f', 
+            backgroundColor: 'var(--background)', 
+            color: 'white',
+            appearance: 'none',
+            cursor: 'pointer',
+            boxShadow: state.isFocused ? 'none' : 'none', 
+            '&:focus': {
+              outline: 'none', 
+            },
             '&:hover': {
-              borderColor: '#888',
+              borderColor: '#ff338f',
             },
           }),
           singleValue: (provided) => ({
             ...provided,
-            color: 'rgb(15 44 77)', 
+            color: 'white', 
           }),
           option: (provided, state) => ({
             ...provided,
             display: 'flex',
             justifyContent: 'space-between',
-            backgroundColor: state.isFocused ? '#e0e0e0' : '#fff', 
-            color: '#333', 
+            backgroundColor: state.isFocused ? '#e0e0e0' : 'rgb(15, 44, 77)',
+            color: 'white',
             '&:active': {
-              backgroundColor: '#c0c0c0', 
+              backgroundColor: '#ff338f',
             },
           }),
+          placeholder: (provided) => ({
+            ...provided,
+            color: 'gray', 
+          }),
         }}
+        placeholder="*Select Cohort"
       />
+
 
 
       {selectedCohortId && users &&
@@ -102,6 +148,8 @@ export const AddParticipantsForm = () => {
 
       {apiError && <p style={{ color: '#c00' }}>{apiError}</p>}
       {done && <p style={{ color: '#080' }}>Participants added successfully to the cohort!</p>}
-    </form>
+    </form>)}
+    </div>
+    </div>
   );
 };

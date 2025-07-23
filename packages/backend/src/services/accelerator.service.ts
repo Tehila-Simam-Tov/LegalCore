@@ -5,6 +5,7 @@ import camelcaseKeys from 'camelcase-keys'
 interface Participant {
     user_id: string;
     name: string;
+    email: string;
 }
 
 export class AcceleratorService {
@@ -62,7 +63,8 @@ export class AcceleratorService {
         console.error('DB error fetching applications for cohort:', error)
         throw new Error('Failed to fetch applications for cohorts from database.')
       }
-      return (data || []).map(row => camelcaseKeys(row, { deep: true })) as unknown as AcceleratorApplication[]
+      return (data || []).map(row => 
+        camelcaseKeys(row, { deep: true })) as unknown as AcceleratorApplication[]
     }
     catch(error)
     {
@@ -77,7 +79,7 @@ async getApplicationsNamesByCohortId(cohortId: string): Promise<Participant[]> {
             .from(this.tableName)
             .select(`
                 user_id,
-                users: user_id (username)
+                users: user_id (username, email)
             `)
             .eq('cohort_id', cohortId);
 
@@ -87,7 +89,8 @@ async getApplicationsNamesByCohortId(cohortId: string): Promise<Participant[]> {
 
         return data.map((item: any) => ({
             user_id: item.user_id,
-            name: item.users.username
+            name: item.users.username,
+            email: item.users.email
         })) as Participant[];
     } catch (error) {
         console.error('Error in getApplicationsNamesByCohortId:', error);
@@ -121,29 +124,56 @@ async getApplicationsNamesByCohortId(cohortId: string): Promise<Participant[]> {
     }
   }
 
-//create new applications
-async submitApplication(input:{userIds: string[], cohortId: string}): Promise<AcceleratorApplication[]> {
-  try{
-  const { data, error } = await this.getClient()
-    .from(this.tableName) 
-    .insert(input.userIds.map(participant => ({
-      user_id:participant,
-      cohort_id: input.cohortId,
-      application_data:{}})))
-    .select();
-  console.log(error)
-  console.log(data)
-  if (error) {
-    console.error('DB error submitting application:', error)
-    throw new Error('Failed to submit application')
-  } 
-  return data!
+// create new applications
+async submitApplication(input: { userIds: string[], cohortId: string }): Promise<AcceleratorApplication[]> {
+  try {
+    // check the current participants and max participants
+    const { data: cohortData, error: cohortError } = await this.getClient()
+      .from('cohort')
+      .select('current_participants, max_participants')
+      .eq('id', input.cohortId)
+      .single();
+
+    if (cohortError || !cohortData) {
+      console.error('DB error fetching cohort:', cohortError);
+      throw new Error('Failed to fetch cohort data');
+    }
+    const currentParticipants = cohortData.current_participants;
+    const maxParticipants = cohortData.max_participants;
+
+    // confirm that the current participants is smaller than max participants
+    if (currentParticipants + input.userIds.length > maxParticipants) {
+      throw new Error('Cannot add more participants than the maximum allowed');
+    }
+
+    // add the participants to applications
+    const { data, error } = await this.getClient()
+      .from(this.tableName)
+      .insert(input.userIds.map(participant => ({
+        user_id: participant,
+        cohort_id: input.cohortId,
+        application_data: {}
+      })))
+      .select();
+
+    if (error) {
+      console.error('DB error submitting application:', error);
+      throw new Error('Failed to submit application');
+    }
+
+    // update the current participants in cohorts
+    const updatedCurrentParticipants = currentParticipants + input.userIds.length;
+    await this.getClient()
+      .from('cohort')
+      .update({ current_participants: updatedCurrentParticipants })
+      .eq('id', input.cohortId);
+
+    return data!;
+  } catch (e) {
+    console.error('Error in submitApplication:', e);
+    throw e;
+  }
 }
-catch (e) {
-    console.error('Error in submitApplication:', e)
-    throw e
-}
-};
 
 
 //update an application details by id

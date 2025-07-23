@@ -25,45 +25,34 @@ const ThreePillars = () => {
         fetchPillars();
     }, []);
 
-
     return (
-        <section className="py-6 xs:py-8 sm:py-10 md:py-12 px-1 xs:px-2 sm:px-3 md:px-4 overflow-x-hidden scroll-snap-align-start bg-gradient-to-b from-background via-background/90 to-primary/10 rounded-xl shadow-md" style={{scrollPaddingTop:'5rem'}}>
-            <div className="container mx-auto max-w-full px-0 xs:px-1 sm:px-2">
-                <div className="text-center mb-6 sm:mb-10">
-                    <h2 className="text-balance font-bold mb-2 sm:mb-4 text-lg xs:text-xl sm:text-2xl md:text-3xl" style={{fontSize:'clamp(1.1rem,3vw,1.7rem)', wordBreak:'break-word'}}>
+        <section className="py-20 px-6">
+            <div className="container mx-auto">
+                <div className="text-center mb-16">
+                    <h2 className="text-4xl md:text-5xl font-bold mb-6">
                         Our Three Pillars of <span className="text-primary">Innovation</span>
-                        <style>{`
-                          @media (max-width: 400px) {
-                            .pillarsection-h2 {
-                              font-size: 1rem !important;
-                              word-break: break-word !important;
-                              overflow-wrap: anywhere !important;
-                              max-width: 100% !important;
-                            }
-                          }
-                        `}</style>
                     </h2>
-                    <p className="text-balance text-muted-foreground max-w-xs xs:max-w-md sm:max-w-2xl mx-auto text-sm xs:text-base sm:text-lg" style={{fontSize:'clamp(0.8rem,2vw,1.1rem)', wordBreak:'break-word'}}>
+                    <p className="text-xl text-muted-foreground max-w-4xl mx-auto">
                         We accelerate justice-focused technology by connecting startups, funders, and institutions with paths to real-world adoption.
                     </p>
                 </div>
-                <div className="grid grid-cols-1 gap-4 min-w-0">
+                <div className="grid md:grid-cols-3 gap-8">
                     {pillars.map((p, index) => (
-                        <div className="min-w-0 flex flex-col h-full">
-                            <PillarCard
-                                key={index}
-                                title={p.title}
-                                description={p.description}
-                                items={p.items}
-                                icon={p.icon}
-                                link={p.link}
-                            />
-                        </div>
+                        <PillarCard
+                            key={index}
+                            title={p.title}
+                            description={p.description}
+                            items={p.items}
+                            icon={p.icon}
+                            link={p.link}
+                        />
                     ))}
                 </div>
+
             </div>
         </section>
     );
 };
 
 export default ThreePillars;
+
