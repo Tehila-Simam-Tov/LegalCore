@@ -7,6 +7,27 @@ import { useNavigate } from 'react-router-dom';
 import CategoryArticles from './FilterByCategory';
 import { PencilLine, Trash2, Download } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../components/UI/tooltip";
+const handleDownloadPdf = async (id: string, title: string) => {
+    try {
+        const response = await fetch(`http://localhost:3001/api/content/${id}/pdf`);
+        if (!response.ok) {
+            alert('לא ניתן להוריד את המאמר. ייתכן שהוא לא קיים או שיש שגיאה בשרת.');
+            return;
+        }
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${title}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+    } catch (err) {
+        alert('שגיאה בהורדת PDF');
+        console.error(err);
+    }
+};
 export const KnowledgeHubPage: React.FC = () => {
     const [contentItems, setContentItems] = useState<ContentItem[]>([]);
     const [selectedCategories, setSelectedCategories] = useState<string[]>(['ALL']);
@@ -177,6 +198,25 @@ export const KnowledgeHubPage: React.FC = () => {
                                                     Delete
                                                 </TooltipContent>
                                             </Tooltip>
+                                              {/* Download PDF Icon with Tooltip */}
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() => handleDownloadPdf(item.id, item.title)}
+                                                >
+                                                    <Download className="w-5 h-5 text-white" />
+                                                </Button>
+                                            </TooltipTrigger>
+                                            <TooltipContent
+                                                side="bottom"
+                                                sideOffset={6}
+                                                className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
+                                            >
+                                                Download PDF
+                                            </TooltipContent>
+                                        </Tooltip>
                                         </div>
                                     </TooltipProvider>
 

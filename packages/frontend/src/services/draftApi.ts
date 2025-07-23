@@ -10,7 +10,7 @@
 //   updated_at: string;
 // }
 
-  
+
 // //Retrieving a draft from the database
 // export const getDraft = async (id: number): Promise<Draft> => {
 //   const res = await fetch(`${API_BASE}/${id}`);
@@ -55,19 +55,19 @@
 // //         throw await res.json();
 // //     }
 // //     return res.json();
-    
+
 // // };
 // //Saving a draft with conflict resolution
 // export const saveDraftWithConflict = async (id: number, content: string, lastUpdated: string, override: boolean): Promise<any> => {
-    
+
 //     const res = await fetch (`${API_BASE}/${id}`, {
 //         method: "put",
 //         headers: {"Content-Type" : "application/Json"},
 //         body: JSON.stringify({ content, lastUpdated, override }),
 //     });
-    
+
 //     return res.json();
-    
+
 // };
 // //Deleting a draft
 // export const deleteDraft = async (id: number): Promise<string> => {
@@ -78,7 +78,7 @@
 //         throw await res.json();
 //     }
 //     return "successfully deleted draft";
-    
+
 // };
 
 // //Restoring a draft from a version
@@ -103,7 +103,7 @@ import { promise } from "zod";
 const API_BASE = "http://localhost:3001/api/draft";
 export interface Draft {
   id: number;
-//   title: string;
+  //   title: string;
   content: string;
   created_at: string;
   updated_at: string;
@@ -111,10 +111,9 @@ export interface Draft {
 //Retrieving a draft from the database
 export const getDraft = async (id: number): Promise<Draft> => {
   const res = await fetch(`${API_BASE}/${id}`);
-  if (!res.ok)
-    {
-        throw await res.json();
-    }
+  if (!res.ok) {
+    throw await res.json();
+  }
   return res.json();
 };
 export const getDraftsByUser = async (userId: string): Promise<Draft[]> => {
@@ -139,7 +138,7 @@ export const getDraftHistory = async (draftId: number) => {
 //   }
 //   return res.json();
 // };
-  // const userId = localStorage.getItem("userId");
+// const userId = localStorage.getItem("userId");
 
 export const createDraft = async (content: string, userId: string): Promise<Draft> => {
   if (!userId) throw new Error("User not logged in");
@@ -152,31 +151,40 @@ export const createDraft = async (content: string, userId: string): Promise<Draf
   return res.json();
 };
 
-export const saveDraftWithConflict = async (id: number, content: string, lastUpdated: string, override: boolean): Promise<any> => {
-    const res = await fetch (`${API_BASE}/${id}`, {
-        method: "put",
-        headers: {"Content-Type" : "application/Json"},
-        body: JSON.stringify({ content, lastUpdated, override }),
-    });
-    return res.json();
+export const saveDraftWithConflict = async (
+  id: number,
+  content: string,
+  lastUpdated: string,
+  override: boolean,
+  userId: string): Promise<any> => {
+  const res = await fetch(`${API_BASE}/${id}`, {
+    method: "put",
+    headers: { "Content-Type": "application/Json" },
+    body: JSON.stringify({ content, lastUpdated, override, userId }),
+  });
+  if (!res.ok) {
+    // נזרוק את ה-json כדי שה-catch ב-React יתפוס את זה
+    throw await res.json();
+  }
+  return res.json();
 };
 //Deleting a draft
 export const deleteDraft = async (id: number): Promise<string> => {
-    const res = await fetch (`${API_BASE}/${id}`, {
-        method: "delete",
-    });
-    if(!res.ok){
-        throw await res.json();
-    }
-    return "successfully deleted draft";
+  const res = await fetch(`${API_BASE}/${id}`, {
+    method: "delete",
+  });
+  if (!res.ok) {
+    throw await res.json();
+  }
+  return "successfully deleted draft";
 };
 //Restoring a draft from a version
 export const restoreDraftFromVersion = async (draftId: number, versionId: number): Promise<Draft> => {
-    const res = await fetch(`${API_BASE}/${draftId}/restore/${versionId}`, {
-        method: "POST"
-    });
-    if (!res.ok) throw await res.json();
-    return res.json();
+  const res = await fetch(`${API_BASE}/${draftId}/restore/${versionId}`, {
+    method: "POST"
+  });
+  if (!res.ok) throw await res.json();
+  return res.json();
 }
 // export const getMyId = async (): Promise<{ userId: string, email: string }> => {
 //    const res = await fetch(`${API_BASE}/me`, {
@@ -188,12 +196,12 @@ export const restoreDraftFromVersion = async (draftId: number, versionId: number
 
 export const getMyVersions = async (): Promise<any[]> => {
   const token = localStorage.getItem("jwtToken");
-    const res = await fetch(`${API_BASE}/recycle-bin/all`, {
-    headers: {      
+  const res = await fetch(`${API_BASE}/recycle-bin/all`, {
+    headers: {
       "Authorization": `Bearer ${token}`,
     },
   });
-   if (!res.ok) throw await res.json();
+  if (!res.ok) throw await res.json();
   return res.json();
 };
 
@@ -210,6 +218,6 @@ export const restoreVersionAsNewDraft = async (versionId: number): Promise<any> 
   if (!res.ok) throw await res.json();
   return res.json();
 }
-;
+  ;
 
 //for commit

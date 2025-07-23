@@ -28,29 +28,86 @@ const CohortUpdateForm = ({
 
   const [name, setName] = useState(cohort.name);
   const [startDate, setStartDate] = useState(formatDate(cohort.startDate));
+  const [touched, setTouched] = useState({ name: false, startDate: false });
+  const [errors, setErrors] = useState<{ name?: string; startDate?: string }>({});
+
+  // Validation logic
+  const validate = (field: 'name' | 'startDate', value: string) => {
+    if (field === 'name') {
+      if (!value.trim()) return 'Name is required.';
+      if (!/^[a-zA-Z0-9 ]+$/.test(value)) return 'Name must contain only letters, numbers, and spaces.';
+      return '';
+    }
+    if (field === 'startDate') {
+      if (!value) return 'Start date is required.';
+      // Check for valid date (YYYY-MM-DD)
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'Invalid date format.';
+      const d = new Date(value);
+      if (isNaN(d.getTime())) return 'Invalid date.';
+      return '';
+    }
+    return '';
+  };
+
+  // On blur handlers
+  const handleBlur = (field: 'name' | 'startDate') => {
+    setTouched(t => ({ ...t, [field]: true }));
+    setErrors(e => ({ ...e, [field]: validate(field, field === 'name' ? name : startDate) }));
+  };
+
+  // On change handlers (do not validate on change, just update value)
+  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setName(e.target.value);
+  };
+  const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setStartDate(e.target.value);
+  };
+
+  // Disable Save if any errors or required fields missing
+  const isSaveDisabled =
+    !!validate('name', name) || !!validate('startDate', startDate);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave({ ...cohort, name, startDate: new Date(startDate) }); // Convert string to Date
+    // Validate all fields on submit (in case user never blurred)
+    const nameError = validate('name', name);
+    const startDateError = validate('startDate', startDate);
+    setTouched({ name: true, startDate: true });
+    setErrors({ name: nameError, startDate: startDateError });
+    if (nameError || startDateError) return;
+    onSave({ ...cohort, name, startDate: new Date(startDate) });
   };
 
   return (
     <form onSubmit={handleSubmit} className='bg-background' style={{ marginTop: 20, padding: 16, borderRadius: 8 }} >
       <div style={{ marginBottom: 12 }}>
         <label style={{ marginRight: 8 }}>Name:</label>
-        <input value={name} onChange={e => setName(e.target.value)} required style={{color:'black'}}/>
+        <input
+          value={name}
+          onChange={handleNameChange}
+          onBlur={() => handleBlur('name')}
+          required
+          style={{color:'black'}}
+        />
+        {touched.name && errors.name && (
+          <div style={{ color: 'red', marginTop: 4 }}>{errors.name}</div>
+        )}
       </div>
       <div style={{ marginBottom: 12 }}>
         <label style={{ marginRight: 8 }}>Start Date:</label>
         <input
           type="date"
           value={startDate}
-          onChange={e => setStartDate(e.target.value)}
+          onChange={handleStartDateChange}
+          onBlur={() => handleBlur('startDate')}
           required
           style={{color:'black'}}
         />
+        {touched.startDate && errors.startDate && (
+          <div style={{ color: 'red', marginTop: 4 }}>{errors.startDate}</div>
+        )}
       </div>
-      <button type="submit" className='bg-primary' style={{ marginRight: 8, color: 'white', border: 'none', padding: '6px 16px', borderRadius: 4 }}>Save</button>
+      <button type="submit" className='bg-primary' style={{ marginRight: 8, color: 'white', border: 'none', padding: '6px 16px', borderRadius: 4 }} disabled={isSaveDisabled}>Save</button>
       <button type="button" onClick={onCancel} style={{ background: '#ccc', border: 'none', padding: '6px 16px', borderRadius: 4 }}>Cancel</button>
     </form>
   );
