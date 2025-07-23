@@ -118,6 +118,7 @@ export default function AppRoutes() {
         <Route path="/add-link-or-document" element={<AddLinkOrDocumentPage />} />
         <Route path='/stakeholders-directory' element={<ProfilesPage />} />
         <Route path='/create-profile' element={<MainFormCeateProfile />} />
+        <Route path='/update-profile' element={<MainFormCeateProfile />} />
         <Route path="/donation-page" element={<DonationPage />} />
         <Route path="/google-calendar" element={<LoginToCalenderPage />} />
         <Route path='add-event' element={<AddGoogleEventForm />} />

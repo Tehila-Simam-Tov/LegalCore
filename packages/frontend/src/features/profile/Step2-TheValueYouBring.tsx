@@ -1,4 +1,3 @@
-
 import React from "react"
 import { Input } from "../../components/UI/Input/input"
 import { useForm, useFieldArray } from "react-hook-form"
@@ -14,6 +13,7 @@ type FormValues = {
   keywords: { value: string }[]
   currentChallenge: string
 }
+
 const schema = yup.object({
   role_description: yup.string().required("Role description is required"),
   countryRegion: yup.string().required("Country / region is required"),
@@ -79,7 +79,6 @@ const Step2_TheValueYouBring: React.FC<Step2Props> = ({
     },
   })
 
-  // עדכון הטופס כשהנתונים משתנים (למשל אחרי רענון)
   React.useEffect(() => {
     reset({
       role_description: initialData.role_description ?? "",
@@ -129,14 +128,13 @@ const Step2_TheValueYouBring: React.FC<Step2Props> = ({
       </h2>
 
       {/* Role Description */}
-      <div className="flex flex-col space-y-1">
-        <label htmlFor="roleDescription" className="font-medium text-lg text-foreground">
+      <div className="flex flex-col space-y-1 text-left">
+        <label htmlFor="roleDescription" className="font-medium text-lg text-foreground text-left">
           Role Description <span className="text-red-600">*</span>
         </label>
         <Input
           {...register("role_description", {
             onChange: (e) => {
-              // שמירה מיידית בכל שינוי
               const currentData = {
                 role_description: e.target.value,
                 countryRegion: initialData.countryRegion || "",
@@ -150,7 +148,7 @@ const Step2_TheValueYouBring: React.FC<Step2Props> = ({
           type="text"
           id="roleDescription"
           placeholder="Enter your role description"
-          className="bg-input border border-border focus:ring-ring focus:border-primary"
+          className="bg-input border border-border focus:ring-ring focus:border-primary text-white text-left"
         />
         {errors.role_description && (
           <p className="text-red-500 text-sm mt-1">{errors.role_description.message}</p>
@@ -158,14 +156,13 @@ const Step2_TheValueYouBring: React.FC<Step2Props> = ({
       </div>
 
       {/* Country / Region */}
-      <div className="flex flex-col space-y-1">
-        <label htmlFor="countryRegion" className="font-medium text-lg text-foreground">
+      <div className="flex flex-col space-y-1 text-left">
+        <label htmlFor="countryRegion" className="font-medium text-lg text-foreground text-left">
           Country / Region <span className="text-red-600">*</span>
         </label>
         <Input
           {...register("countryRegion", {
             onChange: (e) => {
-              // שמירה מיידית בכל שינוי
               const currentData = {
                 role_description: initialData.role_description || "",
                 countryRegion: e.target.value,
@@ -179,7 +176,7 @@ const Step2_TheValueYouBring: React.FC<Step2Props> = ({
           type="text"
           id="countryRegion"
           placeholder="Enter your country or region"
-          className="bg-input border border-border focus:ring-ring focus:border-primary"
+          className="bg-input border border-border focus:ring-ring focus:border-primary text-white text-left"
         />
         {errors.countryRegion && (
           <p className="text-red-600 text-sm mt-1">{errors.countryRegion.message}</p>
@@ -187,8 +184,8 @@ const Step2_TheValueYouBring: React.FC<Step2Props> = ({
       </div>
 
       {/* Value Sentence */}
-      <div className="flex flex-col space-y-1">
-        <label htmlFor="valueSentence" className="font-medium text-lg text-foreground">
+      <div className="flex flex-col space-y-1 text-left">
+        <label htmlFor="valueSentence" className="font-medium text-lg text-foreground text-left">
           Value Sentence <span className="text-red-600">*</span>
         </label>
         <Input
@@ -196,7 +193,7 @@ const Step2_TheValueYouBring: React.FC<Step2Props> = ({
           type="text"
           id="valueSentence"
           placeholder="Enter your value sentence"
-          className="bg-input border border-border focus:ring-ring focus:border-primary"
+          className="bg-input border border-border focus:ring-ring focus:border-primary text-white text-left"
         />
         {errors.valueSentence && (
           <p className="text-red-600 text-sm mt-1">{errors.valueSentence.message}</p>
@@ -204,8 +201,8 @@ const Step2_TheValueYouBring: React.FC<Step2Props> = ({
       </div>
 
       {/* Current Challenge */}
-      <div className="flex flex-col space-y-1">
-        <label htmlFor="currentChallenge" className="font-medium text-lg text-foreground">
+      <div className="flex flex-col space-y-1 text-left">
+        <label htmlFor="currentChallenge" className="font-medium text-lg text-foreground text-left">
           Current Challenge <span className="text-red-600">*</span>
         </label>
         <Input
@@ -213,7 +210,7 @@ const Step2_TheValueYouBring: React.FC<Step2Props> = ({
           type="text"
           id="currentChallenge"
           placeholder="Enter your current challenge"
-          className="bg-input border border-border focus:ring-ring focus:border-primary"
+          className="bg-input border border-border focus:ring-ring focus:border-primary text-white text-left"
         />
         {errors.currentChallenge && (
           <p className="text-red-600 text-sm mt-1">{errors.currentChallenge.message}</p>
@@ -221,8 +218,8 @@ const Step2_TheValueYouBring: React.FC<Step2Props> = ({
       </div>
 
       {/* Keywords */}
-      <div className="flex flex-col space-y-2">
-        <label className="font-medium text-lg text-foreground">
+      <div className="flex flex-col space-y-2 text-left">
+        <label className="font-medium text-lg text-foreground text-left">
           Keywords (max 3) <span className="text-red-600">*</span>
         </label>
 
@@ -232,7 +229,7 @@ const Step2_TheValueYouBring: React.FC<Step2Props> = ({
               {...register(`keywords.${index}.value` as const)}
               type="text"
               placeholder="Enter a keyword"
-              className="bg-input border border-border focus:ring-ring focus:border-primary"
+              className="bg-input border border-border focus:ring-ring focus:border-primary text-white text-left"
             />
             <Button
               type="button"

@@ -63,48 +63,53 @@ export const update = async (req: Request, res: Response) => {
   }
 };
 /**
+
  * ✅ Delete user profile
- * מחיקת פרופיל – גם עם טוקן או עם מפתח שירות
- *
- * HTTP Statuses:
- * 200 OK - ✅ נמחק בהצלחה
- * 400 Bad Request - ❌ שדות חסרים
- * 404 Not Found - ❌ המשתמש לא נמצא
- * 500 Internal Server Error - ❌ שגיאת שרת
  */
 export const remove = async (req: Request, res: Response) => {
   try {
     const userId = req.params.id;
 
-    // Check if userId is provided
-    // בדיקה אם נשלח userId
     if (!userId) {
-      return res.status(400).json({ success: false, message: "Missing userId" }); // 400
+      return res.status(400).json({ success: false, message: "Missing userId" });
     }
 
     const accessToken = req.headers.authorization?.split(' ')[1];
 
     try {
-      // Delete via token or admin
-      // מחיקה דרך משתמש רגיל או אדמין
       if (accessToken) {
+        // שלב 1: שליפת הפרופיל
+        const profile = await profileService.getProfileByIdService(userId, accessToken);
+
+        if (!profile) {
+          return res.status(404).json({ success: false, message: "Profile not found" });
+        }
+
+        // שלב 2: שליפת userId מהטוקן
+      // const accessToken = req.headers.authorization?.split(' ')[1];
+
+        // שלב 3: בדיקת התאמה
+        if (profile.userId !== accessToken) {
+          return res.status(403).json({ success: false, message: "Unauthorized to delete this profile" });
+        }
+
+        // שלב 4: מחיקה
         await profileService.deleteProfileUser(userId, accessToken);
       } else {
+        // Admin deletion
         await profileService.deleteProfileAdmin(userId);
       }
+
+      return res.status(200).json({ success: true });
     } catch (err: any) {
-      // User not found
-      // המשתמש לא נמצא
       if (err?.message?.toLowerCase().includes("not found")) {
-        return res.status(404).json({ success: false, message: "User not found" }); // 404
+        return res.status(404).json({ success: false, message: "User not found" });
       }
       throw err;
     }
-
-    return res.status(200).json({ success: true }); // 200 OK
   } catch (err) {
     console.error('❌ Error in remove:', err);
-    return res.status(500).json({ success: false, error: 'Failed to delete profile' }); // 500
+    return res.status(500).json({ success: false, error: 'Failed to delete profile' });
   }
 };
 

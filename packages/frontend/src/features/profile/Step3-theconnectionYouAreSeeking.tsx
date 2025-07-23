@@ -1,4 +1,3 @@
-
 import React from "react"
 import { useForm, Controller } from "react-hook-form"
 import { yupResolver } from "@hookform/resolvers/yup"
@@ -14,6 +13,7 @@ const connectionOptions = [
   "Collaboration",
   "Knowledge sharing",
 ]
+
 const engagementOptions = [
   "Virtual meetings",
   "In person meetings",
@@ -82,7 +82,6 @@ const Step3_TheConnectionYouAreSeeking: React.FC<{
     },
   })
 
-  // עדכון הטופס כשהנתונים משתנים (למשל אחרי רענון)
   React.useEffect(() => {
     reset({
       connectionTypes: initialData.connectionTypes ?? [],
@@ -105,7 +104,7 @@ const Step3_TheConnectionYouAreSeeking: React.FC<{
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="container bg-card text-card-foreground rounded-2xl shadow-xl p-8 space-y-6 animate-fade-in"
+      className="container bg-card text-card-foreground rounded-2xl shadow-xl p-8 space-y-6 animate-fade-in text-left"
       dir="rtl"
     >
       <h2 className="text-3xl font-oswald text-primary text-center font-bold">
@@ -114,7 +113,7 @@ const Step3_TheConnectionYouAreSeeking: React.FC<{
 
       {/* Connection Types */}
       <div>
-        <label className="text-pink-700 font-semibold block mb-2">
+        <label className="text-pink-600 font-semibold block mb-2">
           Connection Types <span className="text-red-600">*</span>
         </label>
         <Controller
@@ -153,7 +152,7 @@ const Step3_TheConnectionYouAreSeeking: React.FC<{
 
       {/* Engagement Types */}
       <div>
-        <label className="text-pink-700 font-semibold block mb-2">
+        <label className="text-pink-600 font-semibold block mb-2">
           Engagement Types <span className="text-red-600">*</span>
         </label>
         <Controller
@@ -193,54 +192,53 @@ const Step3_TheConnectionYouAreSeeking: React.FC<{
       {/* Contact Info */}
       <div className="space-y-3">
         <div>
-          <label htmlFor="phone" className="font-medium text-lg text-foreground">Phone</label>
-          <Input 
-            {...register("contactInfo.phone", {
-              onChange: (e) => {
-                // שמירה מיידית בכל שינוי
-                const currentData = {
-                  connectionTypes: initialData.connectionTypes || [],
-                  engagementTypes: initialData.engagementTypes || [],
-                  contactInfo: {
-                    phone: e.target.value,
-                    linkedInUrl: initialData.contactInfo?.linkedInUrl || "",
-                    websiteUrl: initialData.contactInfo?.websiteUrl || "",
-                    other: initialData.contactInfo?.other || "",
-                  },
-                  isVisible: initialData.isVisible || false,
-                }
-                handleDataChange(currentData)
-              }
-            })} 
-            placeholder="Enter phone number" 
+          <label htmlFor="phone" className="font-medium text-lg block">
+            Phone
+          </label>
+          <Input
+            {...register("contactInfo.phone")}
+            placeholder="Enter phone number"
+            className="bg-input border border-border focus:ring-ring focus:border-primary text-white"
           />
         </div>
 
         <div>
-          <label htmlFor="linkedInUrl" className="font-medium text-lg text-foreground">
+          <label htmlFor="linkedInUrl" className="font-medium text-lg block">
             LinkedIn URL
           </label>
-          <Input {...register("contactInfo.linkedInUrl")} placeholder="Enter LinkedIn profile URL" />
+          <Input
+            {...register("contactInfo.linkedInUrl")}
+            placeholder="Enter LinkedIn profile URL"
+            className="bg-input border border-border focus:ring-ring focus:border-primary text-white"
+          />
           {errors.contactInfo?.linkedInUrl && (
             <p className="text-red-500 text-sm">{errors.contactInfo.linkedInUrl.message}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="websiteUrl" className="font-medium text-lg text-foreground">
+          <label htmlFor="websiteUrl" className="font-medium text-lg block">
             Website URL
           </label>
-          <Input {...register("contactInfo.websiteUrl")} placeholder="Enter your website" />
+          <Input
+            {...register("contactInfo.websiteUrl")}
+            placeholder="Enter your website"
+            className="bg-input border border-border focus:ring-ring focus:border-primary text-white"
+          />
           {errors.contactInfo?.websiteUrl && (
             <p className="text-red-500 text-sm">{errors.contactInfo.websiteUrl.message}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="other" className="font-medium text-lg text-foreground">
+          <label htmlFor="other" className="font-medium text-lg block">
             Other Contact
           </label>
-          <Input {...register("contactInfo.other")} placeholder="Other contact method" />
+          <Input
+            {...register("contactInfo.other")}
+            placeholder="Other contact method"
+            className="bg-input border border-border focus:ring-ring focus:border-primary text-white"
+          />
         </div>
       </div>
 
@@ -252,30 +250,13 @@ const Step3_TheConnectionYouAreSeeking: React.FC<{
           {...register("isVisible")}
           className="relative w-12 h-6 rounded-full appearance-none bg-gray-300 cursor-pointer checked:bg-pink-600 transition-colors duration-300"
         />
-        <label htmlFor="isVisible" className="text-sky-800 font-semibold cursor-pointer">
+        <label htmlFor="isVisible" className="text-pink-600 font-semibold cursor-pointer">
           Display my profile publicly
         </label>
-
-        <style>{`
-          input[type="checkbox"].relative::before {
-            content: "";
-            position: absolute;
-            top: 0.15rem;
-            left: 0.15rem;
-            width: 1.5rem;
-            height: 1.5rem;
-            background: white;
-            border-radius: 9999px;
-            transition: transform 0.3s ease;
-          }
-          input[type="checkbox"].relative:checked::before {
-            transform: translateX(1.5rem);
-          }
-        `}</style>
       </div>
 
       {/* Navigation Buttons */}
-      <div className="flex flex-row-reverse justify-between pt-4">
+      <div className="flex justify-between pt-4">
         <Button type="button" variant="outline" onClick={prevStep} size="lg">
           ← Back
         </Button>
