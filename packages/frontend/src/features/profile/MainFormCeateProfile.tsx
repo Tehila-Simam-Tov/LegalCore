@@ -7,7 +7,6 @@ import ReviewAndSubmitStep from "./step4-ReviewAndSubmitStep"
 import { useAutoSave } from "../../hooks/useAutoSave"
 import { useNavigate } from "react-router-dom"
 
-
 type FormData = {
   step1: {
     name: string

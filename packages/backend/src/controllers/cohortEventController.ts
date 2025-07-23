@@ -12,6 +12,22 @@ export const cohortEventController = {
             res.status(500).json({ message: "Internal server error" });
         }
     },
+    getById: async (req: Request, res: Response) => {
+        try {
+            const id = req.params.id;
+            if (!id) {
+                return res.status(400).json({ message: "Missing id parameter" });
+            }
+            const event = await cohortEventService.getById(id);
+            if (!event) {
+                return res.status(404).json({ message: "Cohort event not found" });
+            }
+            res.status(200).json(event);
+        } catch (error) {
+            console.error('Error in cohortEventController.getById:', error);
+            res.status(500).json({ message: "Internal server error" });
+        }
+    },
     add: async (req: Request, res: Response) => {
         try {
             const cohortEvent = req.body;
@@ -39,22 +55,7 @@ export const cohortEventController = {
             console.error('Error in cohortController.update:', error);
             res.status(500).json({ message: "Internal server error" });
         }
-    },
-    getById: async (req: Request, res: Response) => {
-    try {
-        const id = req.params.id;
-        if (!id) {
-            return res.status(400).json({ message: "Missing id parameter" });
-        }
-        const event = await cohortEventService.getById(id);
-        if (!event) {
-            return res.status(404).json({ message: "Cohort event not found" });
-        }
-        res.status(200).json(event);
-    } catch (error) {
-        console.error('Error in cohortEventController.getById:', error);
-        res.status(500).json({ message: "Internal server error" });
     }
-}
+
 
 }

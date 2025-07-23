@@ -11,7 +11,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "../../components/UI/tooltip";
-
 export type Profile = {
   id: string;
   full_name: string;
