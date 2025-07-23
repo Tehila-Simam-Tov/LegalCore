@@ -14,7 +14,6 @@ type FormValues = {
   keywords: { value: string }[]
   currentChallenge: string
 }
-
 const schema = yup.object({
   role_description: yup.string().required("Role description is required"),
   countryRegion: yup.string().required("Country / region is required"),

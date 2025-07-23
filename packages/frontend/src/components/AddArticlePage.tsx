@@ -400,6 +400,7 @@ import {
 import { Input } from "../components/UI/Input/input";
 import { Button } from "../components/UI/Button/button";
 import { uploadContent } from "../services/uploadService"; // ודא שזה הנתיב הנכון
+import RichTextEditor from "./KnowledgeHub/RichTextEditor";
 
 const categoryOptions = [
   { id: 1, name: "Research Papers" },
@@ -641,12 +642,13 @@ export const AddArticlePage: React.FC = () => {
             <FormItem>
               <FormLabel>Content</FormLabel>
               <FormControl>
-                <textarea
+                {/* <textarea
                   rows={6}
                   className="w-full rounded-md bg-white/10 border border-input px-3 py-2 text-white placeholder:text-gray-300 resize-none"
                   placeholder="Enter full content"
                   {...field}
-                />
+                /> */}
+                <RichTextEditor></RichTextEditor>
               </FormControl>
             </FormItem>
           )}
