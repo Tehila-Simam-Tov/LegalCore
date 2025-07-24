@@ -124,10 +124,10 @@ const DynamicForm: React.FC<Props> = ({ fields, formType }) => {
       console.log("✅ Individual status:", response.status);
       
       navigate("/atj-treaty");
-    } catch (error: any) {
+    } catch (e: any) {
       console.error("Error submitting individual form:", error);
       alert("Error signing the treaty"); // אלרט שגיאה פשוט
-      const errorMessage = error.response?.data?.message || "Error signing the treaty. Please try again later.";
+      const errorMessage = e.response?.data?.message || "Error signing the treaty. Please try again later.";
       toast.error(errorMessage);
     } finally {
       setIsSubmitting(false);

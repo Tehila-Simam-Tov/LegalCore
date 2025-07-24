@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
 import { getAllContent, deleteContent, getAllCategories, ContentCategory } from '../services/contentServise';
 import { ContentItem } from '@base-project/shared/src/models/Content';
 import { Button } from '../components/UI/Button/button';
@@ -271,7 +270,7 @@ export const KnowledgeHubPage: React.FC = () => {
 
                             {item.categoryid && (
                                 <span style={{ width: 'fit-content' }} className="bg-primary/20 text-primary px-2 py-1 rounded-md text-xs">
-                                    {categories.find(cat => cat.id == item.categoryid)?.name}
+                                    {categories.find(cat => cat.id === item.categoryid)?.name}
                                 </span>
                             )}
 

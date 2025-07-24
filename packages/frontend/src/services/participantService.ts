@@ -1,5 +1,4 @@
-import { AcceleratorApplication,ApiResponse,ApplicationsResponse, PaginatedResponse, } from '@base-project/shared';
-import { apiClient as api } from './api';
+import { AcceleratorApplication,ApplicationsResponse } from '@base-project/shared';
 import apiClient  from './apiClient'
 import { User } from '@base-project/shared/src';
 

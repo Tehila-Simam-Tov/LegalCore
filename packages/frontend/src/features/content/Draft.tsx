@@ -1,10 +1,7 @@
-
-
 import React, { useEffect, useState, useRef } from "react";
 import * as draftApi from "../../services/draftApi";
 import { Editor } from "@tinymce/tinymce-react";
 import type { Editor as TinyMCEEditor } from "tinymce";
-import { Button } from "@mui/material";
 
 function Draft() {
   const [draft, setDraft] = useState<draftApi.Draft | null>(null);
@@ -45,7 +42,7 @@ function Draft() {
       );
     }, 30000);
     return () => clearInterval(interval);
-  }, [draft?.id, content]);
+  }, [draft?.id, content,draft]);
 
   useEffect(() => {
     const storedUserId = localStorage.getItem("userId");
@@ -407,7 +404,7 @@ function Draft() {
               className="absolute left-0 right-0 z-20 mt-2 bg-card rounded-lg shadow-lg border p-3"
               style={{ top: "100%" }}
             >
-              <h4 className="font-bold mb-2 text-primary text-sm"></h4>
+              {/* <h4 className="font-bold mb-2 text-primary text-sm"></h4> */}
               {userVersions.length === 0 && (
                 <div className="text-muted-foreground text-xs mb-2">No deleted/overwritten drafts</div>
               )}

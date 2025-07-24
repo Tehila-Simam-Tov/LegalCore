@@ -20,7 +20,6 @@ const AcceleratorOptions = () => {
     const [showUpdateModal, setShowUpdateModal] = useState(false);
     const [isCohortFormOpen, setIsCohortFormOpen] = useState(false);
     const [isParticipantsFormOpen, setIsParticipantsFormOpen] = useState(false);
-    const [createdCohort, setCreatedCohort] = useState<Cohort | null>(null);
     const [cohorts, setCohorts] = useState<Cohort[]>([]);
     const [cohortsLoading, setCohortsLoading] = useState(true);
     const [cohortsError, setCohortsError] = useState<string | null>(null);
@@ -143,11 +142,12 @@ const AcceleratorOptions = () => {
                 
             
 
-            {isCohortFormOpen && <CreateCohortForm onSuccess={setCreatedCohort} onClose={toggleCohortForm}  />} {/* show the form if isCohortFormOpen*/}
+            {isCohortFormOpen && <CreateCohortForm  onClose={toggleCohortForm}  />} {/* show the form if isCohortFormOpen*/}
 
             {isParticipantsFormOpen && <AddParticipantsForm onClose={toggleAddParticipantsForm} />} {/* show the form if isParticipantFormOpen*/}
 
        {/* Cohort Modal */}
+        
             {showUpdateModal && (
                 <div
                     style={{
@@ -163,6 +163,7 @@ const AcceleratorOptions = () => {
                         zIndex: 1000,
                     }}
                 >
+                    {cohortsLoading?(<p>loading...</p>):(
                     <CohortList
                         cohorts={cohorts}
                         loading={false}
@@ -183,6 +184,7 @@ const AcceleratorOptions = () => {
                      }
                  }}
              />
+             )}
          </div>
      )}
      </div>

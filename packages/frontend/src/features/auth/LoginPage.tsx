@@ -8,7 +8,7 @@ import { FaEye, FaEyeSlash } from 'react-icons/fa'; // וודאי שזו השו�
 
 
 function LoginPage() {
-  const [username, setUsername] = useState(''); // Not currently in use
+  // const [username, setUsername] = useState(''); // Not currently in use
   const [password, setPassword] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState<string | null>(null); // Success message
@@ -16,7 +16,7 @@ function LoginPage() {
   const [loading, setLoading] = useState(false); // Is loading
   const [blockedFor, setBlockedFor] = useState<number | null>(null); // Seconds until block ends
   const [blockedEmail, setBlockedEmail] = useState<string | null>(null); // Blocked email for timer display
-  const [attemptsLeft, setAttemptsLeft] = useState<number | null>(null); // Number of attempts left
+  // const [attemptsLeft, setAttemptsLeft] = useState<number | null>(null); // Number of attempts left
   const [showPassword, setShowPassword] = useState(false); // <--- הוספה זו: סטייט לשליטה בהצגת הסיסמה
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -27,7 +27,7 @@ function LoginPage() {
     setBlockedFor(null);
     setBlockedEmail(null);
     setError(null);
-    setAttemptsLeft(null);
+    // setAttemptsLeft(null);
   }, [email]);
 
   // Block timer updates only if blockedFor exists
@@ -44,7 +44,7 @@ function LoginPage() {
       setError(null);
       setBlockedFor(null);
       setBlockedEmail(null);
-      setAttemptsLeft(null);
+      // setAttemptsLeft(null);
     }
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
@@ -74,7 +74,7 @@ function LoginPage() {
     e.preventDefault();
     setMessage(null);
     setError(null);
-    setAttemptsLeft(null);
+    // setAttemptsLeft(null);
     // Don't reset blockedFor/blockedEmail here to show timer after a blocked attempt
 
     if (!email || !password) return;
@@ -115,16 +115,16 @@ function LoginPage() {
           else if (response.status >= 500) setError('Server error. Please try again later.');
           else setError(data.error || 'An unknown error occurred during login.');
         }
-        setAttemptsLeft(data.attemptsLeft ?? null);
+        // setAttemptsLeft(data.attemptsLeft ?? null);
       } else {
         // Successful login
         setMessage('Successfully logged in!');
-        setUsername('');
+        // setUsername('');
         setEmail('');
         setPassword('');
         setBlockedFor(null);
         setBlockedEmail(null);
-        setAttemptsLeft(null);
+        // setAttemptsLeft(null);
 
         // Save user data to localStorage
         localStorage.setItem('jwtToken', data.token);
