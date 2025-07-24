@@ -185,8 +185,20 @@ const AddGoogleEventForm = () => {
 
         {/* Show participant invitation form after event created */}
         {eventInfo && (
-          <div className="mt-10 border-t pt-6">
-            <h3 className="text-xl font-semibold text-primary mb-4">Invite Participants</h3>
+                            <div
+                    style={{
+                        position: 'fixed',
+                        top: 0,
+                        left: 0,
+                        width: '100vw',
+                        height: '100vh',
+                        background: 'rgba(0,0,0,0.4)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        zIndex: 1000,
+                    }}
+                >
             <AddParticipantsToEventForm
               cohortId={eventInfo.cohortId}
               eventId={eventInfo.eventId}

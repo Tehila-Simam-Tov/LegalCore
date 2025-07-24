@@ -40,7 +40,6 @@ import { AddContentTypeSelector } from '../components/AddContentTypeSelector';
 import Draft  from '../features/content/Draft';
 import { Toaster } from '../components/UI/toaster'; // **ודא שהנתיב נכון לאצלך!**
 import AddGoogleEventForm from '../features/event/AddGoogleEventForm';
-import LoginToCalenderPage from '../features/auth/LoginToCalenderPage';
 
 /*
 import ContributeFunding from "../pages/Contribute/ContributeFunding";
@@ -117,7 +116,6 @@ export default function AppRoutes() {
         <Route path='/create-profile' element={<MainFormCeateProfile />} />
         <Route path='/update-profile' element={<MainFormCeateProfile />} />
         <Route path="/donation-page" element={<DonationPage />} />
-        <Route path="/google-calendar" element={<LoginToCalenderPage />} />
         <Route path='add-event' element={<AddGoogleEventForm />} />
         <Route path='/meetings-calendar' element={<MyAccelarator />} />
         <Route path='/cancel-standing-order' element={<CancelStandingOrderPage />} />

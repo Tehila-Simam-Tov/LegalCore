@@ -7,4 +7,6 @@ eventRegistrationRouter.get("/getbyuserid/:userId", eventRegistrationController.
 eventRegistrationRouter.post("/add", eventRegistrationController.add);
 eventRegistrationRouter.delete("/delete/:id", eventRegistrationController.delete);
 eventRegistrationRouter.put("/update/:id", eventRegistrationController.update);
+eventRegistrationRouter.delete("/delete-by-event/:eventId", eventRegistrationController.deleteByEventId);
+
 export default eventRegistrationRouter;
