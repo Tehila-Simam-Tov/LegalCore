@@ -93,9 +93,9 @@ const Footer = () => {
               © 2025 JustLaw. All rights reserved.
             </p>
             <div className="flex space-x-6 text-muted-foreground">
-              <a href="#" className="hover:text-foreground transition-colors">Privacy Policy</a>
-              <a href="#" className="hover:text-foreground transition-colors">Terms of Service</a>
-              <a href="#" className="hover:text-foreground transition-colors">Cookie Policy</a>
+              <a href="" className="hover:text-foreground transition-colors">Privacy Policy</a>
+              <a href="" className="hover:text-foreground transition-colors">Terms of Service</a>
+              <a href="" className="hover:text-foreground transition-colors">Cookie Policy</a>
             </div>
           </div>
         </div>

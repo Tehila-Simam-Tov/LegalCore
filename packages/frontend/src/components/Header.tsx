@@ -443,14 +443,13 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "../components/UI/Button/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../components/UI/dropdown-menu";
-import { ChevronDown, Menu } from "lucide-react";
+import {  Menu } from "lucide-react";
 
 const Header = ({
   framed = true
 }: {
   framed?: boolean;
 }) => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [username, setUsername] = useState("Guest");
   const navigate = useNavigate();

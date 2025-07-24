@@ -15,7 +15,7 @@ import { Link } from "react-router-dom";
 import{Button} from "../components/UI/Button/button";
 import { fetchAllSignatories, type SignatoryData } from "../services/atjService";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 // לא היתה לי אפשרות לבצע קריאת שרת, אז השתמשתי במערך זמני 
 
 
@@ -29,14 +29,14 @@ import { useEffect, useState } from "react";
 //   return data;
 // };
 
-interface Signatory {
-    id: number;
-    name: string;
-    country: string;
-    type: string;
-    representative_name: string;
-    representative_title: string;
-}
+// interface Signatory {
+//     id: number;
+//     name: string;
+//     country: string;
+//     type: string;
+//     representative_name: string;
+//     representative_title: string;
+// }
 
 
 

@@ -81,98 +81,164 @@ console.log("Current User ID:", currentUserId);
     [loading, hasMore]
   );
 
-  const fetchProfiles = async (pageToLoad: number) => {
+  // const fetchProfiles = async (pageToLoad: number) => {
+  //   setLoading(true);
+  //   try {
+  //     const params = new URLSearchParams();
+  //     params.set("q", query);
+  //     if (country) params.set("country", country);
+  //     if (connectionTypes.length > 0) params.set("connection_types", connectionTypes.join(","));
+  //     if (engagementTypes.length > 0) params.set("engagement_types", engagementTypes.join(","));
+  //     if (sortBy) params.set("sort_by", sortBy);
+  //     params.set("page", pageToLoad.toString());
+  //     params.set("pageSize", pageSize.toString());
+
+  //     const res = await fetch(`/api/profile-search/search?${params.toString()}`);
+  //     const json = await res.json();
+
+  //     if (pageToLoad === 1) {
+  //       setProfiles(json.data.profiles);
+  //     } else {
+  //       setProfiles((prev) => [...prev, ...json.data.profiles]);
+  //     }
+
+  //     if (json.data.profiles.length < pageSize) {
+  //       setHasMore(false);
+  //     }
+
+  //     // Sort profiles like a phone book based on selected sort option
+  //     let sortedProfiles = [...json.data.profiles];
+      
+  //     console.log('=== SORT DEBUG ===');
+  //     console.log('Current sortBy value:', sortBy);
+  //     console.log('Type of sortBy:', typeof sortBy);
+      
+  //     if (sortBy === 'name') {
+  //       // Sort by name like a phone book (A-Z)
+  //       console.log('=== SORTING BY NAME ===');
+  //       console.log('Before sort - names:', sortedProfiles.map(p => p.full_name));
+  //       console.log('Before sort - roles:', sortedProfiles.map(p => p.role_description));
+  //       sortedProfiles.sort((a, b) => {
+  //         const nameA = a.full_name.toLowerCase();
+  //         const nameB = b.full_name.toLowerCase();
+  //         console.log(`Comparing names: "${nameA}" vs "${nameB}"`);
+  //         const result = nameA.localeCompare(nameB);
+  //         console.log(`Result: ${result}`);
+  //         return result;
+  //       });
+  //       console.log('After sort - names:', sortedProfiles.map(p => p.full_name));
+  //       console.log('After sort - roles:', sortedProfiles.map(p => p.role_description));
+  //     } else if (sortBy === 'country') {
+  //       // Sort by country like a phone book (A-Z)
+  //       sortedProfiles.sort((a, b) => {
+  //         const countryA = a.country_region.toLowerCase();
+  //         const countryB = b.country_region.toLowerCase();
+  //         return countryA.localeCompare(countryB);
+  //       });
+  //     } else if (sortBy === 'role') {
+  //       // Sort by role like a phone book (A-Z)
+  //       console.log('=== SORTING BY ROLE ===');
+  //       console.log('Before sort - roles:', sortedProfiles.map(p => p.role_description));
+  //       console.log('Before sort - names:', sortedProfiles.map(p => p.full_name));
+  //       sortedProfiles.sort((a, b) => {
+  //         const roleA = a.role_description.toLowerCase();
+  //         const roleB = b.role_description.toLowerCase();
+  //         console.log(`Comparing roles: "${roleA}" vs "${roleB}"`);
+  //         const result = roleA.localeCompare(roleB);
+  //         console.log(`Result: ${result}`);
+  //         return result;
+  //       });
+  //       console.log('After sort - roles:', sortedProfiles.map(p => p.role_description));
+  //       console.log('After sort - names:', sortedProfiles.map(p => p.full_name));
+  //     }
+
+  //     console.log('=== FINAL RESULT ===');
+  //     console.log('Sort option:', sortBy);
+  //     console.log('Profiles to set:', sortedProfiles.map(p => p.full_name));
+      
+  //     if (pageToLoad === 1) {
+  //       setProfiles(sortedProfiles);
+  //     } else {
+  //       setProfiles((prev) => [...prev, ...sortedProfiles]);
+  //     }
+  //   } catch (error) {
+  //     console.error("Error fetching profiles:", error);
+  //     if (pageToLoad === 1) setProfiles([]);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+  // useEffect(() => {
+  //   fetchProfiles(page);
+  //   window.scrollTo(0, 0);
+  // }, [page,fetchProfiles]);
+
+  const fetchProfiles = useCallback(async (pageToLoad: number) => {
     setLoading(true);
     try {
-      const params = new URLSearchParams();
-      params.set("q", query);
-      if (country) params.set("country", country);
-      if (connectionTypes.length > 0) params.set("connection_types", connectionTypes.join(","));
-      if (engagementTypes.length > 0) params.set("engagement_types", engagementTypes.join(","));
-      if (sortBy) params.set("sort_by", sortBy);
-      params.set("page", pageToLoad.toString());
-      params.set("pageSize", pageSize.toString());
+        const params = new URLSearchParams();
+        params.set("q", query);
+        if (country) params.set("country", country);
+        if (connectionTypes.length > 0) params.set("connection_types", connectionTypes.join(","));
+        if (engagementTypes.length > 0) params.set("engagement_types", engagementTypes.join(","));
+        if (sortBy) params.set("sort_by", sortBy);
+        params.set("page", pageToLoad.toString());
+        params.set("pageSize", pageSize.toString());
 
-      const res = await fetch(`/api/profile-search/search?${params.toString()}`);
-      const json = await res.json();
+        const res = await fetch(`/api/profile-search/search?${params.toString()}`);
+        const json = await res.json();
 
-      if (pageToLoad === 1) {
-        setProfiles(json.data.profiles);
-      } else {
-        setProfiles((prev) => [...prev, ...json.data.profiles]);
-      }
+        if (pageToLoad === 1) {
+            setProfiles(json.data.profiles);
+        } else {
+            setProfiles((prev) => [...prev, ...json.data.profiles]);
+        }
 
-      if (json.data.profiles.length < pageSize) {
-        setHasMore(false);
-      }
+        if (json.data.profiles.length < pageSize) {
+            setHasMore(false);
+        }
 
-      // Sort profiles like a phone book based on selected sort option
-      let sortedProfiles = [...json.data.profiles];
-      
-      console.log('=== SORT DEBUG ===');
-      console.log('Current sortBy value:', sortBy);
-      console.log('Type of sortBy:', typeof sortBy);
-      
-      if (sortBy === 'name') {
-        // Sort by name like a phone book (A-Z)
-        console.log('=== SORTING BY NAME ===');
-        console.log('Before sort - names:', sortedProfiles.map(p => p.full_name));
-        console.log('Before sort - roles:', sortedProfiles.map(p => p.role_description));
-        sortedProfiles.sort((a, b) => {
-          const nameA = a.full_name.toLowerCase();
-          const nameB = b.full_name.toLowerCase();
-          console.log(`Comparing names: "${nameA}" vs "${nameB}"`);
-          const result = nameA.localeCompare(nameB);
-          console.log(`Result: ${result}`);
-          return result;
-        });
-        console.log('After sort - names:', sortedProfiles.map(p => p.full_name));
-        console.log('After sort - roles:', sortedProfiles.map(p => p.role_description));
-      } else if (sortBy === 'country') {
-        // Sort by country like a phone book (A-Z)
-        sortedProfiles.sort((a, b) => {
-          const countryA = a.country_region.toLowerCase();
-          const countryB = b.country_region.toLowerCase();
-          return countryA.localeCompare(countryB);
-        });
-      } else if (sortBy === 'role') {
-        // Sort by role like a phone book (A-Z)
-        console.log('=== SORTING BY ROLE ===');
-        console.log('Before sort - roles:', sortedProfiles.map(p => p.role_description));
-        console.log('Before sort - names:', sortedProfiles.map(p => p.full_name));
-        sortedProfiles.sort((a, b) => {
-          const roleA = a.role_description.toLowerCase();
-          const roleB = b.role_description.toLowerCase();
-          console.log(`Comparing roles: "${roleA}" vs "${roleB}"`);
-          const result = roleA.localeCompare(roleB);
-          console.log(`Result: ${result}`);
-          return result;
-        });
-        console.log('After sort - roles:', sortedProfiles.map(p => p.role_description));
-        console.log('After sort - names:', sortedProfiles.map(p => p.full_name));
-      }
+        let sortedProfiles = [...json.data.profiles];
 
-      console.log('=== FINAL RESULT ===');
-      console.log('Sort option:', sortBy);
-      console.log('Profiles to set:', sortedProfiles.map(p => p.full_name));
-      
-      if (pageToLoad === 1) {
-        setProfiles(sortedProfiles);
-      } else {
-        setProfiles((prev) => [...prev, ...sortedProfiles]);
-      }
+        if (sortBy === 'name') {
+            sortedProfiles.sort((a, b) => {
+                const nameA = a.full_name.toLowerCase();
+                const nameB = b.full_name.toLowerCase();
+                return nameA.localeCompare(nameB);
+            });
+        } else if (sortBy === 'country') {
+            sortedProfiles.sort((a, b) => {
+                const countryA = a.country_region.toLowerCase();
+                const countryB = b.country_region.toLowerCase();
+                return countryA.localeCompare(countryB);
+            });
+        } else if (sortBy === 'role') {
+            sortedProfiles.sort((a, b) => {
+                const roleA = a.role_description.toLowerCase();
+                const roleB = b.role_description.toLowerCase();
+                return roleA.localeCompare(roleB);
+            });
+        }
+
+        if (pageToLoad === 1) {
+            setProfiles(sortedProfiles);
+        } else {
+            setProfiles((prev) => [...prev, ...sortedProfiles]);
+        }
     } catch (error) {
-      console.error("Error fetching profiles:", error);
-      if (pageToLoad === 1) setProfiles([]);
+        console.error("Error fetching profiles:", error);
+        if (pageToLoad === 1) setProfiles([]);
     } finally {
-      setLoading(false);
+        setLoading(false);
     }
-  };
+}, [query, country, connectionTypes, engagementTypes, sortBy, pageSize]);
 
-  useEffect(() => {
+useEffect(() => {
     fetchProfiles(page);
     window.scrollTo(0, 0);
-  }, [page]);
+}, [page, fetchProfiles]);
+
 
   const handleDelete = async (id: string) => {
     const confirmDelete = window.confirm("Are you sure you want to delete this profile?");
@@ -326,8 +392,8 @@ console.log("Current User ID:", currentUserId);
       {/* Profile Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-4 lg:grid-cols-6 gap-6 w-full max-w-7xl">
         {profiles.map((p, i) => (
-          console.log("Rendering profile:", p),
-          console.log("Rendering profile:", p.user_id),
+          // console.log("Rendering profile:", p),
+          // console.log("Rendering profile:", p.user_id),
           <div
             key={`${p.id}-${i}`}
             ref={i === profiles.length - 1 ? lastProfileRef : null}

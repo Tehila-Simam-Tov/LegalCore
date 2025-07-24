@@ -363,7 +363,6 @@
 
 // export default MeetingComponent;
 
-import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { Button } from '../tempSH/button';
 import { useEvents, Meeting } from '../contexts/EventContext';
@@ -394,7 +393,7 @@ function MeetingComponent() {
   };
 
   const checkEndMeetingTime = () => {
-    if (!currentMeeting || !allEvents || allEvents.length === 0 || currentIndex == allEvents.length) {
+    if (!currentMeeting || !allEvents || allEvents.length === 0 || currentIndex === allEvents.length) {
       setCurrentMeeting(null); // No more meetings
       return; // No current meeting to check
     }

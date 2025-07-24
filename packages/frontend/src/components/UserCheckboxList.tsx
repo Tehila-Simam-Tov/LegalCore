@@ -27,6 +27,8 @@ export const UserCheckboxList: React.FC<Props> = ({ users, cohortId, value = [],
     <>
       <label>*Select Participants:</label>
       <div className='userCheckboxList'>
+        {loadingApplications&&<p>loading...</p>}
+        {errorApplications&&<p>error: {errorApplications}</p>}
         {users && applications && users.map(user => (
           <div key={user.id} className='userCheckbox'>
             <label>

@@ -1,6 +1,4 @@
-
-import React, { useEffect, useState } from 'react';
-import { Button } from '../tempSH/button';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { Meeting, useEvents } from '../contexts/EventContext';
@@ -38,48 +36,93 @@ const Accelerator = () => {
     
     const [generalAccessToken, setGeneralAccessToken] = useState(localStorage.getItem('googleCalendarAccessToken'));
 
-    const getNextMeetings = () => {
-        axios.post('http://localhost:3001/api/zoom/All', {}, {
-            headers: { Authorization: `Bearer ${token}` }
-        })
-            .then((response) => {
-                const events: Meeting[] = response.data.data;
+    // const getNextMeetings = () => {
+    //     axios.post('http://localhost:3001/api/zoom/All', {}, {
+    //         headers: { Authorization: `Bearer ${token}` }
+    //     })
+    //         .then((response) => {
+    //             const events: Meeting[] = response.data.data;
 
-                // סינון רק אירועים שעוד לא התחילו
-                const upcomingEvents = events.filter(e => isEventUpcoming(e.start_time));
+    //             // סינון רק אירועים שעוד לא התחילו
+    //             const upcomingEvents = events.filter(e => isEventUpcoming(e.start_time));
 
-                setAllEvents(upcomingEvents);
-                if (upcomingEvents.length > 0) {
-                    setCurrentIndex(0);
-                    setCurrentMeeting(upcomingEvents[0]);
-                }
-            })
-            .catch((error) => {
-                logErrorToServer('trying connect to server', 'ERROR', error.message, 'error fetching the meeting');
-            });
-    };
+    //             setAllEvents(upcomingEvents);
+    //             if (upcomingEvents.length > 0) {
+    //                 setCurrentIndex(0);
+    //                 setCurrentMeeting(upcomingEvents[0]);
+    //             }
+    //         })
+    //         .catch((error) => {
+    //             logErrorToServer('trying connect to server', 'ERROR', error.message, 'error fetching the meeting');
+    //         });
+    // };
 
-    const checkEndMeetingTime = () => {
-        if (!currentMeeting || !allEvents || allEvents.length === 0) {
-            setCurrentMeeting(null);
-             // No more meetings
-            return; // No current meeting to check
+const getNextMeetings = useCallback(() => {
+    axios.post('http://localhost:3001/api/zoom/All', {}, {
+        headers: { Authorization: `Bearer ${token}` }
+    })
+    .then((response) => {
+        const events: Meeting[] = response.data.data;
+
+        // סינון רק אירועים שעוד לא התחילו
+        const upcomingEvents = events.filter(e => isEventUpcoming(e.start_time));
+
+        setAllEvents(upcomingEvents);
+        if (upcomingEvents.length > 0) {
+            setCurrentIndex(0);
+            setCurrentMeeting(upcomingEvents[0]);
         }
-        const now = new Date();
-        const endTime = new Date(currentMeeting?.end_time);
-        if (endTime < now) {
-            setCurrentIndex((prevIndex) => {
-                const nextIndex = prevIndex + 1;
-                if (nextIndex < allEvents.length) {
-                    setCurrentMeeting(allEvents[nextIndex]);
-                    return nextIndex;
-                }
-                setCurrentMeeting(null); // No more meetings
-                return prevIndex; // לא מעדכן אם אין עוד פגישות
+    })
+    .catch((error) => {
+        logErrorToServer('trying connect to server', 'ERROR', error.message, 'error fetching the meeting');
+    });
+}, [token,setAllEvents]);
 
-            });
-        };
+
+    // const checkEndMeetingTime = () => {
+    //     if (!currentMeeting || !allEvents || allEvents.length == 0) {
+    //         setCurrentMeeting(null);
+    //          // No more meetings
+    //         return; // No current meeting to check
+    //     }
+    //     const now = new Date();
+    //     const endTime = new Date(currentMeeting?.end_time);
+    //     if (endTime < now) {
+    //         setCurrentIndex((prevIndex) => {
+    //             const nextIndex = prevIndex + 1;
+    //             if (nextIndex < allEvents.length) {
+    //                 setCurrentMeeting(allEvents[nextIndex]);
+    //                 return nextIndex;
+    //             }
+    //             setCurrentMeeting(null); // No more meetings
+    //             return prevIndex; // לא מעדכן אם אין עוד פגישות
+
+    //         });
+    //     };
+    // }
+
+    const checkEndMeetingTime = useCallback(() => {
+    if (!currentMeeting || !allEvents || allEvents.length === 0) {
+        setCurrentMeeting(null);
+        return; // No current meeting to check
     }
+    
+    const now = new Date();
+    const endTime = new Date(currentMeeting.end_time);
+    
+    if (endTime < now) {
+        setCurrentIndex((prevIndex) => {
+            const nextIndex = prevIndex + 1;
+            if (nextIndex < allEvents.length) {
+                setCurrentMeeting(allEvents[nextIndex]);
+                return nextIndex;
+            }
+            setCurrentMeeting(null); // No more meetings
+            return prevIndex; // לא מעדכן אם אין עוד פגישות
+        });
+    }
+}, [currentMeeting, allEvents]);
+
     useEffect(() => {
 
         const interval = setInterval(() => {
@@ -88,7 +131,7 @@ const Accelerator = () => {
         }
             , 60000);
         return () => clearInterval(interval);
-    }, [currentMeeting]); // ← הופך את הקוד לדינמי ומעודכן
+    }, [currentMeeting,checkEndMeetingTime,getNextMeetings]); // ← הופך את הקוד לדינמי ומעודכן
     
     useEffect(() => {
     const token = localStorage.getItem('googleCalendarAccessToken');
@@ -106,7 +149,7 @@ const Accelerator = () => {
         window.scrollTo(0, 0);
 
         getNextMeetings(); 
-    }, []);
+    }, [getNextMeetings]);
     return (
         <>
         {generalAccessToken==null && 

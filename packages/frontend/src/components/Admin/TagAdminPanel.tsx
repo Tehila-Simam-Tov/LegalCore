@@ -15,9 +15,9 @@ const searchBtn = "inline-flex items-center justify-center gap-2 rounded-lg px-5
 const bulkBox = "bg-background border border-border rounded-xl p-4 mt-4 shadow-sm";
 const divider = "h-px bg-border my-6";
 
-interface TagStats {
-  [tag: string]: number;
-}
+// interface TagStats {
+//   [tag: string]: number;
+// }
 
 interface TagData {
   tag: string;
@@ -26,7 +26,7 @@ interface TagData {
 
 const TagAdminPanel: React.FC = () => {
   const [tags, setTags] = useState<TagData[]>([]);
-  const [stats, setStats] = useState<TagStats>({});
+  // const [stats, setStats] = useState<TagStats>({});
   const [mergeFrom, setMergeFrom] = useState("");
   const [mergeTo, setMergeTo] = useState("");
   const [similarTags, setSimilarTags] = useState<string[]>([]);
@@ -59,10 +59,11 @@ const TagAdminPanel: React.FC = () => {
   const fetchStats = async () => {
     try {
       const res = await apiClient.get("/api/content-auth/tags/stats");
-      setStats(res.data.stats || {});
+      console.log(res)
+      // setStats(res.data.stats || {});
     } catch (err: any) {
       console.error("Error fetching stats:", err);
-      setStats({});
+      // setStats({});
     }
   };
 

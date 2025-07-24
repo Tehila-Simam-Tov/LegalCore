@@ -1,7 +1,7 @@
 // src/hooks/useUpdateGoogleEvent.ts
 
 import { useEffect, useState } from 'react';
-import { googleCalendarService, GoogleCalendarFormData } from '../services/googleCalendarService';
+import { googleCalendarService } from '../services/googleCalendarService';
 import { cohortEventApi } from '../services/cohortEventApi';
 import { CohortEvent } from '@base-project/shared/dist/models';
 

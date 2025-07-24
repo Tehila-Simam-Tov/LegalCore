@@ -18,7 +18,7 @@ export const AddParticipantsToEventForm: React.FC<Props> = ({ cohortId, eventId,
   const { data: participants, loading, error } = useApplicationsDetailsByCohort(cohortId);
   const { addParticipants: addToDb, isLoading, error: dbError, data: doneDb } = useAddParticipantsToEvent(eventId);
   const { addParticipants: addToGoogle, loading: gLoading, error: gError, done: doneGoogle } = useAddGoogleParticipants(googleEventId);
-  const { register, handleSubmit, watch, reset, setValue } = useForm<FormValues>({
+  const {  handleSubmit, watch, reset, setValue } = useForm<FormValues>({
     defaultValues: { userIds: [], eventId },
   });
 
