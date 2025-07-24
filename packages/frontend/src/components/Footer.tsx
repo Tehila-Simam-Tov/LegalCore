@@ -57,7 +57,9 @@ const Footer = () => {
                 <li><Link to="/accelerator" className="hover:text-foreground transition-colors">Global Accelerator</Link></li>
                 <li><Link to="/knowledge-hub" className="hover:text-foreground transition-colors">Knowledge Hub</Link></li>
                 <li><Link to="/coming-soon" className="hover:text-foreground transition-colors">Stakeholders Directory</Link></li>
-                <li><Link to="/coming-soon" className="hover:text-foreground transition-colors">Apply Now</Link></li>
+                {/* <li><Link to="/coming-soon" className="hover:text-foreground transition-colors">Apply Now</Link></li> */}
+                <li><Link to="/cancel-standing-order" className="hover:text-foreground transition-colors">Canceling a standing order</Link></li>
+
               </ul>
             </div>
           )}

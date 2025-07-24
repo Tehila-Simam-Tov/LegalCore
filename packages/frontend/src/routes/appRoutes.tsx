@@ -65,6 +65,9 @@ import Accelerator from '../components/Accelerator';
 import DonorDashboard from '../components/DonorDashboard';
 import DonationPage from '../pages/donatiomPage';
 import { MyAccelarator } from '../components/myAccelarator';
+
+import CancelStandingOrderPage from '../pages/CancelStandingOrderPage';
+
 // import DonationPage from '../pages/';
 
 // כאן אמור להיות המשתמש מהקונטקסט/סטייט, כרגע דוגמה:
@@ -123,6 +126,8 @@ export default function AppRoutes() {
         <Route path="/google-calendar" element={<LoginToCalenderPage />} />
         <Route path='add-event' element={<AddGoogleEventForm />} />
         <Route path='/meetings-calendar' element={<MyAccelarator />} />
+        <Route path='/cancel-standing-order' element={<CancelStandingOrderPage />} />
+
 
       </Routes>
       <Footer />
