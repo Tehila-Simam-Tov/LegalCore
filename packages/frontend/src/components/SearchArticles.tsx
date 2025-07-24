@@ -17,7 +17,7 @@ const SearchArticles: React.FC<SearchProps> = ({ onSearchResults, onClearSearch 
             await axios.post(process.env.REACT_APP_API_URL + '/searchArticle/index');
 
             // Perform the search for articles using the query
-            const response = await axios.get('http://localhost:7700/indexes/articles/search', {
+            const response = await axios.get('https://meilisearchservice.onrender.com/indexes/articles/search', {
 
                 params: {
                     q: query,// The search query parameter
@@ -31,20 +31,18 @@ const SearchArticles: React.FC<SearchProps> = ({ onSearchResults, onClearSearch 
     };
 
     return (
-        <div className="mb-4 w-3/4 mx-auto flex items-center">
+        <div className="mb-4 mt-4 w-3/4 mx-auto flex items-center justify-start">
             <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search articles.."
-                className="border border-pink-500 p-2 rounded bg-background text-white w-1/5 ml-auto mr-2"
-
+                className="border border-pink-500 p-2 rounded bg-background text-white w-[40%]  mr-2"
 
             />
             <button onClick={handleSearch} className="ml-2 p-2 bg-primary text-white rounded">
                 Search
             </button>
-
 
             <button onClick={onClearSearch} className="ml-2 p-2 bg-primary text-white rounded">
                 Clear Search
@@ -54,4 +52,3 @@ const SearchArticles: React.FC<SearchProps> = ({ onSearchResults, onClearSearch 
     );
 };
 export default SearchArticles; // Export the component for use in other parts of the application
-

@@ -63,7 +63,7 @@ const DynamicFormPage: React.FC<DynamicFormPageProps> = (props) => {
   // const { type } = useParams<{ type: string }>();
   const [formDef, setFormDef] = useState<any>(null);
   useEffect(() => {
-    fetch("/api/forms")
+    fetch("http://localhost:3001/api/forms")
       .then((res) => res.json())
       .then((forms) => {
         const found = forms.find((f: any) => f.id === type);
