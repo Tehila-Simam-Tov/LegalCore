@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Calendar from "./calendar/MeetingsInCalendar";
 import EventModal from "./EventModal";
 import { EventRegistration } from "@base-project/shared/src/models/EventRegistration";
@@ -67,27 +67,47 @@ export const MyAccelarator = () => {
         }
     }
 
-    const fetchMeetings = async () => {
-        try {
-            const registrations = await fetchRegistrations();
-            if (registrations) {
-                const promises = registrations.map(async (event: EventRegistration) => {
-                    const eventId = event.eventId;
-                    // if (events) {
-                    const response = await axios.get(`http://localhost:3001/api/cohortevent/getbyid/${eventId}`);
-                    return response.data;
-                    // }
-                });
-                //         setData(data => [...(data || []), ...results.filter(d => d != null)]);
-                const results = await Promise.all(promises);
-                // setEvents(data => [...(data || []), ...results.filter(d => d != null)]);
-                setEvents(results.filter(d => d != null));
-            }
+    // const fetchMeetings = async () => {
+    //     try {
+    //         const registrations = await fetchRegistrations();
+    //         if (registrations) {
+    //             const promises = registrations.map(async (event: EventRegistration) => {
+    //                 const eventId = event.eventId;
+    //                 // if (events) {
+    //                 const response = await axios.get(`http://localhost:3001/api/cohortevent/getbyid/${eventId}`);
+    //                 return response.data;
+    //                 // }
+    //             });
+    //             //         setData(data => [...(data || []), ...results.filter(d => d != null)]);
+    //             const results = await Promise.all(promises);
+    //             // setEvents(data => [...(data || []), ...results.filter(d => d != null)]);
+    //             setEvents(results.filter(d => d != null));
+    //         }
+    //     } catch (error) {
+    //         setError('Failed to fetch the events. Please try again later.');
+    //         console.log("Error:" + error);
+    //     }
+    // }
+
+    const fetchMeetings = useCallback(async () => {
+    try {
+        const registrations = await fetchRegistrations();
+        if (registrations) {
+            const promises = registrations.map(async (event: EventRegistration) => {
+                const eventId = event.eventId;
+                const response = await axios.get(`http://localhost:3001/api/cohortevent/getbyid/${eventId}`);
+                return response.data;
+            });
+            const results = await Promise.all(promises);
+            setEvents(results.filter(d => d != null));
+        }
         } catch (error) {
             setError('Failed to fetch the events. Please try again later.');
             console.log("Error:" + error);
         }
-    }
+    }, []);
+
+
     useEffect(() => {
         // const userId = localStorage.getItem('userId');
         // if (!userId) {

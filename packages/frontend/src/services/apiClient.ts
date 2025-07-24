@@ -1,5 +1,4 @@
-
-import axios, { AxiosHeaders, AxiosRequestConfig }  from 'axios';
+import axios from 'axios';
 
 const API_URL = process.env.REACT_APP_API_URL;
 
@@ -36,34 +35,6 @@ apiClient.interceptors.request.use(
     },
     (error) => Promise.reject(error)
 );
-
-
-// apiClient.interceptors.request.use(
-//     (config) => {
-//         // אתחול headers אם לא קיים
-//         config.headers = config.headers || new AxiosHeaders();
-
-//         const token = localStorage.getItem('jwtToken');
-//         if (token) {
-//             config.headers.set('Authorization', `Bearer ${token}`);
-//         }
-
-//         // הוספת הרשאת admin לפי user ב-localStorage
-//         const userStr = localStorage.getItem('user');
-//         if (userStr) {
-//             try {
-//                 const userObj = JSON.parse(userStr);
-//                 if (userObj.role === 'admin' || userObj.role === 'Admin') {
-//                     config.headers.set('x-user-role', userObj.role);
-//                 }
-//             } catch (error) {
-//                 console.error("Error parsing user data:", error);
-//             }
-//         }
-//         return config;
-//     },
-//     (error) => Promise.reject(error)
-// );
 
 
 // Interceptor - טיפול ב־401 + ניתוב לדף התחברות
