@@ -538,6 +538,7 @@ const Header = ({
                 <Link to='/justicetech-map'><Button variant="ghost" className="text-foreground transition-colors">JusticeTech Global Map</Button></Link>
                 <Link to="/Form/contactEmail"><Button variant="ghost" className="text-foreground transition-colors">Contact</Button></Link>
                 <Link to="/treaty"><Button variant="ghost" className="text-foreground transition-colors">ATJ Treaty</Button></Link>
+                {/* <Link to="/admin/tags"><Button variant="ghost" className="text-foreground transition-colors">Tag Management</Button></Link> */}
                 <Button variant="ghost" className="text-foreground transition-colors" onClick={handleJoinMissionClick}>Join Our Mission</Button>
             </nav>
             {/* END: Desktop Center (Navigation) */}

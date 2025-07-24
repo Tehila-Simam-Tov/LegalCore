@@ -40,6 +40,42 @@ export const eventRegistrationController = {
       } as EventRegistrationsResponse);
     }
   },
+  getAll: async (req: Request, res: Response) => {
+    try {
+      const data = await eventRegistrationService.getAll();
+      res.json(data);
+    } catch (error) {
+      console.error('Error in eventRegistrationController.getAll:', error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  },
+  getByUserId: async (req: Request, res: Response) => {
+    try {
+      const data = await eventRegistrationService.getByUserId(req.params.userId);
+      res.json(data);
+    } catch (err) {
+      console.error('Error in eventRegistrationController.getByUserId:', err);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  },
+  //fetch all registered by eventId
+  async getRegisteredByEventId(req: Request, res: Response) {
+    const { eventId } = req.params;
+    try {
+      const registered = await eventRegistrationService.getRegisteredByEvent(eventId);
+      const response: EventRegistrationsResponse = {
+        success: !!registered,
+        data: { items: registered || undefined, total: registered?.length | 0 },
+        error: registered ? undefined : 'Application not found'
+      };
+      res.status(registered ? 200 : 404).json(response);
+    } catch (error: unknown) {
+      res.status(500).json({
+        success: false,
+        error: error instanceof Error ? error.message : 'An unknown error occurred'
+      } as EventRegistrationsResponse);
+    }
+  },
 
 
   add: async (req: Request, res: Response) => {

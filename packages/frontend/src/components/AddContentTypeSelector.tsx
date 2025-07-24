@@ -1,6 +1,8 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../components/UI/Button/button";
+import Draft from '../features/content/Draft';
+
 
 export const AddContentTypeSelector: React.FC = () => {
   const navigate = useNavigate();
@@ -22,6 +24,15 @@ export const AddContentTypeSelector: React.FC = () => {
           onClick={() => navigate("/add-link-or-document")}
         >
           Document / Link
+        </Button>
+          <Button
+          
+          variant="ghost"
+          className="w-full"
+          
+          onClick={() => navigate("/edit-draft")}
+        >
+          Edit Draft
         </Button>
       </div>
     </div>

@@ -6,7 +6,8 @@ import {Button} from '../components/UI/Button/button'
 import GroupIcon from '@mui/icons-material/Group';
 import {PencilLine} from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../components/UI/tooltip";
-
+import { faCalendarPlus } from '@fortawesome/free-solid-svg-icons';
+import { Link } from 'react-router-dom';
 import { Cohort } from '@base-project/shared';
 import { CreateCohortForm } from '../features/accelerator/CreateCohortForm';
 import '../features/event/EventModal.css'
@@ -113,6 +114,28 @@ const AcceleratorOptions = () => {
                             className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
                         >
                            edit cohorts
+                        </TooltipContent>
+                    </Tooltip>
+                </div>
+            </TooltipProvider>
+
+            {/* add event button */}
+            <TooltipProvider>
+                <div  style={{alignSelf: 'flex-end'}} >
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                        <Link to="/add-event">
+                        <Button>
+                            <FontAwesomeIcon icon={faCalendarPlus} /> 
+                        </Button>
+                        </Link>
+                        </TooltipTrigger>
+                        <TooltipContent
+                            side="bottom"
+                            sideOffset={6}
+                            className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
+                        >
+                           add event
                         </TooltipContent>
                     </Tooltip>
                 </div>

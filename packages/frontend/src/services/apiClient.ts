@@ -14,9 +14,23 @@ const apiClient = axios.create({
 // Interceptor - שליחת טוקן אם קיים
 apiClient.interceptors.request.use(
     (config) => {
+        // תיקון: אתחול headers אם לא קיים
+        if (!config.headers) {
+            config.headers = {};
+        }
         const token = localStorage.getItem('jwtToken');
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
+        }
+        // הוספת הרשאת admin לפי user ב-localStorage
+        const userStr = localStorage.getItem('user');
+        if (userStr) {
+            try {
+                const userObj = JSON.parse(userStr);
+                if (userObj.role === 'admin' || userObj.role === 'Admin') {
+                    config.headers['x-user-role'] = userObj.role;
+                }
+            } catch {}
         }
         return config;
     },

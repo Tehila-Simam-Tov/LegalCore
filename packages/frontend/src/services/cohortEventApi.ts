@@ -20,10 +20,15 @@ export const cohortEventApi = {
     return response.data;
   },
 
+    async deleteEvent(eventId: string) {
+    const response = await axios.delete(`/api/cohortEvent/delete/${eventId}`);
+    return response.data;
+  },
+
   // Get a cohort event by its ID.
   // Sends a GET request and returns the event details.
   async getEventById(eventId: string): Promise<CohortEvent> {
-    const response = await axios.get(`/api/cohortEvent/getbyid/${eventId}`);
+    const response = await axios.get(`/api/cohortevent/getbyid/${eventId}`);
     return response.data;
   },
 };

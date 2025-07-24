@@ -99,7 +99,17 @@ function LoginPage() {
           );
         } else {
           // Handle specific server errors
-          if (response.status === 401) setError('Incorrect email or password.');
+          if (response.status === 401) {
+            // שרהלה
+            // Check if it's a user not found error or incorrect password
+            if (data.error && data.error.includes('does not exist')) {
+              setError('User not registered in the system.');
+            } else {
+              // שרהלה
+              // Show the exact error message from server instead of generic message
+              setError(data.error || 'Incorrect email or password.');
+            }
+          }
           else if (response.status === 403 && data?.error === 'AccountBlocked') setError('Your account is blocked. Please contact the administrator.');
           else if (response.status === 403 && data?.error === 'TokenExpired') setError('Your session has expired. Please log in again.');
           else if (response.status >= 500) setError('Server error. Please try again later.');
@@ -246,23 +256,24 @@ function LoginPage() {
             {message}
           </div>
         )}
-        {error && (
-          <div
-            className="text-center font-bold text-sm sm:text-base"
-            style={
-              error && (error.includes('Server connection error') || error.includes('Server error'))
-                ? { color: 'red', marginTop: '15px', whiteSpace: 'pre-line' }
-                : { color: 'white', marginTop: '15px', whiteSpace: 'pre-line' }
-            }
-          >
-            {error}
-            {blockedFor && blockedEmail === email && blockedFor > 0 && (
-              <p className="mt-2 text-sm sm:text-base">Account is blocked, please try again in {formatTime(blockedFor)}</p>
-            )}
-            {attemptsLeft !== null && attemptsLeft > 0 && (
-              <p className="mt-2 text-sm sm:text-base">You have {attemptsLeft} attempts left before your account is locked.</p>
-            )}
+        {(blockedFor && blockedEmail === email && blockedFor > 0) ? (
+          <div className="text-center font-bold text-sm sm:text-base" style={{ color: 'white', marginTop: '15px', whiteSpace: 'pre-line' }}>
+            Your account has been temporarily locked
+            <div className="mt-2">Please try again in {formatTime(blockedFor)} (mm:ss)</div>
           </div>
+        ) : (
+          error && (
+            <div
+              className="text-center font-bold text-sm sm:text-base"
+              style={
+                error && (error.includes('Server connection error') || error.includes('Server error'))
+                  ? { color: 'red', marginTop: '15px', whiteSpace: 'pre-line' }
+                  : { color: 'white', marginTop: '15px', whiteSpace: 'pre-line' }
+              }
+            >
+              {error}
+            </div>
+          )
         )}
 
         {/* Sign up link */}

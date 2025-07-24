@@ -2,33 +2,33 @@
 
 export interface ATJOrg {
   id: number;
-  name: string;
+  organization_name: string;
   country: string;
-  representativesName: string;
-  representativesTitle: string;
+  representative_name: string;
+  representative_title: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
 
 export interface CreateATJOrgRequest {
-  name: string;
+  organization_name: string;
   country: string;
-  representativesName: string;
-  representativesTitle: string;
+  representative_name: string;
+  representative_title: string;
 }
 
 export interface UpdateATJOrgRequest {
-  name?: string;
+  organization_name?: string;
   country?: string;
-  representativesName?: string;
-  representativesTitle?: string;
+  representative_name?: string;
+  representative_title?: string;
 }
 
 export interface ATJOrgSearchFilters {
-  name?: string;
+  organization_name?: string;
   country?: string;
-  representativesName?: string;
-  representativesTitle?: string;
+  representative_name?: string;
+  representative_title?: string;
   limit?: number;
   offset?: number;
 }
@@ -39,3 +39,6 @@ export interface ATJOrgSearchResult {
   page: number;
   pageSize: number;
 }
+
+// Ensure this file is treated as a module
+export {};
