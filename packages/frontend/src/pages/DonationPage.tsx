@@ -1,6 +1,4 @@
 
-
-
 // src/pages/DonationPage.tsx
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -303,7 +301,4 @@ const DonationPage = () => {
 };
 
 export default DonationPage;
-
-
-
 

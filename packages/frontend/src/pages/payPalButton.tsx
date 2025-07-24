@@ -1,9 +1,11 @@
+
 import React, { useState } from 'react';
 import { PayPalScriptProvider, PayPalButtons } from '@paypal/react-paypal-js';
 import axios from 'axios';
 import { toast } from "../components/UI/use-toast"; // Correct toast import
 import { Button } from "../components/UI/Button/button"; // Correct Button import
 import { typeDonation, statusDonation, AddDonation } from '@base-project/shared/dist/models/donations';
+
 
 interface PayPalButtonProps {
     amount: string;
@@ -27,6 +29,7 @@ interface PayPalButtonProps {
         created_at: string;  // Added this property, which was missing
         timeZone: string | null;
         numberOfMonths: number;// Matches what DonationPage sends
+
     };
 }
 
@@ -112,6 +115,7 @@ const PayPalTestPage: React.FC<PayPalButtonProps> = ({
             throw err;
         }
     }
+
 
     const createOrder = async () => {
         setIsProcessing(true);
@@ -272,6 +276,7 @@ const PayPalTestPage: React.FC<PayPalButtonProps> = ({
         });
     };
 
+
     const onApprove = async (data: any, actions: any) => {
         setIsProcessing(true);
         try {
@@ -313,6 +318,7 @@ const PayPalTestPage: React.FC<PayPalButtonProps> = ({
                 times: donationData.type === typeDonation.recurring ? 1 : undefined, // Set times if recurring;
                 payment_provider_id: transactionId,
                 day_in_month: donationData.timeZone ? donationData.billingDay : undefined, // Use billingDay if applicable
+
 
             };
 
@@ -435,7 +441,9 @@ const PayPalTestPage: React.FC<PayPalButtonProps> = ({
             </Button>
 
         </>
+
     );
 };
 
 export default PayPalTestPage;
+

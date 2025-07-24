@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 // import Header from "@/components/Header";
 // import Footer from "@/components/Footer";
-import { CheckCircle } from "lucide-react";
 import { Button } from "../tempSH/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../tempSH/card";
 import TeamMemberCard from "../pages/TeamMemberCard";
@@ -19,21 +18,6 @@ const barriers = [
   { title: "Lack of Awareness", description: "Many don't recognize their problems as legal issues." },
   { title: "Lack of Social Capital", description: "Limited networks can hinder access to legal support systems." },
   { title: "Bureaucratic Intimidation", description: "Complex and daunting legal processes deter individuals." },
-];
-
-const partners = [
-  "Legal Innovators Inc.",
-  "Justice Forward",
-  "Tech for Good Foundation",
-  "Global Access to Justice Project",
-  "Civic Tech Hub",
-];
-
-const pastEvents = [
-  "Global Legal Tech Summit 2024",
-  "Access to Justice Hackathon 2023",
-  "Innovating Justice Forum 2023",
-  "JusticeTech Demo Day 2022",
 ];
 
 const About = () => {
@@ -95,7 +79,7 @@ const About = () => {
           </div>
         </section>
 
-        {/* Tools Section */}
+        {/* Tools Section
         <section className="my-16 text-center bg-card/80 p-8 rounded-lg border border-primary/20">
           <h2 className="text-3xl font-bold text-primary mb-4">Our JusticeTech Tools</h2>
           <p className="text-gray-200 mb-6 max-w-2xl mx-auto">
@@ -104,7 +88,18 @@ const About = () => {
           <a href="https://justlawisrael.com" target="_blank" rel="noopener noreferrer">
             <Button size="lg">Explore Our Tools</Button>
           </a>
-        </section>
+        </section> */}
+         <div className="max-w-6xl mx-auto mb-20">
+        <h2 className="text-3xl font-bold text-center mb-12 text-primary">Our B2C JusticeTech Tools</h2>
+        <p className="text-lg text-center text-white mb-12">
+          We actively develop and support innovative technology tools designed to simplify legal processes for consumers and expand access to justice worldwide.
+        </p>
+        <a href="https://justlawisrael.com" target="_blank" rel="noopener noreferrer">
+          <Button size="lg">
+            Explore Our Tools
+          </Button>
+        </a>
+      </div>
       </main>
 
       {/* <Footer /> */}

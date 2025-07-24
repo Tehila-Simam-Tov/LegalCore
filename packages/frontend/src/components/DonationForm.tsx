@@ -38,7 +38,6 @@ interface DonationFormProps {
     emailRef: RefObject<HTMLInputElement | null>;
     billingDayRef: RefObject<HTMLInputElement | null>;
     numberOfMonthsRef: RefObject<HTMLInputElement | null>;
-
 }
 
 const DonationForm: React.FC<DonationFormProps> = ({
@@ -54,10 +53,10 @@ const DonationForm: React.FC<DonationFormProps> = ({
     emailError, nameError, amountError, billingDayError,
     validateEmail, validateName,
     amountRef, nameRef, emailRef, billingDayRef,
-
     numberOfMonths, setNumberOfMonths,
     numberOfMonthsError,
     numberOfMonthsRef,
+
 }) => {
 
     const handleChangeCustomAmount = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -98,7 +97,6 @@ const DonationForm: React.FC<DonationFormProps> = ({
     const handleNumberOfMonthsBlur = () => {
         // Validation יכול להיות כאן או דרך hook חיצוני
     };
-
 
     const handleChangeIsAnonymous = (value: boolean) => {
         setIsAnonymous(value);
@@ -193,6 +191,7 @@ const DonationForm: React.FC<DonationFormProps> = ({
                             )}
                         </div>
 
+
                     )}
                     {!isAnonymous && donationType === typeDonation.recurring && (
                         <div>
@@ -214,6 +213,7 @@ const DonationForm: React.FC<DonationFormProps> = ({
                                 </p>
                             )}
                         </div>
+
                     )}
                     <div>
                         <Label>Donate anonymously?</Label>

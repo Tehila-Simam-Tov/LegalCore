@@ -108,8 +108,9 @@ import {
   Cohort,
   CohortEvent,
   AcceleratorApplication,
-InterviewSlot} from './models'
-import { Donation, Donor } from './models/donations';
+InterviewSlot,
+EventRegistration} from './models'
+import { Donation, Donor, RecurringDonation, standing_order } from './models/donations';
 
 
 export interface PaginatedResponse<T> {
@@ -129,12 +130,18 @@ export type CohortsResponse         = ApiResponse<PaginatedResponse<Cohort>>
 export type EventResponse           = ApiResponse<CohortEvent>
 export type EventsResponse          = ApiResponse<PaginatedResponse<CohortEvent>>
 
+// EventRegistration
+export type EventRegistrationResponse           = ApiResponse<EventRegistration>
+export type EventRegistrationsResponse          = ApiResponse<PaginatedResponse<EventRegistration>>
+
 // InterviewSlot
 export type InterviewSlotResponse   = ApiResponse<InterviewSlot>
 export type InterviewSlotsResponse  = ApiResponse<PaginatedResponse<InterviewSlot>>
 
 export type donorResponse = ApiResponse<Donor>
 export type donationsResponse = ApiResponse<Donation>
+export type standing_orderResponse = ApiResponse<standing_order>
+export type standing_order_activeResponse = ApiResponse<RecurringDonation>
 
-export type{ContentAnalytics,ContentCategory,ContentItem,ContentMetadata,ContentSearchFilters,ContentSearchResult,ContentStatus,ContentType, Cohort,CohortEvent,AcceleratorApplication,InterviewSlot} from './models'
+export type{ContentAnalytics,ContentCategory,ContentItem,ContentMetadata,ContentSearchFilters,ContentSearchResult,ContentStatus,ContentType, Cohort,CohortEvent,AcceleratorApplication,InterviewSlot,EventRegistration} from './models'
 export {ApplicationStatus}from './models'

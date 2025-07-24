@@ -36,3 +36,5 @@ export default function PillarCard({ title, description, items, icon, link }: Fe
         
   );
 }
+
+ 

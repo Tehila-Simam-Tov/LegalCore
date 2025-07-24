@@ -1,4 +1,3 @@
-
 // import apiClient from './apiClient';
 // import { Item, ItemsResponse, ItemResponse } from '@base-project/shared';
 
@@ -31,8 +30,7 @@
 
 
 import axios from 'axios';
-import { Item, ItemsResponse, ItemResponse } from '@base-project/shared';
-export { apiClient }; // הוספת שורת export
+import { Cohort } from '@base-project/shared';
 
 const API_URL = process.env.REACT_APP_API_URL;
 const apiClient = axios.create({
@@ -50,6 +48,9 @@ apiClient.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+export { apiClient }; // הוספת שורת export
+
 export const apiService = {
   // Health check
   // checkHealth: async () => {
@@ -84,6 +85,27 @@ export const apiService = {
       override,
     });
     return response.data;
+  },
+  async getCohorts() {
+    const token = localStorage.getItem('jwtToken'); // or your actual key
+    const res = await fetch('/api/cohorts', {
+      headers: { Authorization: 'Bearer ' + token }
+    });
+    if (!res.ok) throw new Error('Failed to fetch cohorts');
+    return res.json();
+  },
+
+  async updateCohort(id: string, cohort: Partial<Cohort>) {
+    const res = await fetch(`/api/cohorts/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + localStorage.getItem('jwtToken')
+      },
+      body: JSON.stringify(cohort)
+    });
+    if (!res.ok) throw new Error('Failed to update cohort');
+    return res.json();
   },
 };
 

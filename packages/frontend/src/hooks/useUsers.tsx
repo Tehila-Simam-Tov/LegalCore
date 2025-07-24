@@ -1,8 +1,15 @@
 import { useState, useEffect,useCallback } from 'react';
 import { User } from '@base-project/shared/src';
-import { fetchUsers,addParticipantsToCohort ,fetchApplicationsByCohort} from '../services/participantService';
+import { fetchUsers,addParticipantsToCohort ,fetchApplicationsByCohort,fetchApplicationsDetailsByCohort} from '../services/participantService';
 import { AcceleratorApplication } from '@base-project/shared';
 
+interface Participant {
+    user_id: string;
+    name: string;
+    email: string;
+}
+
+export type {Participant}
 //fetch users
 export function useUsers() {
   const [data, setData] = useState<User[] | null>(null);
@@ -33,7 +40,7 @@ export function useAddParticipants() {
     await addParticipantsToCohort(cohortId, userIds);
       setData(true);
     } catch (e: any) {
-      setError(e.message);
+      setError(e?.response?.data?.error!||e.message);
     } finally {
       setLoading(false);
     }
@@ -53,6 +60,31 @@ export function useApplicationsByCohort(cohortId:string) {
       if(cohortId){
       setLoading(true);
       fetchApplicationsByCohort(cohortId!)
+        .then(applications => setData(applications))
+        .catch(e => setError(e.message))
+        .finally(() => setLoading(false));
+      }
+    }, [cohortId]);
+
+  return { data, loading, error };
+}
+
+interface Participant {
+    user_id: string;
+    name: string;
+    email:string;
+}
+
+//fetch applications by cohort
+export function useApplicationsDetailsByCohort(cohortId:string) {
+  const [data, setData] = useState<Participant[] | undefined>(undefined);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+      if(cohortId){
+      setLoading(true);
+      fetchApplicationsDetailsByCohort(cohortId!)
         .then(applications => setData(applications))
         .catch(e => setError(e.message))
         .finally(() => setLoading(false));

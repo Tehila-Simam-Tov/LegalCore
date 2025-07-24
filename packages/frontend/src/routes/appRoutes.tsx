@@ -1,19 +1,15 @@
-
+import AdminTagsPage from '../pages/AdminTags';
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import App from '../App';
 import SignupForm from '../features/auth/RegisterPage';
 import LoginForm from '../features/auth/LoginPage';
-import { Menu } from '../components/menu/Menu'; // ייבוא התפריט
 import ResetPasswordForm from '../features/auth/ResetPasswordPage';
 import Logout from '../features/auth/LogoutPage'; // :point_left: הוספה
 import Header from '../components/Header'; // ייבוא הכותרת
 import JusticeTechMapComponent from '../components/JusticeTechMapComponent'; // ייבוא רכיב המפה
 import AboutComponent from '../components/AboutComponent'; // ייבוא רכיב ה"אודות" אם יש צורך
-import LoginPage from '../features/auth/LoginPage'; // ייבוא רכיב התחברות
-import ContactForm from '../components/ContactForm'; // ייבוא רכיב יצירת קשר
 import ATJTreaty from '../pages/ATJTreaty'; // ייבוא רכיב אמנת ATJ אם יש צורך
-import { Contact } from 'lucide-react';
 // import ContributeIdeas from '../pages/Contribute/ContributeIdeas';
 // import ContributeTime from "../pages/Contribute/ContributeTime";
 import ContributeFunding from "../pages/Contribute/ContributeFunding";
@@ -38,11 +34,13 @@ import  EditArticlePage  from '../components/EditArticlePage';
 import ArticlePage from '../components/ArticlePage';
 import MainFormCeateProfile from '../features/profile/MainFormCeateProfile';
 // import MainForm from '../features/profile/MainForm'; //
-import Acclerator from '../components/Accelerator';
-import { Zoom } from '@mui/material';
 import MeetingComponent from '../components/Zoom';
 import { AddContentTypeSelector } from '../components/AddContentTypeSelector';
+import Draft  from '../features/content/Draft';
 import { Toaster } from '../components/UI/toaster'; // **ודא שהנתיב נכון לאצלך!**
+import AddGoogleEventForm from '../features/event/AddGoogleEventForm';
+import LoginToCalenderPage from '../features/auth/LoginToCalenderPage';
+
 
 /*
 import ContributeFunding from "../pages/Contribute/ContributeFunding";
@@ -64,20 +62,31 @@ import DonationPage from '../pages/DonationPage'; // ייבוא רכיב תרו�
 
 // כאן אמור להיות המשתמש מהקונטקסט/סטייט, כרגע דוגמה:
 const user = { role: 'admin' };
+
+import { MyAccelarator } from '../components/myAccelarator';
+
+import CancelStandingOrderPage from '../pages/CancelStandingOrderPage';
+
+// import DonationPage from '../pages/';
+
+// כאן אמור להיות המשתמש מהקונטקסט/סטייט, כרגע דוגמה:
 export default function AppRoutes() {
   return (
     <>
       <Header />
       <div className="pt-36"></div>
       <Routes>
+        {/* Admin Tag Management (Admin only) */}
+        <Route path="/admin/tags" element={<AdminTagsPage />} />
         <Route path="/justicetech-map" element={<JusticeTechMapComponent />} />
         <Route path="/about" element={<AboutComponent />} />
         {/* <Route path="/contact" element={<LoginPage/>} /> */}
         <Route path="/treaty" element={<ATJTreaty />} />
-        <Route path="/" element={<App />} />
-        <Route path='/accelerator' element={<Accelerator />}></Route>
-{/* // Pass an empty array or the correct meetings data as a prop */}
-        <Route path='/zoom' element={<MeetingComponent />}></Route>
+         <Route path="/" element={<App />} />
+         <Route path="/edit-draft" element={<Draft />} />
+        <Route path='/accelerator'  element={<Accelerator/>}></Route>
+       <Route path='/zoom' element={<MeetingComponent  />}></Route>
+
         <Route path="/signup" element={<SignupForm />} />
         <Route path="/login" element={<LoginForm />} />
         <Route path="/reset-password" element={<ResetPasswordForm />} />
@@ -111,7 +120,15 @@ export default function AppRoutes() {
         <Route path="/add-link-or-document" element={<AddLinkOrDocumentPage />} />
         <Route path='/stakeholders-directory' element={<ProfilesPage />} />
         <Route path='/create-profile' element={<MainFormCeateProfile />} />
+
+        <Route path='/update-profile' element={<MainFormCeateProfile />} />
         <Route path="/donation-page" element={<DonationPage />} />
+        <Route path="/google-calendar" element={<LoginToCalenderPage />} />
+        <Route path='add-event' element={<AddGoogleEventForm />} />
+        <Route path='/meetings-calendar' element={<MyAccelarator />} />
+        <Route path='/cancel-standing-order' element={<CancelStandingOrderPage />} />
+
+
 
       </Routes>
       <Footer />
