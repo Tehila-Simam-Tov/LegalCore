@@ -5,6 +5,8 @@ process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0'; // 🚨 רק לפיתוח
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
+
+// Routers & Services
 import formsRouter from './routes/Forms.routes';
 import EmailContactFrmRouter from './routes/EmailContactFormRouter';
 import faqRouter from './routes/faqRouter';
@@ -42,6 +44,8 @@ import usersCommentsRoutes from './routes/usersComments';
 import calendarEventsRouter from './routes/calendarEventsRouter';
 import searchArticleRoutes from './routes/indexContentRoutes';
 import loggerRoute from './routes/logger.route';
+import cancelRoute from './routes/cancelDonationRoutes';
+import uploadFileRouter from './routes/uploadFile';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -58,14 +62,11 @@ app.use(express.json());
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 app.use('/picture', express.static(path.join(__dirname, '../picture')));
 
-//********************** */
-import uploadFileRouter from './routes/uploadFile';
-
+// Extra routes (from both branches)
 app.use('/api/access-calendar-events', calendarEventsRouter);
 app.use('/api/upload', uploadFileRouter);
-/**************************** */
 
-// Routes setup
+// Main routes setup
 app.use('/api/send-report', routerEmail);
 app.use('/api/forms', formsRouter);
 app.use('/api/content-auth', contentAuthRouter);
@@ -97,6 +98,7 @@ app.use('/api/donations/receipt', receiptRouter);
 app.use('/api/usersComments', usersCommentsRoutes);
 app.use('/api/searchArticle', searchArticleRoutes);
 app.use('/api/logger', loggerRoute);
+app.use('/api/cancel-standing-order', cancelRoute);
 // app.use('/api/uploadFile', uploadFileRoutes); // Uncomment if needed
 
 // PayPal and dynamic donation route
@@ -109,6 +111,7 @@ setInterval(() => {
   cleanupOldVersions();
 }, 24 * 60 * 60 * 1000);
 
+// Server and DB initialization
 (async () => {
   try {
     console.log('✅ PayPal client and donation routes initialized.');

@@ -35,7 +35,7 @@ export const writeComment = async (
     article_id: articleId,
     user_id: userId,
     is_anonymous: isAnonymous,
-    display_name: isAnonymous ? "אנונימי" : displayName || "משתמש",
+    display_name: isAnonymous ? "Anonymous" : displayName || "משתמש",
   };
   const resp = await supabase
     .from("comments")

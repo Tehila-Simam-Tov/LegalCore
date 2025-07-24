@@ -15,6 +15,29 @@ import { Link } from "react-router-dom";
 import{Button} from "../components/UI/Button/button";
 import { fetchAllSignatories, type SignatoryData } from "../services/atjService";
 
+import { useEffect, useState } from "react";
+// לא היתה לי אפשרות לבצע קריאת שרת, אז השתמשתי במערך זמני 
+
+
+// const fetchSignatories = async () => {
+//   const { data, error } = await supabase
+//     .from("atj_treaty_signatories")
+//   if (error) {
+//     console.error("Error fetching signatories:", error);
+//     throw new Error(error.message);
+//   }
+//   return data;
+// };
+
+interface Signatory {
+    id: number;
+    name: string;
+    country: string;
+    type: string;
+    representative_name: string;
+    representative_title: string;
+}
+
 
 
 
@@ -35,6 +58,9 @@ const ATJTreaty = () => {
     signatories,
     signatoriesLength: signatories?.length
   });
+        useEffect(() => {
+        window.scrollTo(0, 0);
+    }, []);
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header framed={false} />

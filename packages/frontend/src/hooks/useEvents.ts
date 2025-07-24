@@ -1,6 +1,7 @@
 import { useEffect, useState,useCallback  } from 'react';
 import { ApiResponse, Cohort, CohortEvent } from '@base-project/shared';
 import { fetchPastEventsDetails,fetchRegisteredByEvent,addRegisteredToEvent } from '../services/eventService';
+import {cohortEventApi} from '../services/cohortEventApi'
 import { EventRegistration } from '@base-project/shared/src';
 
 export interface CohortWithEvents {
@@ -71,4 +72,24 @@ export function useAddParticipantsToEvent(eventId:string) {
   }, []);
 
   return { addParticipants, isLoading, error, data };
+}
+
+
+//delete event
+export function useDeleteEvent(eventId:string) {
+  const [data, setData] = useState<CohortEvent[] | undefined>(undefined);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+      if(eventId){
+      setLoading(true);
+      cohortEventApi.deleteEvent(eventId!)
+        .then(participants => setData(participants))
+        .catch(e => setError(e.message))
+        .finally(() => setLoading(false));
+      }
+    }, [eventId]);
+
+  return { data, loading, error };
 }

@@ -89,13 +89,13 @@ export class EventRegistrationService {
         if (error) throw error;
         return snakeToCamel(data) as EventRegistration;
     }
-    async delete(id: string): Promise<EventRegistration | null> {
+
+        async delete(id: string): Promise<EventRegistration | null> {
         const { data, error } = await this.getClient()
             .from(this.tableName)
             .delete()
-            .eq('id', id)
-            .select()
-            .single();
+            .eq('event_id', id)
+            .select();
         if (error) throw error;
         return data ? snakeToCamel(data) as EventRegistration : null;
     }

@@ -89,6 +89,7 @@ export const KnowledgeHubPage: React.FC = () => {
     const userId = localStorage.getItem("userId") || undefined;
 
     useEffect(() => {
+        window.scrollTo(0, 0);
         loadContent();
         loadCategories();
     }, []);
@@ -114,7 +115,6 @@ export const KnowledgeHubPage: React.FC = () => {
                 setVisibleCount((prev) => prev + 3);
             }
         };
-        window.scrollTo(0, 0);
         window.addEventListener('scroll', handleScroll);
         return () => window.removeEventListener('scroll', handleScroll);
     }, [visibleCount, contentItems, selectedCategories]);

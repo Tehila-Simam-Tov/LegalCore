@@ -112,7 +112,7 @@ const SignTreatyIndividual = () => {
           </Form>
         </div>
       </main>
-      <Footer />
+      {/* <Footer /> */}
     </div>
   );
 };
