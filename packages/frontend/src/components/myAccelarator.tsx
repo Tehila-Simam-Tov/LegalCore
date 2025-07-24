@@ -39,13 +39,12 @@ const LoadingDots: React.FC = () => (
 
 export const MyAccelarator = () => {
     const [isModalOpen, setModalOpen] = useState<boolean>(false);
-    const [date, setDate] = useState<Date>(new Date());
-    const [registrations, setRegistrations] = useState<EventRegistration[] | null>(null);
+    // const [date, setDate] = useState<Date>(new Date());
+    // const [registrations, setRegistrations] = useState<EventRegistration[] | null>(null);
     const [events, setEvents] = useState<CohortEvent[] | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [isOpenCalendar, setOpenCalendar] = useState<boolean>(false);
     const [event, setEvent] = useState<CohortEvent[] | null>(null);
-    const [currentDate, setCurrentDate] = useState<Date>(new Date());
     const [loading, setLoading] = useState<boolean>(false);
     const navigate = useNavigate();
 
@@ -53,12 +52,11 @@ export const MyAccelarator = () => {
     const closeModal = () => setModalOpen(false);
 
     const fetchRegistrations = async () => {
-        debugger
         setLoading(true);
         try {
             const userId = localStorage.getItem('userId');
             const response = await axios.get(`http://localhost:3001/api/eventsregistration/getbyuserid/${userId}`);
-            setRegistrations(response.data);
+            // setRegistrations(response.data);
             return response.data;
         } catch (err) {
             setError('Failed to fetch the events. Please try again later.');
@@ -70,7 +68,6 @@ export const MyAccelarator = () => {
     }
 
     const fetchMeetings = async () => {
-        debugger
         try {
             const registrations = await fetchRegistrations();
             if (registrations) {
@@ -92,7 +89,6 @@ export const MyAccelarator = () => {
         }
     }
     useEffect(() => {
-        debugger
         // const userId = localStorage.getItem('userId');
         // if (!userId) {
         //     alert('You are in the site as a geust. Please log in');
@@ -123,7 +119,7 @@ export const MyAccelarator = () => {
         //         setOpenCalendar(true);
         //     }
         // }
-    }, [localStorage, events?.length])
+    }, [events, events?.length,fetchMeetings])
 
     // const onDateSelect1 = (date: Date | { start: Date, end: Date }) => {
     //     alert(date instanceof Date ? "Selected date:" + date : "Selected date:" + date.start + ", " + date.end); // Handle the selected date here
@@ -146,8 +142,8 @@ export const MyAccelarator = () => {
 
     const onDateSelect = (date: Date | { start: Date, end: Date }) => {
         // alert("Selected date:" + date); // Handle the selected date here
-        if (date instanceof Date || date == null)
-            setDate(date);
+        // if (date instanceof Date || date == null)
+        //     setDate(date);
         let c: number = 0;
         setEvent(null);
         if (events)

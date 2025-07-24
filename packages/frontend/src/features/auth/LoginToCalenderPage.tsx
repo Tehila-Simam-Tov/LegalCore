@@ -7,8 +7,8 @@ import GoogleCalendarAccessPage from '../../components/Button/GoogleCalendarAcce
  * After successful login, the user is redirected to the "Add Event" page.
  */
 function LoginToCalenderPage() {
-  const [message, setMessage] = useState<string | null>(null); // Optional message to display
-  const [error, setError] = useState<string | null>(null);     // Optional error to display
+  const [message] = useState<string | null>(null); // Optional message to display
+  const [error] = useState<string | null>(null);     // Optional error to display
   const navigate = useNavigate();
 
   /**

@@ -3,15 +3,15 @@ import { Editor } from '@tinymce/tinymce-react';
 import type { Editor as TinyMCEEditor } from 'tinymce';
 import { Pencil } from 'lucide-react'; // ודא שהאייקון מיובא אם אתה משתמש בו
 
-interface BlobInfo {
-  blob(): Blob;
-  filename(): string;
-  base64(): string;
-}
-interface FilePickerMeta {
-  filetype: 'file' | 'image' | 'media';
-  fieldname: string;
-}
+// interface BlobInfo {
+//   blob(): Blob;
+//   filename(): string;
+//   base64(): string;
+// }
+// interface FilePickerMeta {
+//   filetype: 'file' | 'image' | 'media';
+//   fieldname: string;
+// }
 
 const RichTextEditor = () => {
   const editorRef = useRef<TinyMCEEditor | null>(null);

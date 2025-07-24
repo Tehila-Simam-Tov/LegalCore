@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, {  useState } from 'react';
 import { Cohort } from '@base-project/shared';
-import { apiService } from '../services/api';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import './CohortList.css';
@@ -36,18 +35,18 @@ const CohortUpdateForm = ({
 }) => {
   // Ensure startDate is a string in YYYY-MM-DD format
   // Format date as dd/MM/yyyy for backend and as YYYY-MM-DD for input
-  const formatDateDDMMYYYY = (date: string | Date) => {
-    if (!date) return '';
-    const d = typeof date === 'string' ? new Date(date) : date;
-    if (isNaN(d.getTime())) return '';
-    return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth()+1).padStart(2, '0')}/${d.getFullYear()}`;
-  };
-  const formatDateYYYYMMDD = (date: string | Date) => {
-    if (!date) return '';
-    const d = typeof date === 'string' ? new Date(date) : date;
-    if (isNaN(d.getTime())) return '';
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  };
+  // const formatDateDDMMYYYY = (date: string | Date) => {
+  //   if (!date) return '';
+  //   const d = typeof date === 'string' ? new Date(date) : date;
+  //   if (isNaN(d.getTime())) return '';
+  //   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth()+1).padStart(2, '0')}/${d.getFullYear()}`;
+  // };
+  // const formatDateYYYYMMDD = (date: string | Date) => {
+  //   if (!date) return '';
+  //   const d = typeof date === 'string' ? new Date(date) : date;
+  //   if (isNaN(d.getTime())) return '';
+  //   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  // };
 
   const [name, setName] = useState(cohort.name);
   const [startDate, setStartDate] = useState(cohort.startDate ? formatDDMMYYYY(cohort.startDate) : '');

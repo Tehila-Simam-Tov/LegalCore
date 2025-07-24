@@ -1,19 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import './EventModal.css';
 import {usePastEvents} from '../../hooks/useEvents';
-import { CohortEvent,Cohort } from '@base-project/shared/src';
+import { CohortEvent } from '@base-project/shared/src';
 import EventDetails from './EventDetails';
 import {Button} from '../../components/UI/Button/button'
 import {X } from "lucide-react"; 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../../components/UI/tooltip";
 
-
-
-interface Event {
-    id: number;
-    title: string;
-    eventDate: string;
-}
 
 interface EventModalProps {
     isOpen: boolean;
@@ -22,12 +15,10 @@ interface EventModalProps {
 
 const EventModal: React.FC<EventModalProps> = ({  isOpen, onClose }) => {
     const [cohort_events, setEvents] = useState<CohortEvent[]|null>([]);
-    const [currentCohort, setCurrentCohort]=useState<Cohort|null>(null);
     const {events,cohort, loading, error}=usePastEvents();
     useEffect(() => {
         if (isOpen&&events&&cohort) {
             setEvents(events);
-            setCurrentCohort(cohort);
         }
     }, [isOpen,events,cohort]);
 
@@ -35,6 +26,7 @@ const EventModal: React.FC<EventModalProps> = ({  isOpen, onClose }) => {
 
     return (
         <>
+        {error&&<p>error: {error}</p>}
         {!loading&&
                     <>
         <div className="modal-overlay">

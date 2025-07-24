@@ -387,7 +387,6 @@
 // };
 
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import {
   Form,
@@ -443,7 +442,6 @@ type FormValues = {
 };
 
 export const AddArticlePage: React.FC = () => {
-  const navigate = useNavigate();
   const form = useForm<FormValues>({
     defaultValues: {
       categoryid: 1,
@@ -456,7 +454,6 @@ export const AddArticlePage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
-  const [filePreview, setFilePreview] = useState<string | null>(null);
 
   // שמירה של קובץ שנבחר
   const [selectedFile, setSelectedFile] = useState<File | null>(null);

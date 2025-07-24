@@ -1,5 +1,4 @@
 // Home.tsx
-import About from "../components/AboutComponent";
 import ContactSection from "../components/ContactSection";
 import ContributionSection from "../components/ContributionSection";
 import FAQSection from "../components/FAQSection";
@@ -7,7 +6,6 @@ import HeroSection from "../components/HeroSection";
 import MissionSection from "../components/MissionSection";
 import PillarSection from "../components/PillarSection";
 import SectionDivider from "../components/SectionDivider";
-import { useEffect } from "react";
 
 const Home = () => {
   return (

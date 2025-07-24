@@ -4,14 +4,14 @@ import axios from 'axios';
 const SendEmailButton: React.FC = () => {
   const [category, setCategory] = useState('');
   const [text, setText] = useState('');
-  const [message, setMessage] = useState('');
+  // const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [categoryError, setCategoryError] = useState(false);
   const [textError, setTextError] = useState(false);
   const [sentSuccessfully, setSentSuccessfully] = useState(false);
 
   const handleSendEmail = async () => {
-    setMessage('');
+    // setMessage('');
     setError('');
     setCategoryError(false);
     setTextError(false);
@@ -35,8 +35,8 @@ const SendEmailButton: React.FC = () => {
         category,
         text,
       });
-
-      setMessage(response.data.message);
+      console.log(response)
+      // setMessage(response.data.message);
       setText('');
       setCategory('');
       setSentSuccessfully(true);
