@@ -159,6 +159,9 @@ useEffect(() => {
 
         const clickedDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
 
+        // if (selectedDate instanceof Date && clickedDate.getTime() === selectedDate.getTime()) {
+        //     return;
+        // }
 
         // if (selectionMode === "single") {
         setSelectedDate(clickedDate);
@@ -255,7 +258,7 @@ useEffect(() => {
 
 
     const createDayElement = (day: number, isOtherMonth = false, monthOffset = 0) => {
-        debugger
+        // debugger
         let date;
         if (isOtherMonth) {
             date = new Date(currentDate.getFullYear(), currentDate.getMonth() + monthOffset, day);
