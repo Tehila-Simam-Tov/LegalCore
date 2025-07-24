@@ -18,7 +18,6 @@ function App() {
     const checkAuth = () => {
       const token = localStorage.getItem('jwtToken');
       setIsLoggedIn(!!token);
-      console.log(isLoggedIn)
     };
     checkAuth();
     window.addEventListener('storage', checkAuth);
@@ -27,7 +26,7 @@ function App() {
       window.removeEventListener('storage', checkAuth);
       clearInterval(interval);
     };
-  }, [setIsLoggedIn]);
+  }, [setIsLoggedIn,isLoggedIn]);
    
   return (
     <div className="App">
