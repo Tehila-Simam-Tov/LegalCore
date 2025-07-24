@@ -44,7 +44,6 @@ import MeetingComponent from '../components/Zoom';
 import { AddContentTypeSelector } from '../components/AddContentTypeSelector';
 import { Toaster } from '../components/UI/toaster'; // **ודא שהנתיב נכון לאצלך!**
 import AddGoogleEventForm from '../features/event/AddGoogleEventForm';
-import LoginToCalenderPage from '../features/auth/LoginToCalenderPage';
 
 /*
 import ContributeFunding from "../pages/Contribute/ContributeFunding";
@@ -115,7 +114,6 @@ export default function AppRoutes() {
         <Route path='/stakeholders-directory' element={<ProfilesPage />} />
         <Route path='/create-profile' element={<MainFormCeateProfile />} />
         <Route path="/donation-page" element={<DonationPage />} />
-        <Route path="/google-calendar" element={<LoginToCalenderPage />} />
         <Route path='add-event' element={<AddGoogleEventForm />} />
 
       </Routes>

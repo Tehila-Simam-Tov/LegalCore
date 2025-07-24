@@ -51,9 +51,8 @@ export class CohortEventService {
             .from(this.tableName)
             .select("*")
             .eq('id', id)
-            .gte('start_time', d.toISOString())
-            .lt('start_time', d2.toISOString())
-            .order('start_time', { ascending: true });
+            .gte('start_time',d.toISOString())
+            .lt('start_time',d2.toISOString());
         if (error) {
             console.error('❌ Error fetching cohort event:', error);
             throw error;
@@ -91,8 +90,33 @@ export class CohortEventService {
     return snakeToCamel(data) as CohortEvent;
 }
 
-
-    async delete(id: string): Promise<CohortEvent> {
+    async delete(id: string, accessToken?: string): Promise<CohortEvent> {
+        // שליפת האירוע לצורך גישה ל-googleEventId
+        const event = await this.getById(id);
+        if (!event) {
+            throw new Error(`:x: Event with ID ${id} not found.`);
+        }
+        const googleEventId = event.googleEventId;
+        try {
+            // מחיקת האירוע מיומן Google (אם יש googleEventId וטוקן)
+            if (googleEventId && accessToken) {
+                await fetch(`http://localhost:3001/api/access-calendar-events/calendar-events/${googleEventId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${accessToken}`
+                    }
+                });
+            }
+            // מחיקת ההרשמות לאירוע
+            await fetch(`http://localhost:3001/api/eventsregistration/delete-by-event/${id}`, {
+                method: 'DELETE'
+            });
+        } catch (err) {
+            console.error(':warning: External deletion failed:', err);
+            // ממשיכים למחיקה ב-DB גם אם יש שגיאה חיצונית
+        }
+        // מחיקה מ-Supabase
         const { data, error } = await this.getClient()
             .from(this.tableName)
             .delete()

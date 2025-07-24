@@ -23,7 +23,7 @@ export const cohortEventApi = {
   // Get a cohort event by its ID.
   // Sends a GET request and returns the event details.
   async getEventById(eventId: string): Promise<CohortEvent> {
-    const response = await axios.get(`/api/cohortEvent/get/${eventId}`);
+    const response = await axios.get(`/api/cohortEvent/getbyid/${eventId}`);
     return response.data;
   },
 };
