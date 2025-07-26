@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
-import { getAllContent, deleteContent,getAllCategories,ContentCategory } from '../services/contentServise';
+import { getAllContent, deleteContent, getAllCategories, ContentCategory } from '../services/contentServise';
 import { ContentItem } from '@base-project/shared/src/models/Content';
 import { Button } from '../components/UI/Button/button';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { PencilLine, Trash2, Download } from 'lucide-react';
 import {
     Tooltip,
@@ -11,10 +10,8 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from '../components/UI/tooltip';
-import Comments from '../components/Comments'; // הייבוא של קומפוננטת התגובות
-import CategoryArticles from './FilterByCategory'; // הייבוא של קומפוננטת הפילטר
-
-
+import Comments from '../components/Comments';
+import CategoryArticles from './FilterByCategory';
 import SearchArticles from './SearchArticles';
 
 const LoadingDots: React.FC = () => (
@@ -45,7 +42,6 @@ const LoadingDots: React.FC = () => (
     </div>
 );
 
-// PDF download handler
 const handleDownloadPdf = async (id: string, title: string) => {
     try {
         const response = await fetch(`http://localhost:3001/api/content/${id}/pdf`);
@@ -68,6 +64,17 @@ const handleDownloadPdf = async (id: string, title: string) => {
     }
 };
 
+function isAdminFromToken(): boolean {
+    try {
+        const token = localStorage.getItem('jwtToken');
+        if (!token) return false;
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        return payload.role === 'Admin';
+    } catch {
+        return false;
+    }
+}
+
 export const KnowledgeHubPage: React.FC = () => {
     const [categories, setCategories] = useState<ContentCategory[]>([]);
     const [contentItems, setContentItems] = useState<ContentItem[]>([]);
@@ -75,9 +82,10 @@ export const KnowledgeHubPage: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [deleteCandidate, setDeleteCandidate] = useState<ContentItem | null>(null);
-    const [selectedCategories, setSelectedCategories] = useState<string[]>(['ALL']); // הוספת state לקטגוריות
+    const [isAdmin, setIsAdmin] = useState(false); // מה-test1
+    const [selectedCategories, setSelectedCategories] = useState<string[]>(['ALL']); // מה-main
     const navigate = useNavigate();
-    const userId = localStorage.getItem("userId") || undefined; // הוספת userId
+    const userId = localStorage.getItem("userId") || undefined;
 
     useEffect(() => {
         window.scrollTo(0, 0);
@@ -85,7 +93,6 @@ export const KnowledgeHubPage: React.FC = () => {
         loadCategories();
     }, []);
 
-    // איפוס מספר הפריטים הנראים כשמשנים פילטר
     useEffect(() => {
         setVisibleCount(3);
     }, [selectedCategories]);
@@ -93,7 +100,6 @@ export const KnowledgeHubPage: React.FC = () => {
     useEffect(() => {
         const handleScroll = () => {
             const bottom = window.innerHeight + window.scrollY >= document.body.offsetHeight - 100;
-            // חשב כמה פריטים מסוננים יש בסך הכל
             const filteredItems = contentItems.filter(item => {
                 if (selectedCategories.includes('ALL')) {
                     return true;
@@ -103,7 +109,7 @@ export const KnowledgeHubPage: React.FC = () => {
                 }
                 return selectedCategories.includes(item.categoryid.toString());
             });
-            
+
             if (bottom && visibleCount < filteredItems.length) {
                 setVisibleCount((prev) => prev + 3);
             }
@@ -111,6 +117,10 @@ export const KnowledgeHubPage: React.FC = () => {
         window.addEventListener('scroll', handleScroll);
         return () => window.removeEventListener('scroll', handleScroll);
     }, [visibleCount, contentItems, selectedCategories]);
+
+    useEffect(() => {
+        setIsAdmin(isAdminFromToken());
+    }, []);
 
     const loadContent = async () => {
         setLoading(true);
@@ -125,7 +135,7 @@ export const KnowledgeHubPage: React.FC = () => {
         }
     };
 
-        const loadCategories = async () => {
+    const loadCategories = async () => {
         setLoading(true);
         setError(null);
         try {
@@ -138,8 +148,6 @@ export const KnowledgeHubPage: React.FC = () => {
         }
     };
 
-
-    
     const confirmDelete = (item: ContentItem) => {
         setDeleteCandidate(item);
     };
@@ -157,10 +165,8 @@ export const KnowledgeHubPage: React.FC = () => {
 
     const handleSearchResults = (results: ContentItem[]) => {
         setContentItems(results);
-        setVisibleCount(3)
+        setVisibleCount(3);
     };
-
-
 
     if (loading) return <LoadingDots />;
     if (error) return <p className="text-center py-4 text-destructive">{error}</p>;
@@ -168,7 +174,8 @@ export const KnowledgeHubPage: React.FC = () => {
 
     return (
         <div className="flex flex-col items-center px-4 bg-card/80 mb-20 pb-52">
-                        {deleteCandidate && (
+            <SearchArticles onSearchResults={handleSearchResults} onClearSearch={loadContent} />
+            {deleteCandidate && (
                 <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
                     <div className="bg-card border border-white/20 rounded-lg p-6 shadow-lg max-w-md w-full text-white space-y-4">
                         <h2 className="text-xl font-bold">Delete Article</h2>
@@ -190,11 +197,9 @@ export const KnowledgeHubPage: React.FC = () => {
                     Knowledge Hub
                 </h1>
             </div>
-            <SearchArticles onSearchResults={handleSearchResults} onClearSearch={loadContent} />
 
-            {/* הוספת קומפוננטת הפילטר */}
             <div className="w-full max-w-7xl mb-6">
-                <CategoryArticles 
+                <CategoryArticles
                     selectedCategories={selectedCategories}
                     setSelectedCategories={setSelectedCategories}
                     categories={categories}
@@ -207,18 +212,23 @@ export const KnowledgeHubPage: React.FC = () => {
                 </Button>
             </div>
 
+            {isAdmin && (
+                <div className="flex justify-end mb-4">
+                    <Link to="/admin/tags">
+                        <Button variant="secondary" className="font-bold">Tag Management</Button>
+                    </Link>
+                </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-4 lg:grid-cols-6 gap-6 w-full max-w-7xl">
                 {contentItems
                     .filter(item => {
-                        // אם נבחרה "All" או אין קטגוריות נבחרות, הצג הכל
                         if (selectedCategories.includes('ALL')) {
                             return true;
                         }
-                        // אם לפריט אין קטגוריה ונבחרה קטגוריה ספציפית, לא להציג
                         if (!item.categoryid) {
                             return false;
                         }
-                        // בדוק אם קטגוריית הפריט נמצאת ברשימת הקטגוריות הנבחרות
                         return selectedCategories.includes(item.categoryid.toString());
                     })
                     .slice(0, visibleCount)
@@ -260,7 +270,7 @@ export const KnowledgeHubPage: React.FC = () => {
 
                             {item.categoryid && (
                                 <span style={{ width: 'fit-content' }} className="bg-primary/20 text-primary px-2 py-1 rounded-md text-xs">
-                                    {categories.find(cat => cat.id == item.categoryid)?.name}
+                                    {categories.find(cat => cat.id === item.categoryid)?.name}
                                 </span>
                             )}
 
@@ -290,7 +300,6 @@ export const KnowledgeHubPage: React.FC = () => {
 
                             <div className="flex justify-between items-center mt-auto rtl:flex-row-reverse gap-2">
                                 <TooltipProvider>
-                                    {/* כפתור Read More בצד ימין */}
                                     <Tooltip>
                                         <TooltipTrigger asChild>
                                             <Button
@@ -318,7 +327,6 @@ export const KnowledgeHubPage: React.FC = () => {
                                         <TooltipContent side="bottom">Read More</TooltipContent>
                                     </Tooltip>
 
-                                    {/* שאר הכפתורים בשמאל */}
                                     <div className="flex gap-2">
                                         <Tooltip>
                                             <TooltipTrigger asChild>
@@ -362,7 +370,6 @@ export const KnowledgeHubPage: React.FC = () => {
                                 </TooltipProvider>
                             </div>
 
-                            {/* הוספת קומפוננטת התגובות מתחת לכל מאמר */}
                             <div style={{ marginTop: "1.5rem", borderTop: "1px solid #444", paddingTop: "0.5rem" }}>
                                 <Comments articleId={item.id} userId={userId} />
                             </div>
@@ -372,4 +379,3 @@ export const KnowledgeHubPage: React.FC = () => {
         </div>
     );
 };
-//for commit

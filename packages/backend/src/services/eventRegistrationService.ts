@@ -135,5 +135,21 @@ async submitRegistrations(input: { userIds: string[], eventId: string }): Promis
     throw e;
   }
 }
+async deleteByEventId(eventId: string): Promise<number> {
+  const { data, error } = await this.getClient()
+    .from(this.tableName)
+    .delete()
+    .eq('event_id', eventId)
+    .select('*'); // מחזיר את הרשומות שנמחקו בפועל
+
+  if (error) {
+    console.error('DB error deleting registrations by eventId:', error);
+    throw new Error('Failed to delete registrations by eventId');
+  }
+
+  return data?.length || 0;
+}
+
+
 }
 export const eventRegistrationService = new EventRegistrationService();

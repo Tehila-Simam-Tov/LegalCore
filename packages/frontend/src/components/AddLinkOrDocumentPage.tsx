@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import {
   Form,
@@ -11,7 +10,6 @@ import {
 } from "../components/UI/Forms/forms";
 import { Input } from "../components/UI/Input/input";
 import { Button } from "../components/UI/Button/button";
-import { ChevronLeft } from "lucide-react";
 
 const categoryOptions = [
   { id: 1, name: "Research Papers" },
@@ -43,7 +41,6 @@ type FormValues = {
 };
 
 export const AddLinkOrDocumentPage: React.FC = () => {
-  const navigate = useNavigate();
   const form = useForm<FormValues>({
     defaultValues: {
       categoryid: 1,

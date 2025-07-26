@@ -20,9 +20,7 @@ export const addEventToGoogleCalendar = async ({
 }: EventInput) => {
   const oauth2Client = new google.auth.OAuth2();
   oauth2Client.setCredentials({ access_token: accessToken });
-
   const calendar = google.calendar({ version: 'v3', auth: oauth2Client });
-
   const event = {
     summary,
     description,
@@ -40,13 +38,11 @@ export const addEventToGoogleCalendar = async ({
       },
     },
   };
-
   const response = await calendar.events.insert({
     calendarId: 'primary',
     requestBody: event,
     conferenceDataVersion: 1,
   });
-
   return response.data;
 };
 

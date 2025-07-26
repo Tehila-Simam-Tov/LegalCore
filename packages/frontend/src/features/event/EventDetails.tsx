@@ -1,6 +1,6 @@
 import React from 'react';
 import { CohortEvent } from '@base-project/shared/';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../../components/Card';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../../components/Card';
 interface EventDetailsProps {
     event: CohortEvent
 }

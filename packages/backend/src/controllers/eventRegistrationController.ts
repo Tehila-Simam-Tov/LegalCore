@@ -41,7 +41,6 @@ export const eventRegistrationController = {
     }
   },
 
-
   add: async (req: Request, res: Response) => {
     try {
       const registration = req.body;
@@ -69,5 +68,18 @@ export const eventRegistrationController = {
       console.error('Error in eventRegistrationController.update:', error);
       res.status(500).json({ message: "Internal server error" });
     }
+  },
+      deleteByEventId: async (req: Request, res: Response) => {
+  const { eventId } = req.params;
+  try {
+    const deletedCount = await eventRegistrationService.deleteByEventId(eventId);
+    res.status(200).json({
+      success: true,
+      deletedCount,
+    });
+  } catch (error) {
+    console.error('Error in eventRegistrationController.deleteByEventId:', error);
+    res.status(500).json({ success: false, error: 'Internal server error' });
   }
+}
 }

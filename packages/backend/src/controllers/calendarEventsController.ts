@@ -57,7 +57,6 @@ export const updateCalendarEvent = async (req: Request, res: Response) => {
   if (!end || isNaN(Date.parse(end))) {
     return res.status(400).json({ error: 'Invalid or missing end time' });
   }
-
   try {
     const updatedEvent = await updateGoogleCalendarEventById({
       accessToken,

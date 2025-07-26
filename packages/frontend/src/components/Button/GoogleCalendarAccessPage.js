@@ -29,15 +29,19 @@ const GoogleCalendarAccessPage = ({ onLoginSuccess }) => {
     const initGoogleOAuth = () => {
       if (window.google && window.google.accounts && window.google.accounts.oauth2) {
         const tokenClient = window.google.accounts.oauth2.initTokenClient({
-          client_id: '198388485493-734husv9s3smoj8na951thts9ph8v1kf.apps.googleusercontent.com', // Replace with your own Client ID
-          scope: 'openid email profile https://www.googleapis.com/auth/calendar.events', // Requesting Calendar access
+          client_id: '198388485493-734husv9s3smoj8na951thts9ph8v1kf.apps.googleusercontent.com', 
+          scope: 'openid email profile https://www.googleapis.com/auth/calendar.events', 
           callback: async (tokenResponse) => {
             const accessToken = tokenResponse.access_token;
+            const expiresIn = tokenResponse.expires_in; 
             console.log('✅ get access token:', accessToken);
             
             // Store the access token in localStorage
             localStorage.setItem('googleCalendarAccessToken', accessToken);
-
+          if (expiresIn) {
+              const expiryTime = Date.now() + expiresIn * 1000;
+              localStorage.setItem('googleCalendarAccessTokenExpiry', expiryTime.toString());
+            }
             // Call a callback if provided (e.g. to move to the next step in the app)
             if (onLoginSuccess) onLoginSuccess();
           },

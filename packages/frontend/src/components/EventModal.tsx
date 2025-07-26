@@ -1,6 +1,5 @@
 import { CohortEvent } from "@base-project/shared/src/models/CohortEvent";
 import { PencilLine, Trash2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 import { Button } from "../components/UI/Button/button";
 import UpdateEventForm from './UpdateEventForm'
 import {useDeleteEvent} from '../hooks/useEvents'
@@ -18,16 +17,11 @@ interface ModalProps {
 
 
 const EventModal: React.FC<ModalProps> = ({ isOpen, onClose, content }) => {
-    const icon = `<svg fill="none" stroke="black" viewBox="0 0 24 24"
-     stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="w-8 h-8">
-     <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-</svg>`;
 
     const [events, setEvents] = useState<CohortEvent[]>(content);
     const [selectedEventEdit, setSelectedEventEdit]=useState<string|null>(null);
     const [selectedEventDelete, setSelectedEventDelete]=useState<string|null>(null);
     const {data, loading,error}=useDeleteEvent(selectedEventDelete!);
-    const navigate = useNavigate();
     const cardContainerStyle: React.CSSProperties = {
         display: 'flex',
         flexDirection: 'column', // Stack elements vertically
@@ -76,7 +70,7 @@ const EventModal: React.FC<ModalProps> = ({ isOpen, onClose, content }) => {
             setEvents(events.filter(event => event.id !== selectedEventDelete));
             setSelectedEventDelete(null);
         }
-    }, [data,selectedEventDelete]);
+    }, [data,selectedEventDelete,events]);
 
     useEffect(()=>{
 
@@ -126,7 +120,7 @@ const EventModal: React.FC<ModalProps> = ({ isOpen, onClose, content }) => {
                     {/* </> */}
                     {/* ) : ( */}
                     <>
-                        {events.length == 1 ?
+                        {events.length === 1 ?
                             <h5 style={h5Style} className="text-xl text-muted-foreground mt-10">You have one meeting today:</h5> :
                             <h5 style={h5Style} className="text-xl text-muted-foreground mt-10">You have several meetings today:</h5>
                         }

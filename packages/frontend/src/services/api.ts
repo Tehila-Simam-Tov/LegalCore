@@ -30,8 +30,7 @@
 
 
 import axios from 'axios';
-import { Item, ItemsResponse, ItemResponse, Cohort } from '@base-project/shared';
-export { apiClient }; // הוספת שורת export
+import { Cohort } from '@base-project/shared';
 
 const API_URL = process.env.REACT_APP_API_URL;
 const apiClient = axios.create({
@@ -49,6 +48,9 @@ apiClient.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+export { apiClient }; // הוספת שורת export
+
 export const apiService = {
   // Health check
   // checkHealth: async () => {

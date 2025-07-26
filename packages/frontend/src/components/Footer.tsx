@@ -57,7 +57,9 @@ const Footer = () => {
                 <li><Link to="/accelerator" className="hover:text-foreground transition-colors">Global Accelerator</Link></li>
                 <li><Link to="/knowledge-hub" className="hover:text-foreground transition-colors">Knowledge Hub</Link></li>
                 <li><Link to="/coming-soon" className="hover:text-foreground transition-colors">Stakeholders Directory</Link></li>
-                <li><Link to="/coming-soon" className="hover:text-foreground transition-colors">Apply Now</Link></li>
+                {/* <li><Link to="/coming-soon" className="hover:text-foreground transition-colors">Apply Now</Link></li> */}
+                <li><Link to="/cancel-standing-order" className="hover:text-foreground transition-colors">Canceling a standing order</Link></li>
+
               </ul>
             </div>
           )}
@@ -91,9 +93,14 @@ const Footer = () => {
               © 2025 JustLaw. All rights reserved.
             </p>
             <div className="flex space-x-6 text-muted-foreground">
-              <a href="#" className="hover:text-foreground transition-colors">Privacy Policy</a>
+              {/* <a href="#" className="hover:text-foreground transition-colors">Privacy Policy</a>
               <a href="#" className="hover:text-foreground transition-colors">Terms of Service</a>
-              <a href="#" className="hover:text-foreground transition-colors">Cookie Policy</a>
+              <a href="#" className="hover:text-foreground transition-colors">Cookie Policy</a> */}
+              <button className="hover:text-foreground transition-colors" onClick={() => {/* handle action */}}>Privacy Policy</button>
+              <button className="hover:text-foreground transition-colors" onClick={() => {/* handle action */}}>Terms of Service</button>
+              <button className="hover:text-foreground transition-colors" onClick={() => {/* handle action */}}>Cookie Policy</button>
+
+
             </div>
           </div>
         </div>

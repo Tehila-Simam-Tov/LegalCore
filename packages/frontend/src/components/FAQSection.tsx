@@ -6,7 +6,7 @@ const FAQSection = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("/api/faqs")
+    fetch("http://localhost:3001/api/faqs")
       .then((res) => res.json())
       .then((data) => {
         setFaqs(data);

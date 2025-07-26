@@ -3,7 +3,6 @@ import React, { useEffect, useState } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { useForm } from 'react-hook-form';
-import { Cohort } from '@base-project/shared';
 import { useCreateCohort } from '../../hooks/useCohort';
 import {Button} from '../../components/UI/Button/button';
 import {X } from "lucide-react"; 
@@ -26,11 +25,10 @@ type FormValues = {
 };
 
 type Props = {
-  onSuccess: (cohort: Cohort) => void;
   onClose:()=>void;
 };
 
-export const CreateCohortForm: React.FC<Props> = ({ onSuccess, onClose }) => {
+export const CreateCohortForm: React.FC<Props> = ({ onClose }) => {
   const { register, watch, handleSubmit, formState: { errors }, reset, setValue } = useForm<FormValues>({
     defaultValues: {
       name: '',
@@ -46,9 +44,8 @@ export const CreateCohortForm: React.FC<Props> = ({ onSuccess, onClose }) => {
   useEffect(() => {
     if (data) {
       reset();
-      onSuccess(data);
     }
-  }, [data, onSuccess, reset]);
+  }, [data, reset]);
 
   //sending the new cohort details to the server
   const onSubmit = async (vals: FormValues) => {
