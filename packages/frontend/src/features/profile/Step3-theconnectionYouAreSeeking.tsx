@@ -124,7 +124,8 @@ const Step3_TheConnectionYouAreSeeking: React.FC<{
               {connectionOptions.map((option) => (
                 <label
                   key={option}
-                  className="flex items-center gap-2 cursor-pointer text-pink-700"
+                  className="flex flex-row-reverse items-center gap-2 cursor-pointer text-pink-700"
+
                 >
                   <input
                     type="checkbox"
@@ -163,7 +164,7 @@ const Step3_TheConnectionYouAreSeeking: React.FC<{
               {engagementOptions.map((option) => (
                 <label
                   key={option}
-                  className="flex items-center gap-2 cursor-pointer text-pink-700"
+                  className="flex flex-row-reverse items-center gap-2 cursor-pointer text-pink-700"
                 >
                   <input
                     type="checkbox"
@@ -198,7 +199,7 @@ const Step3_TheConnectionYouAreSeeking: React.FC<{
           <Input
             {...register("contactInfo.phone")}
             placeholder="Enter phone number"
-            className="bg-input border border-border focus:ring-ring focus:border-primary text-white"
+          className="text-left text-white"
           />
         </div>
 
@@ -209,7 +210,7 @@ const Step3_TheConnectionYouAreSeeking: React.FC<{
           <Input
             {...register("contactInfo.linkedInUrl")}
             placeholder="Enter LinkedIn profile URL"
-            className="bg-input border border-border focus:ring-ring focus:border-primary text-white"
+          className="text-left text-white"
           />
           {errors.contactInfo?.linkedInUrl && (
             <p className="text-red-500 text-sm">{errors.contactInfo.linkedInUrl.message}</p>
@@ -223,7 +224,7 @@ const Step3_TheConnectionYouAreSeeking: React.FC<{
           <Input
             {...register("contactInfo.websiteUrl")}
             placeholder="Enter your website"
-            className="bg-input border border-border focus:ring-ring focus:border-primary text-white"
+          className="text-left text-white"
           />
           {errors.contactInfo?.websiteUrl && (
             <p className="text-red-500 text-sm">{errors.contactInfo.websiteUrl.message}</p>
@@ -237,7 +238,7 @@ const Step3_TheConnectionYouAreSeeking: React.FC<{
           <Input
             {...register("contactInfo.other")}
             placeholder="Other contact method"
-            className="bg-input border border-border focus:ring-ring focus:border-primary text-white"
+          className="text-left text-white"
           />
         </div>
       </div>
@@ -257,11 +258,14 @@ const Step3_TheConnectionYouAreSeeking: React.FC<{
 
       {/* Navigation Buttons */}
       <div className="flex justify-between pt-4">
-        <Button type="button" variant="outline" onClick={prevStep} size="lg">
-          ← Back
-        </Button>
         <Button type="submit" variant="default" size="lg">
+
           Next
+        </Button>
+        <Button type="button" variant="outline" onClick={prevStep} size="lg">
+
+           ← Back
+         
         </Button>
       </div>
     </form>

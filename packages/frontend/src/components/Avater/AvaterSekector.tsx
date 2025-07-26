@@ -1,10 +1,9 @@
 import React, { useRef, useState } from "react"
-import { Camera, X, Trash2 } from "lucide-react"
+import { Camera, X, Trash2, User } from "lucide-react"
+
 
 const avatarOptions = [
   '/avatars/1.jpg',
-  '/avatars/heppy.gif',
-  '/avatars/images.jpg',
   '/avatars/2.jpg',
   '/avatars/3.jpg',
   '/avatars/4.jpg',
@@ -47,7 +46,8 @@ export const AvatarSelector: React.FC<{
               className="w-full h-full object-cover"
             />
           ) : (
-            <span>👤</span>
+            <User color="black" size={64} />
+
           )}
         </div>
 

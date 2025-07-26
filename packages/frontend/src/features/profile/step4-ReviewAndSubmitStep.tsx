@@ -44,6 +44,7 @@ interface Props {
 }
 
 const ReviewAndSubmitStep: React.FC<Props> = ({ formData, setStep, isUpdate }) => {
+  console.log(formData);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
@@ -157,21 +158,28 @@ const ReviewAndSubmitStep: React.FC<Props> = ({ formData, setStep, isUpdate }) =
       localStorage.removeItem(`${draftKey}_last_saved`);
       console.log(`🗑️ נוקה localStorage עבור ${draftKey} אחרי שמירה מוצלחת`);
 
-    } catch (err: any) {
-      if (err.response?.data?.errors && Array.isArray(err.response.data.errors)) {
-        setErrorMessage("Validation failed");
-        setFieldErrors(err.response.data.errors);
-      } else if (err.response?.data?.error) {
-        setErrorMessage(err.response.data.error);
-      } else if (err.request) {
-        setErrorMessage("Could not connect to the server. Please check your internet connection.");
-      } else {
-        setErrorMessage("An unexpected error occurred.");
-      }
-    } finally {
-      setIsSubmitting(false);
+     } catch (err: any) {
+    if (err.response?.data?.errors && Array.isArray(err.response.data.errors)) {
+      setErrorMessage("Validation failed");
+      setFieldErrors(err.response.data.errors);
+
+    } else if (err.response?.data?.message) {
+      setErrorMessage(err.response.data.message);
+
+    } else if (err.response?.data?.error) {
+      setErrorMessage(err.response.data.error);
+
+    } else if (err.request) {
+      setErrorMessage("Could not connect to the server. Please check your internet connection.");
+
+    } else {
+      setErrorMessage("An unexpected error occurred.");
     }
-  };
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
 
   const imageSrc =
     step1?.image

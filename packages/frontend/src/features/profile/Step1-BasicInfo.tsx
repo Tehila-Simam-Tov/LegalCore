@@ -185,7 +185,8 @@ const Step1_BasicInfo: React.FC<Step1Props> = ({
             },
           })}
           placeholder="Enter your full name"
-          className="bg-input border border-border focus:ring-ring focus:border-primary text-white"
+          className="text-left text-white"
+          // className="bg-input border border-border focus:ring-ring focus:border-primary text-white"
         />
         {errors.name && <p className="text-red-600 text-sm mt-1">{errors.name.message}</p>}
       </div>
@@ -200,7 +201,7 @@ const Step1_BasicInfo: React.FC<Step1Props> = ({
           id="email"
           value={userEmail}
           readOnly
-          className="bg-muted border border-border text-white"
+          className="text-left text-white"
         />
       </div>
 
@@ -223,7 +224,7 @@ const Step1_BasicInfo: React.FC<Step1Props> = ({
             },
           })}
           placeholder="https://yourproject.com"
-          className="bg-input border border-border focus:ring-ring focus:border-primary text-white"
+          className="text-left text-white"
         />
       </div>
 

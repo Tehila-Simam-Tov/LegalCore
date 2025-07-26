@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import * as profileService from '../services/profileService';
 import { Profile } from '@base-project/shared/src/models/Profile';
-import { validateProfile } from '../validators/profileValidation';
+import validateProfileData from '../validators/profileValidation';
 
 
 /**
@@ -30,12 +30,17 @@ export const update = async (req: Request, res: Response) => {
   try {
     const userId = req.params.id || req.body.user_id;
 
-    // Check if userId is provided
-    // בדיקה אם נשלח userId
     if (!userId) {
       return res.status(400).json({ success: false, message: "Missing userId" }); // 400
     }
-
+    const { valid, errors } = validateProfileData(req.body);
+    if (!valid) {
+      console.log('❌ Validation errors:', errors);
+      return res.status(400).json({
+        error: "Validation failed",
+        errors: errors,
+      });
+      }
     const updateData: Partial<Profile> = req.body;
     const accessToken = req.headers.authorization?.split(' ')[1];
 
@@ -182,18 +187,22 @@ export const getAll = async (_req: Request, res: Response) => {
  */
 export const create = async (req: Request, res: Response) => {
   try {
-  // const { valid, errors } = validateProfile(req.body);
+    const { valid, errors } = validateProfileData(req.body);
+    if (!valid) {
+      console.log('❌ Validation errors:', errors);
+      return res.status(400).json({
+        error: "Validation failed",
+        errors: errors,
+      });
+      }
 
-  // if (!valid) {
-  //   console.log('❌ Validation errors:', errors);
-  //   return res.status(400).json({
-  //     error: "Validation failed",
-  //     errors: errors,
-  //   });
-    
-  // }
+    const userId = req.body.user_id;
+    const existing = await profileService.getProfileByIdAdmin(userId);
+    if (existing) {
+      return res.status(409).json({ success: false, message: "Profile already exists" }); // 409
+    }
+
     const profileData: Partial<Profile> = req.body;
-
     const accessToken = req.headers.authorization?.split(' ')[1];
 
     if (accessToken) {
@@ -205,7 +214,7 @@ export const create = async (req: Request, res: Response) => {
     return res.status(201).json({ success: true }); // 201
   } catch (err: any) {
     console.error('❌ Error creating profile:', err , err.stack);
-    // דוגמה: כתובת מייל כבר קיימת
+
     if (err?.code === 'EMAIL_EXISTS') {
       return res.status(409).json({ success: false, message: 'Email already exists' }); // 409
     }
@@ -213,4 +222,5 @@ export const create = async (req: Request, res: Response) => {
     return res.status(500).json({ success: false, message: 'Failed to create profile' }); // 500
   }
 };
+
 
