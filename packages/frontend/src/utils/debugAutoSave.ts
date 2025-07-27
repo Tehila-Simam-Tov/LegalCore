@@ -11,6 +11,8 @@ export const debugAutoSave = {
     
     const profileKey = "profile_form_draft";
     const profileData = localStorage.getItem(profileKey);
+    const backupKey = `${profileKey}_backup`;
+    const backupData = localStorage.getItem(backupKey);
     
     if (profileData) {
       try {
@@ -23,6 +25,12 @@ export const debugAutoSave = {
       }
     } else {
       console.log("📭 אין נתוני פרופיל שמורים");
+    }
+    
+    if (backupData) {
+      console.log("💾 קיים גיבוי לפרופיל");
+    } else {
+      console.log("📭 אין גיבוי לפרופיל");
     }
   },
 
@@ -91,7 +99,8 @@ export const debugAutoSave = {
   // ניקוי נתונים שמורים
   clearProfileData: () => {
     localStorage.removeItem("profile_form_draft");
-    console.log("🗑️ נוקו נתוני הפרופיל");
+    localStorage.removeItem("profile_form_draft_backup");
+    console.log("🗑️ נוקו נתוני הפרופיל והגיבוי");
   },
 
   // בדיקת זמינות localStorage
