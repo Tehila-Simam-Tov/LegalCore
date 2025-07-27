@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import {useCallback, useEffect, useState} from "react";
 import Calendar from "./calendar/MeetingsInCalendar";
 import EventModal from "./EventModal";
 import { EventRegistration } from "@base-project/shared/src/models/EventRegistration";
@@ -121,50 +121,19 @@ export const MyAccelarator = () => {
         }
     }, []);
     useEffect(() => {
-        // const userId = localStorage.getItem('userId');
-        // if (!userId) {
-        //     alert('You are in the site as a geust. Please log in');
-        //     return;
-        // }
-        // if (events?.length === 0) {
-        //     fetchMeetings();
-        //     setOpenCalendar(true);
-        // }
         const userId = localStorage.getItem('userId');
         if (!userId) {
-            // alert('You are in the site as a geust. Please log in');
+
             return;
         }
-        // alert(':+1:');
-        // if (events?.length === 0 || events == null) {
-        if (events == null) {
+
+        // if (events == null) {
             fetchMeetings();
             setOpenCalendar(true);
-        }
-        // if (events == null || events.length === 0) {
-        //     if (localStorage.getItem('userId') == null || localStorage.getItem('userId') === '') {
-        //         alert('You are in the site as a geust. Please log in');
-        //     } else {
-        //         alert(':+1:');
-        //         fetchMeetings();
-        //         setOpenCalendar(true);
-        //     }
         // }
+
     }, [fetchMeetings, isModalOpen])
-    // const onDateSelect1 = (date: Date | { start: Date, end: Date }) => {
-    //     alert(date instanceof Date ? "Selected date:" + date : "Selected date:" + date.start + ", " + date.end); // Handle the selected date here
-    //     if (date instanceof Date || date == null)
-    //         setDate(date);
-    //     if (events)
-    //         for (let i = 0; i < events?.length; i++) {
-    //             const eventStartTime = events.at(i)?.startTime;
-    //             // בדוק אם eventStartTime קיים ושהוא מופע של Date
-    //             if (date instanceof Date && eventStartTime instanceof Date && date.getDate() === eventStartTime.getDate()) {
-    //                 setEvent(events[i]);
-    //             }
-    //         }
-    //     openModal();
-    // }
+    
     const goBack = () => {
         navigate('/accelerator');
     }

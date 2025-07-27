@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import GoogleCalendarAccessPage from '../../components/Button/GoogleCalendarAccessPage';
 
 /**
@@ -10,9 +9,8 @@ interface Props {
   onLogin: (generalAccessToken: string | null) => void;
 }
 const LoginToCalenderPage: React.FC<Props> = ({ onLogin }) => {
-  const [message, setMessage] = useState<string | null>(null); // Optional message to display
-  const [error, setError] = useState<string | null>(null);     // Optional error to display
-  const navigate = useNavigate();
+  const [message, ] = useState<string | null>(null); // Optional message to display
+  const [error, ] = useState<string | null>(null);     // Optional error to display
 
   /**
    * This function is called after successful login.

@@ -1,12 +1,12 @@
 import { CohortEvent } from "@base-project/shared/src/models/CohortEvent";
 import { PencilLine, Trash2 } from "lucide-react";
-import { Button } from "../components/UI/Button/button";
+import {Button} from "./UI/Button/button";
 import UpdateEventForm from './UpdateEventForm'
 import {useDeleteEvent} from '../hooks/useEvents'
 import {useUserRoleByEmail} from '../hooks/useUsers'
 import {Tooltip,TooltipContent, TooltipProvider, TooltipTrigger,} from "../components/UI/tooltip";
 import {X } from "lucide-react"; 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import '../features/event/EventModal.css'
 
 interface ModalProps {
@@ -40,7 +40,7 @@ const EventModal: React.FC<ModalProps> = ({ isOpen, onClose, content }) => {
         backgroundColor: 'rgb(15 44 77)',
         color: '#f9f9f9',
         border: '1px solid #ff338f',
-        borderRadius:'15px',
+        borderRadius: '15px',
         // textAlign:'center'
     };
 
@@ -75,26 +75,27 @@ const EventModal: React.FC<ModalProps> = ({ isOpen, onClose, content }) => {
     );
     };
 
-    useEffect(() => {
-        if (data) {
-            executeDelete()
-        }
-    }, [data,selectedEventDelete,events]);
-
-    useEffect(()=>{
-
-    },[confirmedEventDelete])
-
-    const executeDelete = async () => {
+    const executeDelete = useCallback(async () => {
         if (!confirmedEventDelete) return;
         if (data) {
             setEvents(events.filter(event => event.id !== selectedEventDelete));
             setSelectedEventDelete(null);
-            setConfirmedEventDelete(null)
+            setConfirmedEventDelete(null);
         } else {
             alert('Deletion failed.');
         }
-    };
+    }, [confirmedEventDelete, data, selectedEventDelete, events]);
+
+
+    useEffect(()=>{
+
+    },[confirmedEventDelete]) 
+
+    useEffect(() => {
+        if (data) {
+            executeDelete();
+        }
+    }, [data, selectedEventDelete, events, executeDelete]);
 
     useEffect(()=>{
 
@@ -127,7 +128,7 @@ const EventModal: React.FC<ModalProps> = ({ isOpen, onClose, content }) => {
                         )}
             <div className="modal-content">
                 <TooltipProvider>
-                    <div className='close-button' >
+                    <div className='close-button'>
                         <Tooltip>
                             <TooltipTrigger asChild>
                                 <Button
@@ -135,7 +136,7 @@ const EventModal: React.FC<ModalProps> = ({ isOpen, onClose, content }) => {
                                     size="sm"
                                     onClick={()=>{onClose(events)}}
                                 >
-                                    <X className="w-5 h-5 text-white" />
+                                    <X className="w-5 h-5 text-white"/>
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent
