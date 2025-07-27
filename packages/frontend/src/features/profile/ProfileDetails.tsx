@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "../../components/UI/Button/button"; // Ensure this path is correct for your Button component
-import { X } from "lucide-react"; // Import the X icon for the close button
+import { X,User } from "lucide-react"; // Import the X icon for the close button
 
 // Updated Profile type to include all relevant fields from your database schema
 export type Profile = {
@@ -60,11 +60,15 @@ const ProfileDetails: React.FC = () => {
                     // Assumed API endpoint to fetch a single profile by ID.
                     // You might need to adjust this path based on your backend.
                     const res = await fetch(`/api/profile-search/profile/${id}`);
+                    
                     if (!res.ok) {
                         throw new Error(`Failed to fetch profile: ${res.statusText}`);
                     }
                     const json = await res.json();
                     setProfile(json.data.profile); // Adjust this based on your API response structure
+                            console.log(profile)
+
+
                 } catch (err) {
                     console.error("Error fetching profile details:", err);
                     setError("Failed to load profile details. Please try again.");
@@ -73,6 +77,7 @@ const ProfileDetails: React.FC = () => {
                 }
             };
             fetchProfileDetails();
+            
         }
     }, [id, profile, location.state]); // Dependencies: re-run effect if id, profile, or location.state changes
 
@@ -121,6 +126,7 @@ const ProfileDetails: React.FC = () => {
     }
 
     return (
+        
         // Main modal overlay - fixed position, covers screen, semi-transparent background
         <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4">
             {/* Modal content container - the "window" */}
@@ -151,9 +157,8 @@ const ProfileDetails: React.FC = () => {
                                 }}
                             />
                         ) : (
-                            <div className="text-gray-400 text-6xl">
-                                👤
-                            </div>
+            <User color="black" size={64} />
+
                         )}
                     </div>
                 </div>
@@ -203,12 +208,15 @@ const ProfileDetails: React.FC = () => {
                                 <span className="font-semibold text-white">Contact Information:</span>
                             </p>
                             <div className="pl-4">
-                                {profile.contact_phone_visible && profile.contact_info.phone && (
+                                {/* profile.contact_phone_visible && */}
+                                { profile.contact_info.phone && (
                                     <p className="text-base text-gray-100 mb-1">
                                         <span className="font-medium text-gray-300">Phone:</span> {profile.contact_info.phone}
                                     </p>
                                 )}
-                                {profile.contact_linkedin_visible && profile.contact_info.linkedin && (
+                                
+                                {/* profile.contact_linkedin_visible && */}
+                                { profile.contact_info.linkedin && (
                                     <p className="text-base text-gray-100 mb-1">
                                         <span className="font-medium text-gray-300">LinkedIn:</span>{" "}
                                         <a href={profile.contact_info.linkedin} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline break-all">
@@ -216,7 +224,8 @@ const ProfileDetails: React.FC = () => {
                                         </a>
                                     </p>
                                 )}
-                                {profile.contact_website_visible && profile.contact_info.website && (
+                                {/* profile.contact_website_visible &&  */}
+                                {profile.contact_info.website && (
                                     <p className="text-base text-gray-100 mb-1">
                                         <span className="font-medium text-gray-300">Website:</span>{" "}
                                         <a href={profile.contact_info.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline break-all">
@@ -224,7 +233,8 @@ const ProfileDetails: React.FC = () => {
                                         </a>
                                     </p>
                                 )}
-                                {profile.contact_other_visible && profile.contact_info.other && (
+                                {/* profile.contact_other_visible &&  */}
+                                {profile.contact_info.other && (
                                     <p className="text-base text-gray-100 mb-1">
                                         <span className="font-medium text-gray-300">Other Contact:</span> {profile.contact_info.other}
                                     </p>
