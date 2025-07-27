@@ -1,6 +1,6 @@
 import { useState, useEffect,useCallback } from 'react';
 import { User } from '@base-project/shared/src';
-import { fetchUsers,addParticipantsToCohort ,fetchApplicationsByCohort,fetchApplicationsDetailsByCohort} from '../services/participantService';
+import { fetchUsers,addParticipantsToCohort ,fetchApplicationsByCohort,fetchApplicationsDetailsByCohort,fetchUserRoleByEmail} from '../services/participantService';
 import { AcceleratorApplication } from '@base-project/shared';
 
 interface Participant {
@@ -92,4 +92,23 @@ export function useApplicationsDetailsByCohort(cohortId:string) {
     }, [cohortId]);
 
   return { data, loading, error };
+}
+
+//fetch user role by email
+export function useUserRoleByEmail(email:string) {
+  const [role, setRole] = useState<string | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+      if(email){
+      setLoading(true);
+      fetchUserRoleByEmail(email!)
+        .then(data => setRole(data))
+        .catch(e => setError(e.message))
+        .finally(() => setLoading(false));
+      }
+    }, [email]);
+
+  return { role, loading, error };
 }

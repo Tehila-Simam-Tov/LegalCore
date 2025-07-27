@@ -11,7 +11,7 @@ import { Link } from 'react-router-dom';
 import { Cohort } from '@base-project/shared';
 import { CreateCohortForm } from '../features/accelerator/CreateCohortForm';
 import '../features/event/EventModal.css'
-
+import {useUserRoleByEmail} from '../hooks/useUsers'
 import CohortList from '../components/CohortList';
 
 
@@ -23,6 +23,8 @@ const AcceleratorOptions = () => {
     const [cohorts, setCohorts] = useState<Cohort[]>([]);
     const [cohortsLoading, setCohortsLoading] = useState(true);
     const [cohortsError, setCohortsError] = useState<string | null>(null);
+    const userEmail=localStorage.getItem("userEmail");
+    const {role, loading,error}=useUserRoleByEmail(userEmail!);
 
     // Fetch cohorts ONCE on page load
     useEffect(() => {
@@ -43,7 +45,9 @@ const AcceleratorOptions = () => {
         return () => { mounted = false; };
     }, []);
 
-
+        useEffect(() => {
+            
+        }, [userEmail]);
 
     //open or close add cohort form
     const toggleCohortForm = () => {
@@ -56,7 +60,8 @@ const AcceleratorOptions = () => {
     }
     return (
         <>
-                <main className="flex-1 pb-1 px-6 container mx-auto">
+        <main className="flex-1 pb-1 px-6 container mx-auto">
+        {(!loading&&!error&&(role==='admin'))&&
         <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-end' }}>
             {/* create cohort button */}
             <TooltipProvider>
@@ -187,7 +192,7 @@ const AcceleratorOptions = () => {
              )}
          </div>
      )}
-     </div>
+     </div>}
        </main>
         </>
     );
