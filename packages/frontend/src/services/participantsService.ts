@@ -10,12 +10,9 @@ interface UpdateGoogleEventResponse {
   error?: string;   // Optional error message in case of failure
 }
 
-/**
- * Adds participants (attendees) to an existing Google Calendar event.
- * 
- * @param eventId - The ID of the Google Calendar event.
- * @param attendees - A list of attendees to be added (each with an email).
- */
+
+// Adds participants (attendees) to an existing Google Calendar event.
+
 export async function addParticipantsToGoogleCalendarEvent(
   eventId: string,
   attendees: Attendee[]
@@ -42,12 +39,8 @@ export async function addParticipantsToGoogleCalendarEvent(
   }
 }
 
-/**
- * Registers a user to an event in the backend system (not related to Google Calendar).
- * 
- * @param eventId - The ID of the event to register to.
- * @param userId - The ID of the user to register.
- */
+
+// Registers a user to an event in the backend system (not related to Google Calendar).
 export const registerUserToEvent = async (eventId: string, userId: string) => {
   await fetch('http://localhost:3001/api/eventsregistration/add', {
     method: 'POST', // Sends a POST request to register the user
