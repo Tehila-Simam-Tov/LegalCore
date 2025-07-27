@@ -1,5 +1,4 @@
 import AdminTagsPage from '../pages/AdminTags';
-import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import App from '../App';
 import SignupForm from '../features/auth/RegisterPage';
@@ -39,7 +38,6 @@ import { AddContentTypeSelector } from '../components/AddContentTypeSelector';
 import Draft  from '../features/content/Draft';
 import { Toaster } from '../components/UI/toaster'; // **ודא שהנתיב נכון לאצלך!**
 import AddGoogleEventForm from '../features/event/AddGoogleEventForm';
-import LoginToCalenderPage from '../features/auth/LoginToCalenderPage';
 
 import ProfileDetails from '../features/profile/ProfileDetails';
 
@@ -58,15 +56,13 @@ import ProfilesPage from '../features/profile/ProfilesPage';
 
 // import DonationPage from '../pages/DonationPage'; // ייבוא רכיב תרומה
 import Accelerator from '../components/Accelerator';
-import DonorDashboard from '../components/DonorDashboard';
 import DonationPage from '../pages/DonationPage'; // ייבוא רכיב תרומה
-
-// כאן אמור להיות המשתמש מהקונטקסט/סטייט, כרגע דוגמה:
-const user = { role: 'admin' };
-
 import { MyAccelarator } from '../components/myAccelarator';
 
 import CancelStandingOrderPage from '../pages/CancelStandingOrderPage';
+// כאן אמור להיות המשתמש מהקונטקסט/סטייט, כרגע דוגמה:
+const user = { role: 'admin' };
+
 
 // import DonationPage from '../pages/';
 

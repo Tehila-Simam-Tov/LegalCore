@@ -140,8 +140,6 @@ app.use('/api/cancel-standing-order', cancelRoute);
 // app.use('/api/uploadFile', uploadFileRoutes); // Uncomment if needed
 
 // PayPal and dynamic donation route
-const paypalClientInstance = getPaypalClient();
-app.use('/api/donations', createDonationRouter(paypalClientInstance));
 app.use('/api/subscriptions', subscriptionRoutes);
 app.post('/api/paypal/webhook', handlePayPalWebhook); 
 

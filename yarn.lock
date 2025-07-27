@@ -1096,7 +1096,7 @@
     "@babel/helper-string-parser" "^7.27.1"
     "@babel/helper-validator-identifier" "^7.27.1"
 
-"@base-project/backend@file:C:\\Users\\user\\דסי\\הנדסאים\\שנה ב\\פרקטיקום\\tryy\\legalcore\\packages\\backend":
+"@base-project/backend@file:C:\\Users\\user\\דסי\\הנדסאים\\שנה ב\\פרקטיקום\\try\\legalcore\\packages\\backend":
   version "1.0.0"
   resolved "file:packages/backend"
   dependencies:
@@ -1128,7 +1128,7 @@
     uuid "^11.1.0"
     validator "^13.15.15"
 
-"@base-project/shared@^1.0.0", "@base-project/shared@file:C:\\Users\\user\\דסי\\הנדסאים\\שנה ב\\פרקטיקום\\tryy\\legalcore\\packages\\shared":
+"@base-project/shared@^1.0.0", "@base-project/shared@file:C:\\Users\\user\\דסי\\הנדסאים\\שנה ב\\פרקטיקום\\try\\legalcore\\packages\\shared":
   version "1.0.0"
   resolved "file:packages/shared"
 
@@ -6687,7 +6687,7 @@ fresh@0.5.2:
   resolved "https://registry.npmjs.org/fresh/-/fresh-0.5.2.tgz"
   integrity sha512-zJ2mQYM18rEFOudeV4GShTGIQ7RbzA7ozbU9I/XBpm7kqgMywgmylMwXHxZJmkVoYkna9d2pVXVXPdYTP9ej8Q==
 
-"frontend@file:C:\\Users\\user\\דסי\\הנדסאים\\שנה ב\\פרקטיקום\\tryy\\legalcore\\packages\\frontend":
+"frontend@file:C:\\Users\\user\\דסי\\הנדסאים\\שנה ב\\פרקטיקום\\try\\legalcore\\packages\\frontend":
   version "0.1.0"
   resolved "file:packages/frontend"
   dependencies:
@@ -9455,6 +9455,11 @@ node-addon-api@^8.3.0:
   version "8.4.0"
   resolved "https://registry.npmjs.org/node-addon-api/-/node-addon-api-8.4.0.tgz"
   integrity sha512-D9DI/gXHvVmjHS08SVch0Em8G5S1P+QWtU31appcKT/8wFSPRcdHadIFSAntdMMVM5zz+/DL+bL/gz3UDppqtg==
+
+node-cron@^4.2.1:
+  version "4.2.1"
+  resolved "https://registry.npmjs.org/node-cron/-/node-cron-4.2.1.tgz"
+  integrity sha512-lgimEHPE/QDgFlywTd8yTR61ptugX3Qer29efeyWw2rv259HtGBNn1vZVmp8lB9uo9wC0t/AT4iGqXxia+CJFg==
 
 node-domexception@^1.0.0:
   version "1.0.0"
