@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Calendar from "./calendar/MeetingsInCalendar";
 import EventModal from "./EventModal";
 import { EventRegistration } from "@base-project/shared/src/models/EventRegistration";
@@ -6,6 +6,8 @@ import { CohortEvent } from "@base-project/shared/src/models/CohortEvent";
 import axios from "axios";
 import { Button } from "./UI/Button/button";
 import { useNavigate } from "react-router-dom";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./UI/tooltip";
+import { ArrowLeft, CalendarX } from "lucide-react";
 
 
 const LoadingDots: React.FC = () => (
@@ -36,6 +38,17 @@ const LoadingDots: React.FC = () => (
     </div>
 );
 
+const NoEventsMessage: React.FC = () => (
+    <div className="flex flex-col items-center justify-center gap-4 py-16 bg-white/5 rounded-lg shadow-inner border border-white/10">
+    <CalendarX className="w-12 h-12 text-gray-400 mb-2" />
+    <span className="text-lg text-gray-300 font-semibold">
+      You don't have any events for the next month
+    </span>
+    <span className="text-sm text-gray-400">
+      Check back soon or explore other opportunities!
+    </span>
+  </div>
+);
 
 export const MyAccelarator = () => {
     const [isModalOpen, setModalOpen] = useState<boolean>(false);
@@ -46,6 +59,7 @@ export const MyAccelarator = () => {
     const [isOpenCalendar, setOpenCalendar] = useState<boolean>(false);
     const [event, setEvent] = useState<CohortEvent[] | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
+    const [noEvents, setNoEvents] = useState<boolean>(false);
     const navigate = useNavigate();
 
     const openModal = () => setModalOpen(true);
@@ -94,21 +108,30 @@ export const MyAccelarator = () => {
     // }
 
     const fetchMeetings = useCallback(async () => {
-    try {
-        const registrations = await fetchRegistrations();
-        if (registrations) {
-            const promises = registrations.map(async (event: EventRegistration) => {
-                const eventId = event.eventId;
-                const response = await axios.get(`http://localhost:3001/api/cohortevent/getbyid/${eventId}`);
-                return response.data;
-            });
-            const results = await Promise.all(promises);
-            setEvents(results.filter(d => d != null));
-        }
+        debugger
+        try {
+            const registrations = await fetchRegistrations();
+            if (registrations) {
+                const promises = registrations.map(async (event: EventRegistration) => {
+                    const eventId = event.eventId;
+                    const response = await axios.get(`http://localhost:3001/api/cohortevent/getbyid/${eventId}`);
+                    return response.data;
+                });
+                const results = await Promise.all(promises);
+                const filtered = results.filter(d => d != null);
+                setEvents(filtered);
+                setNoEvents(filtered.length === 0);
+            }
         } catch (error) {
             setError('Failed to fetch the events. Please try again later.');
             console.log("Error:" + error);
         }
+        // } finally {
+        //     if (!events || events.length === 0)
+        //         setNoEvents(true);
+        //     else
+        //         setNoEvents(false);
+        // }
     }, []);
 
 
@@ -144,7 +167,7 @@ export const MyAccelarator = () => {
         //         setOpenCalendar(true);
         //     }
         // }
-    }, [events, events?.length,fetchMeetings,isModalOpen])
+    }, [fetchMeetings]);
 
     // const onDateSelect1 = (date: Date | { start: Date, end: Date }) => {
     //     alert(date instanceof Date ? "Selected date:" + date : "Selected date:" + date.start + ", " + date.end); // Handle the selected date here
@@ -191,30 +214,80 @@ export const MyAccelarator = () => {
         openModal();
     }
     if (error) return <div>Error: {error}</div>
-    if(loading) return <LoadingDots></LoadingDots>
-
+    if (loading) return <LoadingDots></LoadingDots>
+    // if (noEvents) return <NoEventsMessage></NoEventsMessage> //<div>You don't have any events for the next month</div>
+    // if(events)
+    // debugger
     return <>
         <div className="container mx-auto max-w-4xl">
-            <Button onClick={() => goBack()} >
-                {/* <span style="color: white; font-size: 24px;">&larr;</span> */}
-                {/* <span style={{ color: "white", fontSize: "24px" }}>&larr;</span> */}
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            {/* <Button onClick={() => goBack()} > */}
+            {/* <span style="color: white; font-size: 24px;">&larr;</span> */}
+            {/* <span style={{ color: "white", fontSize: "24px" }}>&larr;</span> */}
+            {/* <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M15 18L9 12L15 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
-            </Button>
-            <div className="text-center mb-16">
-                <p className="text-xl text-muted-foreground">
-                    Meetings schedule for the next 30 days
-                </p>
-            </div>
-
-            {isOpenCalendar ? (
+            </Button> */}
+            <TooltipProvider>
                 <div>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button
+                                variant={"outline"}
+                                size={"sm"}
+                                onClick={() => goBack()}
+                            >
+                                <ArrowLeft className="w-5 h-5 text-white" />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent
+                            side={"bottom"}
+                            sideOffset={6}
+                            className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
+                        >
+                            back
+                        </TooltipContent>
+                    </Tooltip>
+                </div>
+            </TooltipProvider>
+            {/* <TooltipProvider>
+                <div className='close-button' >
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={onClose}
+                            >
+                                <X className="w-5 h-5 text-white" />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent
+                            side="bottom"
+                            sideOffset={6}
+                            className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
+                        >
+                            close
+                        </TooltipContent>
+                    </Tooltip>
+                </div>
+            </TooltipProvider> */}
+
+            {/* {noEvents &&
+                <NoEventsMessage></NoEventsMessage>
+            } */}
+
+            {isOpenCalendar && !noEvents ? (
+                <div>
+                    <div className="text-center mb-16">
+                        <p className="text-xl text-muted-foreground">
+                            Meetings schedule for the next 30 days
+                        </p>
+                    </div>
                     <Calendar onDateSelect={onDateSelect} events={events} />
 
                 </div>) : (
                 <div>
-                    Sorry...
+                    <NoEventsMessage />
                 </div>
             )}
             {event != null &&
