@@ -271,9 +271,6 @@ return (
 
   return (
     <div className="max-w-3xl mx-auto px-4 pt-32 pb-10">
-      <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700">
-        💾 הנתונים נשמרים אוטומטית 5 שניות אחרי עריכה
-      </div>
       {renderStepIndicator()}
       {renderCurrentStep()}
       <button
