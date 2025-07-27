@@ -19,9 +19,9 @@ export const cohortEventController = {
                 return res.status(400).json({ message: "Missing id parameter" });
             }
             const event = await cohortEventService.getById(id);
-            if (!event) {
-                return res.status(404).json({ message: "Cohort event not found" });
-            }
+            // if (!event) {
+            //     return res.status(404).json({ message: "Cohort event not found" });
+            // }
             res.status(200).json(event);
         } catch (error) {
             console.error('Error in cohortEventController.getById:', error);
