@@ -1,6 +1,4 @@
 import AdminTagsPage from '../pages/AdminTags';
-
-import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import App from '../App';
 import SignupForm from '../features/auth/RegisterPage';
@@ -41,6 +39,8 @@ import Draft  from '../features/content/Draft';
 import { Toaster } from '../components/UI/toaster'; // **ודא שהנתיב נכון לאצלך!**
 import AddGoogleEventForm from '../features/event/AddGoogleEventForm';
 
+import ProfileDetails from '../features/profile/ProfileDetails';
+
 /*
 import ContributeFunding from "../pages/Contribute/ContributeFunding";
 import ContributionSection from '../components/ContributionSection';
@@ -56,10 +56,13 @@ import ProfilesPage from '../features/profile/ProfilesPage';
 
 // import DonationPage from '../pages/DonationPage'; // ייבוא רכיב תרומה
 import Accelerator from '../components/Accelerator';
-import DonationPage from '../pages/donatiomPage';
+import DonationPage from '../pages/DonationPage'; // ייבוא רכיב תרומה
 import { MyAccelarator } from '../components/myAccelarator';
 
 import CancelStandingOrderPage from '../pages/CancelStandingOrderPage';
+// כאן אמור להיות המשתמש מהקונטקסט/סטייט, כרגע דוגמה:
+// const user = { role: 'admin' };
+
 
 // import DonationPage from '../pages/';
 
@@ -76,11 +79,11 @@ export default function AppRoutes() {
         <Route path="/about" element={<AboutComponent />} />
         {/* <Route path="/contact" element={<LoginPage/>} /> */}
         <Route path="/treaty" element={<ATJTreaty />} />
-        <Route path="/" element={<App />} />
-          <Route path="/edit-draft" element={<Draft />} />
+         <Route path="/" element={<App />} />
+         <Route path="/edit-draft" element={<Draft />} />
+        <Route path='/accelerator'  element={<Accelerator/>}></Route>
+       <Route path='/zoom' element={<MeetingComponent  />}></Route>
 
-<Route path='/accelerator'  element={<Accelerator/>}></Route>
-<Route path='/zoom' element={<MeetingComponent  />}></Route>
         <Route path="/signup" element={<SignupForm />} />
         <Route path="/login" element={<LoginForm />} />
         <Route path="/reset-password" element={<ResetPasswordForm />} />
@@ -88,19 +91,19 @@ export default function AppRoutes() {
         <Route path="/signUp" element={<RegisterPage />} /> {/* :point_left: הוספה */}
         {/* <Route path="/contribute/ideas" element={<ContributeIdeas />} />
         <Route path="/contribute/time" element={<ContributeTime />} /> */}
-        <Route path="/contribute/funding" element={<ContributeFunding />} />
+        <Route path="/funding" element={<ContributeFunding />} />
         {/* <Route path="/contribute/problems" element={<ContributeProblems />} />
         <Route path="/contribute/connections" element={<ContributeConnections />} /> */}
         {/* <Route path="/contact" element={<EmailContactForm />} /> */}
-        <Route path="/contribute/:type" element={<DynamicFormPage />} />
-        <Route path="/Form/:type" element={<DynamicFormPage />} />
+        <Route path="/:type" element={<DynamicFormPage />} />
+   
         {/* <Route path='/stakeholders-directory' element={<MainFormCeateProfile />} /> */}
         <Route path='/coming-soon' element={<ComingSoon />} />
         { /* <Route path="/signup" element={<SignupForm />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/reset-password" element={<ResetPasswordForm />} />
         <Route path="/logout" element={<Logout />} /> {/* :point_left: הוספה */}
-        <Route path="/contribute/funding" element={<ContributeFunding />} />
+      
         <Route path="/signUp" element={<RegisterPage />} /> {/* :point_left: הוספה */}
         {/*} <Route path='/stakeholders-directory' element={<MainForm />} />
         <Route path='/coming-soon' element={<ComingSoon />} />
@@ -114,11 +117,14 @@ export default function AppRoutes() {
         <Route path="/add-link-or-document" element={<AddLinkOrDocumentPage />} />
         <Route path='/stakeholders-directory' element={<ProfilesPage />} />
         <Route path='/create-profile' element={<MainFormCeateProfile />} />
+
         <Route path='/update-profile' element={<MainFormCeateProfile />} />
         <Route path="/donation-page" element={<DonationPage />} />
         <Route path='add-event' element={<AddGoogleEventForm />} />
         <Route path='/meetings-calendar' element={<MyAccelarator />} />
+        <Route path="/profile/:id" element={<ProfileDetails />} />
         <Route path='/cancel-standing-order' element={<CancelStandingOrderPage />} />
+
 
 
       </Routes>

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 export interface UseAutoSaveOptions<T> {
   key: string;
@@ -27,7 +27,32 @@ export function useAutoSave<T>(formData: T | undefined, options: UseAutoSaveOpti
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const lastSavedRef = useRef<T | undefined>(formData);
 
-  const saveToStorage = (dataToSave: T) => {
+  // const saveToStorage = (dataToSave: T) => {
+  //   try {
+  //     localStorage.setItem(key, JSON.stringify(dataToSave));
+  //     localStorage.setItem(`${key}_last_saved`, Date.now().toString());
+
+  //     const backupKey = `${key}_backup_${Date.now()}`;
+  //     localStorage.setItem(backupKey, JSON.stringify(dataToSave));
+
+  //     // Keep only last 5 backups
+  //     const backups = Object.keys(localStorage)
+  //       .filter(k => k.startsWith(`${key}_backup_`))
+  //       .sort();
+
+  //     if (backups.length > 5) {
+  //       backups.slice(0, backups.length - 5).forEach(k => localStorage.removeItem(k));
+  //     }
+
+  //     lastSavedRef.current = dataToSave;
+  //     console.log(`💾 Auto-saved to localStorage (${key})`);
+  //   } catch (err) {
+  //     console.error(`❌ Error saving to localStorage (${key}):`, err);
+  //   }
+  // };
+
+
+  const saveToStorage = useCallback((dataToSave:T) => {
     try {
       localStorage.setItem(key, JSON.stringify(dataToSave));
       localStorage.setItem(`${key}_last_saved`, Date.now().toString());
@@ -49,7 +74,7 @@ export function useAutoSave<T>(formData: T | undefined, options: UseAutoSaveOpti
     } catch (err) {
       console.error(`❌ Error saving to localStorage (${key}):`, err);
     }
-  };
+  }, [key]); 
 
   const debouncedSave = () => {
     if (!formData) return;
@@ -84,7 +109,7 @@ export function useAutoSave<T>(formData: T | undefined, options: UseAutoSaveOpti
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  }, [formData, enabled, interval]);
+  }, [formData, enabled, interval,saveToStorage]);
 
   const handleBlur = () => {
     if (!enabled || !formData) return;
@@ -146,7 +171,7 @@ export function useAutoSave<T>(formData: T | undefined, options: UseAutoSaveOpti
         saveToStorage(formData);
       }
     };
-  }, [enabled, formData]);
+  }, [enabled, formData,saveToStorage]);
 
   return {
     handleBlur,

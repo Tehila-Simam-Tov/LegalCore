@@ -30,7 +30,7 @@ const MissionSection = () => {
                     <p className="text-muted-foreground mb-1.5 sm:mb-3 flex-grow text-balance break-all xs:break-words" style={{fontSize:'clamp(0.75rem,0.9vw,0.95rem)', wordBreak:'break-word'}}>
                         Showcase your commitment to corporate social responsibility and help shape the future of justice.
                     </p>
-                    <Link to="/Form/treaty_organization" className="w-full">
+                    <Link to="/treaty_organization" className="w-full">
                         <Button size="lg" aria-label="Sign as an Organization" className="w-full text-xs xs:text-sm py-2 xs:py-2.5 rounded-lg min-h-[36px] focus-visible:ring-2 focus-visible:ring-primary transition-transform duration-200 hover:scale-105" onClick={() => window.scrollTo(0, 0)}>Sign as an Organization</Button>
                     </Link>
                 </div>
@@ -43,7 +43,7 @@ const MissionSection = () => {
                     <p className="text-muted-foreground mb-1.5 sm:mb-3 flex-grow text-balance break-all xs:break-words" style={{fontSize:'clamp(0.75rem,0.9vw,0.95rem)', wordBreak:'break-word'}}>
                         Lend your voice to the cause. Every signature adds weight to our collective call for change.
                     </p>
-                    <Link to="/Form/treaty_individual" className="w-full">
+                    <Link to="/treaty_individual" className="w-full">
                         <Button size="lg" variant="outline" aria-label="Sign as an Individual" className="w-full text-xs xs:text-sm py-2 xs:py-2.5 rounded-lg min-h-[36px] text-neutral-50 bg-pink-600 hover:bg-pink-500 focus-visible:ring-2 focus-visible:ring-primary transition-transform duration-200 hover:scale-105" onClick={() => window.scrollTo(0, 0)}>Sign as an Individual</Button>
                     </Link>
                 </div>

@@ -33,20 +33,42 @@ const CardHeader = React.forwardRef<
 ))
 CardHeader.displayName = "CardHeader"
 
+// const CardTitle = React.forwardRef<
+//   HTMLParagraphElement,
+//   React.HTMLAttributes<HTMLHeadingElement>
+// >(({ className, ...props }, ref) => (
+//   <h3
+//     ref={ref}
+//     className={cn(
+//       "text-2xl font-semibold leading-none tracking-tight",
+//       className
+//     )}
+//     {...props}
+//   />
+// ))
+// CardTitle.displayName = "CardTitle"
+
 const CardTitle = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLHeadingElement>
->(({ className, ...props }, ref) => (
-  <h3
-    ref={ref}
-    className={cn(
-      "text-2xl font-semibold leading-none tracking-tight",
-      className
-    )}
-    {...props}
-  />
-))
-CardTitle.displayName = "CardTitle"
+>(({ className, ...props }, ref) => {
+  const defaultContent = "Default Title"; // תוכן ברירת מחדל
+
+  return (
+    <h3
+      ref={ref}
+      className={cn(
+        "text-2xl font-semibold leading-none tracking-tight",
+        className
+      )}
+      {...props}
+    >
+      {props.children || defaultContent}
+    </h3>
+  );
+});
+CardTitle.displayName = "CardTitle";
+
 
 const CardDescription = React.forwardRef<
   HTMLParagraphElement,

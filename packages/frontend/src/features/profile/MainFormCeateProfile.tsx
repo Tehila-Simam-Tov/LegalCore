@@ -5,6 +5,34 @@ import Step2 from "./Step2-TheValueYouBring";
 import Step3 from "./Step3-theconnectionYouAreSeeking";
 import ReviewAndSubmitStep from "./step4-ReviewAndSubmitStep";
 import { useAutoSave } from "../../hooks/useAutoSave";
+const LoadingDots: React.FC = () => (
+  <div className="flex justify-center items-center gap-3 py-10">
+    {[0, 1, 2].map((i) => (
+      <span key={i} className="dot" style={{ animationDelay: `${i * 0.3}s` }} />
+    ))}
+    <style>{`
+      .dot {
+        width: 12px;
+        height: 12px;
+        background-color: #6b7280; /* gray-500 for visibility */
+        border-radius: 50%;
+        transform: scale(1);
+        animation: pulseScale 1.2s infinite ease-in-out;
+      }
+      @keyframes pulseScale {
+        0%, 100% {
+          transform: scale(0.8);
+          opacity: 0.3;
+        }
+        50% {
+          transform: scale(1.8);
+          opacity: 1;
+        }
+      }
+    `}</style>
+  </div>
+);
+
 type FormData = {
   step1: {
     name: string;
@@ -141,7 +169,7 @@ const MainFormCreateProfile: React.FC = () => {
   const nextStep = () => setCurrentStep((p) => Math.min(p + 1, 4));
   const prevStep = () => setCurrentStep((p) => Math.max(p - 1, 1));
   const goToStep = (s: number) => setCurrentStep(s);
-  const handleSkip = () => navigate("/");
+  const handleSkip = () => navigate("/stakeholders-directory");
 
   const handleDataChange = (data: any) => {
     setFormData((prev) => {
@@ -151,10 +179,12 @@ const MainFormCreateProfile: React.FC = () => {
   };
 
   if (isLoading || !formData) {
-    return (
-      <div className="text-center py-10 text-gray-600">🔄 טוען את הנתונים שלך...</div>
-    );
-  }
+return (
+  <div className="flex flex-col items-center justify-center py-10 text-gray-600">
+    <LoadingDots />
+  </div>
+);
+}
 
   const stepLabels = ["Basic Info", "Your Value", "Connection", "Review"];
 
@@ -241,9 +271,6 @@ const MainFormCreateProfile: React.FC = () => {
 
   return (
     <div className="max-w-3xl mx-auto px-4 pt-32 pb-10">
-      <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700">
-        💾 הנתונים נשמרים אוטומטית 5 שניות אחרי עריכה
-      </div>
       {renderStepIndicator()}
       {renderCurrentStep()}
       <button

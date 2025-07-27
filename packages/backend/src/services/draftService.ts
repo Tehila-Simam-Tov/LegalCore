@@ -109,7 +109,10 @@ export const saveDraftWithConflict = async (
     return { conflict: true, serverDraft: existing };
   }
   if (existing) {
-    await saveToVersionHistory(existing.id, existing.content);
+    // שמור לגרסאות רק אם override (דריסה)
+    if (override) {
+      await saveToVersionHistory(existing.id, existing.content);
+    }
     const updated = await updateDraftWithVersion(
       draftId,
       content,
@@ -253,17 +256,30 @@ export const createDraftFromVersion = async (userId: string, versionId: number) 
         user: userId,
         content: versionResp.data.content,
         version_id: 1
-        // אפשר להוסיף שדות נוספים אם צריך
       }
     ])
     .select()
     .single();
   if (draftResp.error) throw draftResp.error;
+
+  // מחק את הגרסה מהסל
+  await supabase.from("version_history").delete().eq("id", versionId);
+
   return draftResp.data;
 };
 // export const cleanupAllDraftsAndVersions = async () => {
 //   await supabase.from("drafts").delete();
 //   await supabase.from("version_history").delete();
 // };
-// 
+//
+
+export const DeleteDraftPermanently = async (versionId: number) => {
+   const resp=await supabase
+    .from("version_history")
+    .delete()
+    .eq("id", versionId);
+    if (resp.error) throw resp.error;
+    return true;
+}
+
 
