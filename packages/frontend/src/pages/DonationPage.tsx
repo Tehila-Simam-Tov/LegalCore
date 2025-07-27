@@ -286,13 +286,40 @@ const DonationPage = () => {
                             }}
                         />
                     ) : (
+                        // <Button
+                        //     type="submit"
+                        //     className="w-64 bg-primary text-white rounded-full flex items-center justify-center gap-2 border border-primary"
+                        //     style={{ minHeight: "45px", maxWidth: "256px", margin: "0 auto" }}
+                        // >
+                        //     Continue to Payment
+                        // </Button>
+                        // <Button
+                        //     type="submit"
+                        //     className="w-64 bg-white text-blue-600 rounded-full flex items-center justify-center gap-2 border border-blue-600 font-semibold"
+                        //     style={{ minHeight: "45px", maxWidth: "256px", margin: "0 auto" }}
+                        // >
+                        //     Pay With
+                        //     <img
+                        //         src="/logoPayPal.png"
+                        //         alt="PayPal"
+                        //         className="h-5"
+                        //     />
+                        // </Button>
                         <Button
                             type="submit"
-                            className="w-64 bg-primary text-white rounded-full flex items-center justify-center gap-2 border border-primary"
-                            style={{ minHeight: "45px", maxWidth: "256px", margin: "0 auto" }}
+                            className="w-64 bg-white text-blue-700 rounded-full flex items-center justify-center gap-2 border border-blue-700 font-semibold shadow-sm hover:shadow-md hover:scale-105 transition-all duration-300"
+                            style={{ minHeight: "48px", maxWidth: "256px", margin: "0 auto" }}
                         >
-                            Continue to Payment
+                            <span className="tracking-wide">Pay with</span>
+                            <img
+                                src="/logoPayPal.png"
+                                alt="PayPal"
+                                className="h-5"
+                            />
+
                         </Button>
+
+
                     )}
                 </div>
             </form>
