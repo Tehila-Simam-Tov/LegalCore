@@ -338,7 +338,7 @@ useEffect(() => {
       <div className="w-full max-w-7xl flex flex-wrap gap-4 mb-6">
         <input
           type="text"
-          placeholder="Search by name..."
+          placeholder=" Name"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSearch()}
@@ -354,7 +354,7 @@ useEffect(() => {
         />
         <input
           type="text"
-          placeholder="Connection Types (comma separated)"
+          placeholder="Role"
           value={connectionTypes.join(",")}
           onChange={(e) =>
             setConnectionTypes(
@@ -365,7 +365,7 @@ useEffect(() => {
         />
         <input
           type="text"
-          placeholder="Engagement Types (comma separated)"
+          placeholder="Keyword"
           value={engagementTypes.join(",")}
           onChange={(e) =>
             setEngagementTypes(
@@ -390,7 +390,7 @@ useEffect(() => {
       </div>
 
       {/* Profile Cards */}
-      {/* <div className="grid grid-cols-1 sm:grid-cols-4 lg:grid-cols-6 gap-6 w-full max-w-7xl">
+      <div className="grid grid-cols-1 sm:grid-cols-4 lg:grid-cols-6 gap-6 w-full max-w-7xl">
         {profiles.map((p, i) => (
           
           <div
@@ -398,60 +398,24 @@ useEffect(() => {
             ref={i === profiles.length - 1 ? lastProfileRef : null}
             className="border border-primary/20 rounded-xl p-6 shadow-md hover:shadow-lg bg-card text-white flex flex-col sm:col-span-2 lg:col-span-2 h-80"
           >
+             <div className="w-20 aspect-square bg-muted/20 border border-dashed border-white/20 rounded-lg mb-3 flex items-center justify-center self-start">
+            </div>
+
             <h2 className="text-xl font-semibold mb-3 text-primary">{p.full_name}</h2>
+
             <p className="text-base mb-2">{p.role_description}</p>
-            <p className="text-sm text-gray-300 mb-1">
-              <span className="text-white font-semibold">Location:</span> {p.country_region}
+
+            <p className="text-sm text-gray-300 mb-3">
+              <span className="text-white font-semibold"></span> {p.country_region}
             </p>
-            <p className="text-sm text-gray-300 mb-4">
-              <span className="text-white font-semibold">About:</span> {p.value_sentence}
-            </p>
-            <div className="flex flex-wrap gap-1 mb-4">
+           
+            <div className="flex flex-wrap gap-1 mb-3 ">
               {p.keywords.map((k) => (
                 <span key={k} className="bg-primary/20 text-primary px-2 py-1 rounded-md text-xs">
                   {k}
                 </span>
               ))}
-            </div> */}
-
-            {/* //שדות תקינים לתצוגת פרופילים */}
-
-            
-      <div className="grid grid-cols-1 sm:grid-cols-4 lg:grid-cols-6 gap-6 w-full max-w-7xl">
-        {profiles.map((p, i) => (
-          <div
-            key={`${p.id}-${i}`}
-            ref={i === profiles.length - 1 ? lastProfileRef : null}
-            className="border border-primary/20 rounded-xl p-6 shadow-md hover:shadow-lg bg-card text-white flex flex-col sm:col-span-2 lg:col-span-2 h-80"
-          >
-            <div className="w-28 aspect-square bg-muted/20 border border-dashed border-white/20 rounded-lg mb-3 flex items-center justify-center self-start">
             </div>
-
-            <h2 className="text-xl font-semibold mb-3 text-primary break-words whitespace-pre-wrap">
-              {p.full_name}
-            </h2>
-
-            <p className="text-base text-gray-100 mb-2 break-words whitespace-pre-wrap">
-              {p.role_description}
-            </p>
-
-            <p className="text-sm text-gray-300 mb-3">
-              <span className="text-white font-semibold">Location:</span> {p.country_region}
-            </p>
-
-            {p.keywords && p.keywords.length > 0 && (
-              <div className="flex flex-wrap gap-1 mb-4">
-                {p.keywords.map((k) => (
-                  <span
-                    key={k}
-                    className="inline-block bg-primary/20 text-primary px-2 py-1 rounded-md text-xs"
-                  >
-                    {k}
-                  </span>
-                ))}
-              </div>
-            )}
-
 
 
 <div className="flex justify-between items-center mt-auto">
