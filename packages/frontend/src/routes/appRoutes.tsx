@@ -1,5 +1,4 @@
 import AdminTagsPage from '../pages/AdminTags';
-
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import App from '../App';
@@ -41,7 +40,9 @@ import Draft  from '../features/content/Draft';
 import { Toaster } from '../components/UI/toaster'; // **ודא שהנתיב נכון לאצלך!**
 import AddGoogleEventForm from '../features/event/AddGoogleEventForm';
 import LoginToCalenderPage from '../features/auth/LoginToCalenderPage';
+
 import ProfileDetails from '../features/profile/ProfileDetails';
+
 /*
 import ContributeFunding from "../pages/Contribute/ContributeFunding";
 import ContributionSection from '../components/ContributionSection';
@@ -57,7 +58,12 @@ import ProfilesPage from '../features/profile/ProfilesPage';
 
 // import DonationPage from '../pages/DonationPage'; // ייבוא רכיב תרומה
 import Accelerator from '../components/Accelerator';
-import DonationPage from '../pages/donatiomPage';
+import DonorDashboard from '../components/DonorDashboard';
+import DonationPage from '../pages/DonationPage'; // ייבוא רכיב תרומה
+
+// כאן אמור להיות המשתמש מהקונטקסט/סטייט, כרגע דוגמה:
+const user = { role: 'admin' };
+
 import { MyAccelarator } from '../components/myAccelarator';
 
 import CancelStandingOrderPage from '../pages/CancelStandingOrderPage';
@@ -77,11 +83,11 @@ export default function AppRoutes() {
         <Route path="/about" element={<AboutComponent />} />
         {/* <Route path="/contact" element={<LoginPage/>} /> */}
         <Route path="/treaty" element={<ATJTreaty />} />
-        <Route path="/" element={<App />} />
-          <Route path="/edit-draft" element={<Draft />} />
+         <Route path="/" element={<App />} />
+         <Route path="/edit-draft" element={<Draft />} />
+        <Route path='/accelerator'  element={<Accelerator/>}></Route>
+       <Route path='/zoom' element={<MeetingComponent  />}></Route>
 
-<Route path='/accelerator'  element={<Accelerator/>}></Route>
-<Route path='/zoom' element={<MeetingComponent  />}></Route>
         <Route path="/signup" element={<SignupForm />} />
         <Route path="/login" element={<LoginForm />} />
         <Route path="/reset-password" element={<ResetPasswordForm />} />
@@ -115,6 +121,7 @@ export default function AppRoutes() {
         <Route path="/add-link-or-document" element={<AddLinkOrDocumentPage />} />
         <Route path='/stakeholders-directory' element={<ProfilesPage />} />
         <Route path='/create-profile' element={<MainFormCeateProfile />} />
+
         <Route path='/update-profile' element={<MainFormCeateProfile />} />
         <Route path="/donation-page" element={<DonationPage />} />
         <Route path='add-event' element={<AddGoogleEventForm />} />
