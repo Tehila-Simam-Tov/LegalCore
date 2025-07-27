@@ -11,7 +11,7 @@ import '../features/event/EventModal.css'
 
 interface ModalProps {
     isOpen: boolean,
-    onClose: () => void,
+    onClose: (updatedEvents:CohortEvent[]) => void,
     content: CohortEvent[]
 }
 
@@ -69,13 +69,32 @@ const EventModal: React.FC<ModalProps> = ({ isOpen, onClose, content }) => {
         marginBottom: '16px', // Space below h5
     };
 
+    const handleEventUpdate = (updatedEvent: CohortEvent) => {
+    setEvents(prevEvents => 
+      prevEvents.map(event => (event.id === updatedEvent.id ? updatedEvent : event))
+    );
+    };
+
     useEffect(() => {
+        if (data) {
+            executeDelete()
+        }
+    }, [data,selectedEventDelete,events]);
+
+    useEffect(()=>{
+
+    },[confirmedEventDelete])
+
+    const executeDelete = async () => {
+        if (!confirmedEventDelete) return;
         if (data) {
             setEvents(events.filter(event => event.id !== selectedEventDelete));
             setSelectedEventDelete(null);
             setConfirmedEventDelete(null)
+        } else {
+            alert('Deletion failed.');
         }
-    }, [data,selectedEventDelete,events]);
+    };
 
     useEffect(()=>{
 
@@ -114,7 +133,7 @@ const EventModal: React.FC<ModalProps> = ({ isOpen, onClose, content }) => {
                                 <Button
                                     variant="outline"
                                     size="sm"
-                                    onClick={onClose}
+                                    onClick={()=>{onClose(events)}}
                                 >
                                     <X className="w-5 h-5 text-white" />
                                 </Button>
@@ -186,7 +205,7 @@ const EventModal: React.FC<ModalProps> = ({ isOpen, onClose, content }) => {
                         {selectedEventEdit&&
                         <div
                         className="modal-overlay">
-                        <UpdateEventForm eventId={selectedEventEdit} onClose={()=>{setSelectedEventEdit(null)}}></UpdateEventForm></div> }
+                        <UpdateEventForm eventId={selectedEventEdit} onClose={()=>{setSelectedEventEdit(null)}} onUpdate={handleEventUpdate}></UpdateEventForm></div> }
                     </>
                 </div>
             </div>
