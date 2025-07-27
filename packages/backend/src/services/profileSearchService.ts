@@ -32,8 +32,6 @@ export const performProfileSearch = async (
   let query = supabase
     .from("profile")
     .select(selectFields, { count: "exact" })
-    .eq("is_visible", true);
-
   if (filters.keyword) {
     query = query.ilike("full_name", `%${filters.keyword}%`);
   }

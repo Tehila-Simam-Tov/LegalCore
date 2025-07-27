@@ -3,6 +3,7 @@ import { PencilLine, Trash2 } from "lucide-react";
 import { Button } from "../components/UI/Button/button";
 import UpdateEventForm from './UpdateEventForm'
 import {useDeleteEvent} from '../hooks/useEvents'
+import {useUserRoleByEmail} from '../hooks/useUsers'
 import {Tooltip,TooltipContent, TooltipProvider, TooltipTrigger,} from "../components/UI/tooltip";
 import {X } from "lucide-react"; 
 import React, { useEffect, useState } from "react";
@@ -10,7 +11,7 @@ import '../features/event/EventModal.css'
 
 interface ModalProps {
     isOpen: boolean,
-    onClose: () => void,
+    onClose: (updatedEvents:CohortEvent[]) => void,
     content: CohortEvent[]
 }
 
@@ -21,7 +22,10 @@ const EventModal: React.FC<ModalProps> = ({ isOpen, onClose, content }) => {
     const [events, setEvents] = useState<CohortEvent[]>(content);
     const [selectedEventEdit, setSelectedEventEdit]=useState<string|null>(null);
     const [selectedEventDelete, setSelectedEventDelete]=useState<string|null>(null);
-    const {data, loading,error}=useDeleteEvent(selectedEventDelete!);
+    const [confirmedEventDelete,setConfirmedEventDelete]=useState<string|null>(null)
+    const {data, loading,error}=useDeleteEvent(confirmedEventDelete!);
+    const userEmail=localStorage.getItem("userEmail");
+    const {role, loading:loadingRole,error:errorRole}=useUserRoleByEmail(userEmail!);
     const cardContainerStyle: React.CSSProperties = {
         display: 'flex',
         flexDirection: 'column', // Stack elements vertically
@@ -65,20 +69,62 @@ const EventModal: React.FC<ModalProps> = ({ isOpen, onClose, content }) => {
         marginBottom: '16px', // Space below h5
     };
 
+    const handleEventUpdate = (updatedEvent: CohortEvent) => {
+    setEvents(prevEvents => 
+      prevEvents.map(event => (event.id === updatedEvent.id ? updatedEvent : event))
+    );
+    };
+
     useEffect(() => {
         if (data) {
-            setEvents(events.filter(event => event.id !== selectedEventDelete));
-            setSelectedEventDelete(null);
+            executeDelete()
         }
     }, [data,selectedEventDelete,events]);
 
     useEffect(()=>{
 
+    },[confirmedEventDelete])
+
+    const executeDelete = async () => {
+        if (!confirmedEventDelete) return;
+        if (data) {
+            setEvents(events.filter(event => event.id !== selectedEventDelete));
+            setSelectedEventDelete(null);
+            setConfirmedEventDelete(null)
+        } else {
+            alert('Deletion failed.');
+        }
+    };
+
+    useEffect(()=>{
+
     },[loading,error])
+
+    useEffect(() => {
+        
+    }, [userEmail]);
 
     if (!isOpen) return null;
     return (
         <div className="modal-overlay">
+            {selectedEventDelete && (
+                            <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+                                <div className="bg-card border border-white/20 rounded-lg p-6 shadow-lg max-w-md w-full text-white space-y-4">
+                                    <h2 className="text-xl font-bold">Delete Article</h2>
+                                    <p>
+                                        Are you sure you want to delete the event?
+                                        <br />
+                                        {/* <span className="font-semibold text-primary">"{deleteCandidate.title}"</span> */}
+                                    </p>
+                                    <div className="flex justify-end gap-3 mt-4">
+                                        <Button variant="outline" onClick={() => setSelectedEventDelete(null)}>Cancel</Button>
+                                        <Button variant="destructive" onClick={()=>{setConfirmedEventDelete(selectedEventDelete);}}>Delete</Button>
+                                    </div>
+                                    {loading&&<p>deleting event...</p>}
+                                    {error&&<p>{error}</p>}
+                                </div>
+                            </div>
+                        )}
             <div className="modal-content">
                 <TooltipProvider>
                     <div className='close-button' >
@@ -87,7 +133,7 @@ const EventModal: React.FC<ModalProps> = ({ isOpen, onClose, content }) => {
                                 <Button
                                     variant="outline"
                                     size="sm"
-                                    onClick={onClose}
+                                    onClick={()=>{onClose(events)}}
                                 >
                                     <X className="w-5 h-5 text-white" />
                                 </Button>
@@ -104,29 +150,12 @@ const EventModal: React.FC<ModalProps> = ({ isOpen, onClose, content }) => {
                 </TooltipProvider>
 
                 <div style={cardContainerStyle}>
-                    {/* <p>זהו תוכן החלונית הקופצת! </p>
-                <p>זהו תוכן החלונית הקופצת! </p> */}
-                    {/* {content.length === 1 ? (
-                        <>
-                            <h5 style={h5Style} className="text-xl text-muted-foreground">You have one meeting today:</h5>
-                            <div style={cardStyle}>
-                                <h3 style={titleStyle}>{content[0].title}</h3>
-
-                            </div>
-                            {/* <h5 className="text-xl text-muted-foreground">You have one meeting today:</h5>
-                            <p>Title: {content[0].title}</p>
-                            <p>Description: {content[0].description}</p>
-                            <p><a target="_blank" href={content[0].zoomJoinUrl}>Join meeting now</a></p> */}
-                    {/* </> */}
-                    {/* ) : ( */}
                     <>
                         {events.length === 1 ?
                             <h5 style={h5Style} className="text-xl text-muted-foreground mt-10">You have one meeting today:</h5> :
                             <h5 style={h5Style} className="text-xl text-muted-foreground mt-10">You have several meetings today:</h5>
                         }
 
-                        {loading&&<p>deleting event...</p>}
-                        {error&&<p>{error}</p>}
                         {data&&<p>event deleted successfully</p>}
                         {events.map((e, i) => (
                             <div key={i} style={cardStyle}>
@@ -138,6 +167,7 @@ const EventModal: React.FC<ModalProps> = ({ isOpen, onClose, content }) => {
                                 </svg> {new Date(e.startTime).toLocaleString().split(",")[1]} - {new Date(e.endTime).toLocaleString().split(",")[1]}</p>
                                 <p><a target="_blank" rel="noopener noreferrer" style={linkStyle} href={e.zoomJoinUrl}>Join meeting now</a></p>
                                               <div className="flex gap-2">
+                            {(!loadingRole&&!errorRole&&role==='admin')&&
                             <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>
@@ -168,14 +198,14 @@ const EventModal: React.FC<ModalProps> = ({ isOpen, onClose, content }) => {
                                 Delete
                                 </TooltipContent>
                             </Tooltip>
-                            </TooltipProvider>
+                            </TooltipProvider>}
                         </div>
                                         </div>
                         ))}
                         {selectedEventEdit&&
                         <div
                         className="modal-overlay">
-                        <UpdateEventForm eventId={selectedEventEdit} onClose={()=>{setSelectedEventEdit(null)}}></UpdateEventForm></div> }
+                        <UpdateEventForm eventId={selectedEventEdit} onClose={()=>{setSelectedEventEdit(null)}} onUpdate={handleEventUpdate}></UpdateEventForm></div> }
                     </>
                 </div>
             </div>

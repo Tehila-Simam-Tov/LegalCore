@@ -3,11 +3,13 @@ import { useUpdateGoogleEvent } from '../hooks/useUpdateGoogleEvent';
 import {Tooltip,TooltipContent, TooltipProvider, TooltipTrigger,} from "../components/UI/tooltip";
 import { Button } from "../components/UI/Button/button";
 import {X } from "lucide-react"; 
+import { CohortEvent } from '@base-project/shared';
 interface UpdateEventFormProps {
   eventId: string;
   onClose:()=>void;
+  onUpdate: (updatedEvent: any) => void
 }
-const UpdateEventForm: React.FC<UpdateEventFormProps> = ({ eventId,onClose }) => {
+const UpdateEventForm: React.FC<UpdateEventFormProps> = ({ eventId,onClose,onUpdate }) => {
   const {
     form,
     loading,
@@ -17,6 +19,13 @@ const UpdateEventForm: React.FC<UpdateEventFormProps> = ({ eventId,onClose }) =>
     handleSubmit,
     isFormValid
   } = useUpdateGoogleEvent(eventId);
+
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    const updatedEvent = await handleSubmit(e); // קבל את האירוע המעודכן
+    if (updatedEvent) {
+      onUpdate(updatedEvent); // העבר את האירוע המעודכן לפונקציה onUpdate
+    }
+  }
   return (
     <>
     <TooltipProvider>
@@ -47,7 +56,7 @@ const UpdateEventForm: React.FC<UpdateEventFormProps> = ({ eventId,onClose }) =>
           <h2 className="text-3xl font-bold text-primary">Update Meeting</h2>
           <p className="mt-2 text-muted-foreground">Edit your existing Google Calendar meeting</p>
         </div>
-        <form className="space-y-6" onSubmit={handleSubmit}>
+        <form className="space-y-6" onSubmit={handleFormSubmit}>
           <input
             id="summary"
             name="summary"
