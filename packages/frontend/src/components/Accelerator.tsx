@@ -6,6 +6,7 @@ import { FaPlayCircle, FaVideo, FaCalendarAlt } from 'react-icons/fa';
 import EventModal from '../features/event/EventModal';
 import AcceleratorOptions from '../pages/accelerator'
 import { logErrorToServer } from '../logFront/logger';
+import LoginToCalenderPage from '../features/auth/LoginToCalenderPage';
 export function isEventUpcoming(startTime: string): boolean {
     const now = new Date(); // עכשיו, לפי הדפדפן
     const eventStart = new Date(startTime); // זמן התחלת האירוע
@@ -32,6 +33,8 @@ const Accelerator = () => {
     const FaPlayCircleIcon = FaPlayCircle as unknown as React.FC<React.SVGProps<SVGSVGElement>>;
     const FaCalendarAltIcon = FaCalendarAlt as unknown as React.FC<React.SVGProps<SVGSVGElement>>;
     const FaVideotIcon = FaVideo as unknown as React.FC<React.SVGProps<SVGSVGElement>>;
+    
+    const [generalAccessToken, setGeneralAccessToken] = useState(localStorage.getItem('googleCalendarAccessToken'));
 
     // const getNextMeetings = () => {
     //     axios.post('http://localhost:3001/api/zoom/All', {}, {
@@ -129,6 +132,19 @@ const getNextMeetings = useCallback(() => {
             , 60000);
         return () => clearInterval(interval);
     }, [currentMeeting,checkEndMeetingTime,getNextMeetings]); // ← הופך את הקוד לדינמי ומעודכן
+    
+    useEffect(() => {
+    const token = localStorage.getItem('googleCalendarAccessToken');
+    const expiry = localStorage.getItem('googleCalendarAccessTokenExpiry');
+    const now = Date.now();
+
+    if (!token || !expiry || now > parseInt(expiry)) {
+        // אין טוקן בכלל או שהוא פג תוקף
+        setGeneralAccessToken(null);
+    } else {
+        setGeneralAccessToken(token);
+    }
+    }, [generalAccessToken]);
     useEffect(() => {
         window.scrollTo(0, 0);
 
@@ -136,6 +152,27 @@ const getNextMeetings = useCallback(() => {
     }, [getNextMeetings]);
     return (
         <>
+        {generalAccessToken==null && 
+        (
+                            <div
+                    style={{
+                        position: 'fixed',
+                        top: 0,
+                        left: 0,
+                        width: '100vw',
+                        height: '100vh',
+                        background: 'rgba(0,0,0,0.4)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        zIndex: 1000,
+                    }}
+                >
+                    <LoginToCalenderPage onLogin={setGeneralAccessToken}/>
+         </div>
+
+        )}
+        
         <AcceleratorOptions/>
         <div style={containerStyle}>
             <div style={cardStyle}>

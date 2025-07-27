@@ -41,6 +41,7 @@ import { Toaster } from '../components/UI/toaster'; // **ודא שהנתיב נ�
 import AddGoogleEventForm from '../features/event/AddGoogleEventForm';
 import LoginToCalenderPage from '../features/auth/LoginToCalenderPage';
 
+import ProfileDetails from '../features/profile/ProfileDetails';
 
 /*
 import ContributeFunding from "../pages/Contribute/ContributeFunding";
@@ -123,9 +124,9 @@ export default function AppRoutes() {
 
         <Route path='/update-profile' element={<MainFormCeateProfile />} />
         <Route path="/donation-page" element={<DonationPage />} />
-        <Route path="/google-calendar" element={<LoginToCalenderPage />} />
         <Route path='add-event' element={<AddGoogleEventForm />} />
         <Route path='/meetings-calendar' element={<MyAccelarator />} />
+        <Route path="/profile/:id" element={<ProfileDetails />} />
         <Route path='/cancel-standing-order' element={<CancelStandingOrderPage />} />
 
 

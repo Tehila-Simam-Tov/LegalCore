@@ -25,12 +25,9 @@ export const performProfileSearch = async (
   const selectFields = isAdmin
     ? "*" // הכל לאדמין
     : isAuthenticated
-    ? `user_id, full_name, role_description, country_region, value_sentence,
-       keywords, current_challenge, connection_types, engagement_types,
-       project_link, is_visible, created_at`
-    : `user_id, full_name, role_description, country_region, value_sentence,
-       keywords, current_challenge, connection_types, engagement_types,
-       is_visible, created_at`;
+    
+?' user_id, full_name, role_description, country_region, value_sentence, keywords, current_challenge, connection_types, engagement_types, contact_info, project_link, other_connection_text, is_visible, created_at, updated_at, image, contact_phone_visible, contact_linkedin_visible, contact_website_visible, contact_other_visible'
+       :'user_id, full_name, role_description, country_region, value_sentence, keywords, current_challenge, connection_types, engagement_types, contact_info, project_link, other_connection_text, is_visible, created_at, updated_at, image, contact_phone_visible, contact_linkedin_visible, contact_website_visible, contact_other_visible'
 
   let query = supabase
     .from("profile")
