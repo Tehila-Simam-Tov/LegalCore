@@ -1,11 +1,13 @@
 // src/components/AddGoogleEventForm.tsx
-import React, { useState } from 'react';
+import React, { useState,useEffect } from 'react';
 import Select from 'react-select';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useAddGoogleEvent } from '../../hooks/useAddGoogleEvent';
 import { AddParticipantsToEventForm } from '../event/AddParticipantsToEventForm';
 import { useCohorts } from '../../hooks/useCohort';
 import { useForm } from 'react-hook-form';
+import { no } from 'zod/dist/types/v4/locales';
+import { useNavigate } from 'react-router-dom';
 
 // Define the shape of the form data
 type FormData = {
@@ -17,6 +19,7 @@ type FormData = {
 };
 
 const AddGoogleEventForm = () => {
+  const navigate = useNavigate();
   // Fetch list of cohorts
   const { data: cohorts } = useCohorts();
 
@@ -30,12 +33,27 @@ const AddGoogleEventForm = () => {
       cohortId: '',
     },
   });
+  
+  const startDate = watch('start');
+  const getNowDateTimeLocal = () => {
+    const now = new Date();
+    now.setSeconds(0, 0);
+    return now.toISOString().slice(0, 16);
+  };
+  const now = getNowDateTimeLocal();
+console.log('now: ',now);
+  useEffect(() => {
+  const endDate = watch('end');
+  if (startDate && endDate && new Date(endDate) < new Date(startDate)) {
+    setValue('end', '');
+  }
+}, [startDate]);  // State to store event details after creation
 
-  // State to store event details after creation
   const [eventInfo, setEventInfo] = useState<{
     eventId: string;
     cohortId: string;
     googleEventId: string;
+    googleEventLink: string;
   } | null>(null);
 
   // Hook to handle adding a Google Calendar event
@@ -63,10 +81,6 @@ const AddGoogleEventForm = () => {
 
   // Handle form submission
   const onSubmit = async (data: FormData) => {
-    if (!data.cohortId) {
-      alert('Please select a cohort');
-      return;
-    }
 
     // Pass both form and cohortId explicitly
     const result = await addEvent(data, data.cohortId);
@@ -77,11 +91,23 @@ const AddGoogleEventForm = () => {
         eventId: result.eventId,
         cohortId: result.cohortId,
         googleEventId: result.googleEventId,
+        googleEventLink: result.googleEventLink
       });
     }
   };
 
-  return (
+  return (<>
+        <div className="text-center mt-3 sm:mt-4">
+          <button
+            type="button"
+            onClick={() => navigate('/accelerator')}
+            className="border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 sm:h-10 px-4 py-2 w-full rounded-md text-muted-foreground transition-colors duration-200"
+          >
+            Back to accelerator
+          </button>
+        </div>
+
+
     <div className="min-h-screen flex items-center justify-center bg-background px-6">
       <div className="max-w-md w-full space-y-8">
         {/* Header Section */}
@@ -125,6 +151,7 @@ const AddGoogleEventForm = () => {
             id="start"
             {...register('start', { required: true })}
             type="datetime-local"
+            min={now}
             className="w-full px-4 py-3 bg-background border border-border rounded-lg text-foreground"
           />
 
@@ -133,6 +160,7 @@ const AddGoogleEventForm = () => {
             id="end"
             {...register('end', { required: true })}
             type="datetime-local"
+            min={startDate}
             className="w-full px-4 py-3 bg-background border border-border rounded-lg text-foreground"
           />
 
@@ -183,32 +211,44 @@ const AddGoogleEventForm = () => {
         {message && <div className="text-center text-green-600 font-bold">✅ {message}</div>}
         {error && <div className="text-center text-red-600 font-bold">❌ {error}</div>}
 
-        {/* Show participant invitation form after event created */}
-        {eventInfo && (
-                            <div
-                    style={{
-                        position: 'fixed',
-                        top: 0,
-                        left: 0,
-                        width: '100vw',
-                        height: '100vh',
-                        background: 'rgba(0,0,0,0.4)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        zIndex: 1000,
-                    }}
-                >
+      {eventInfo && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            width: '100vw',
+            height: '100vh',
+            backgroundColor: 'rgba(0, 0, 0, 0.4)', 
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: '#0f2c4d',
+              padding: '2rem',
+              borderRadius: '1rem',
+              maxWidth: '600px',
+              width: '90%',
+              boxShadow: '0 10px 30px rgba(0,0,0,0.2)',
+            }}
+          >
             <AddParticipantsToEventForm
               cohortId={eventInfo.cohortId}
               eventId={eventInfo.eventId}
               googleEventId={eventInfo.googleEventId}
+              googleEventLink={eventInfo.googleEventLink}
             />
           </div>
-        )}
+        </div>
+      )}
       </div>
     </div>
-  );
+  </>);
 };
 
 export default AddGoogleEventForm;
+

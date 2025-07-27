@@ -14,10 +14,6 @@ export const googleCalendarService = {
   /**
    * Create a new Google Calendar event via the backend API.
    * Sends a POST request with event data and OAuth access token.
-   *
-   * @param form - Event details (summary, description, start, end)
-   * @param accessToken - Google OAuth access token used for authorization
-   * @returns A promise that resolves to the created event data
    */
   async createGoogleCalendarEvent(form: GoogleCalendarFormData, accessToken: string) {
     const res = await axios.post(
@@ -35,11 +31,6 @@ export const googleCalendarService = {
   /**
    * Update an existing Google Calendar event via the backend API.
    * Sends a PUT request with updated event data and authorization token.
-   *
-   * @param eventId - The ID of the existing event to update
-   * @param form - Updated event details
-   * @param accessToken - Google OAuth access token
-   * @returns A promise that resolves to the updated event data
    */
   async updateGoogleCalendarEvent(
     eventId: string,

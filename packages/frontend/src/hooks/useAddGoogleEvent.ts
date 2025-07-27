@@ -7,6 +7,7 @@ export const useAddGoogleEvent = () => {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [googleEventLink, setGoogleEventLink] = useState<string | null>(null);
 
   const addEvent = async (form: GoogleCalendarFormData, cohortId: string) => {
     setLoading(true);
@@ -16,7 +17,7 @@ export const useAddGoogleEvent = () => {
     try {
       // Pass cohortId explicitly
       const result = await addEventToGoogleAndRegister(form, cohortId);
-
+      setGoogleEventLink(result.googleEventLink)
       setMessage(result.message);
       return result;
     } catch (err: any) {
@@ -33,5 +34,6 @@ export const useAddGoogleEvent = () => {
     loading,
     message,
     error,
+    googleEventLink
   };
 };

@@ -55,6 +55,7 @@ export const addEventToGoogleAndRegister = async (
     message: 'Event added successfully!',
     eventId: savedEvent.id,
     cohortId,
-    googleEventId: savedEvent.googleEventId
+    googleEventId: savedEvent.googleEventId,
+    googleEventLink: googleEvent.htmlLink
   };
 };
