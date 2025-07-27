@@ -6,15 +6,17 @@ import { useAddParticipantsToEvent } from '../../hooks/useEvents';
 import { useAddGoogleParticipants } from '../../hooks/useParticipants';
 import { ParticipantsCheckboxList } from '../../components/ParticipantsCheckboxList';
 import { Button } from '../../components/UI/Button/button';
+import { useNavigate } from 'react-router-dom';
 
 type FormValues = { userIds: string[], eventId: string };
 type Props = {
   cohortId: string;
   eventId: string;
   googleEventId: string;
+  googleEventLink: string;
 };
 
-export const AddParticipantsToEventForm: React.FC<Props> = ({ cohortId, eventId,googleEventId }) => {
+export const AddParticipantsToEventForm: React.FC<Props> = ({ cohortId, eventId,googleEventId,googleEventLink }) => {
   const { data: participants, loading, error } = useApplicationsDetailsByCohort(cohortId);
   const { addParticipants: addToDb, isLoading, error: dbError, data: doneDb } = useAddParticipantsToEvent(eventId);
   const { addParticipants: addToGoogle, loading: gLoading, error: gError, done: doneGoogle } = useAddGoogleParticipants(googleEventId);
@@ -24,17 +26,20 @@ export const AddParticipantsToEventForm: React.FC<Props> = ({ cohortId, eventId,
 
   const selectedIds = watch('userIds');
 
+const navigate = useNavigate();
+
 useEffect(() => {
   if (doneDb && doneGoogle) {
-    const eventLink = localStorage.getItem('googleEventLink');
-    if (eventLink) {
-      setTimeout(() => {
-        window.location.href = eventLink;
-      }, 1500);
-    }
+    // פותחים את הקישור בכרטיסייה חדשה (טאב חדש)
+    window.open(googleEventLink, '_blank');
+
+    // ואז מפנים את הטאב הנוכחי ל /accelerator
+    navigate('/accelerator');
+
+    // איפוס טופס
     reset();
   }
-}, [doneDb, doneGoogle, reset]);
+}, [doneDb, doneGoogle, reset, googleEventLink, navigate]);
 
   useEffect(() => {
     setValue('userIds', []);
