@@ -20,10 +20,16 @@ export const cohortEventApi = {
     return response.data;
   },
 
-    async deleteEvent(eventId: string) {
-    const response = await axios.delete(`/api/cohortEvent/delete/${eventId}`);
+  async deleteEvent(eventId: string) {
+    const accessToken = localStorage.getItem('googleCalendarAccessToken');
+    const response = await axios.delete(`/api/cohortEvent/delete/${eventId}`, {
+      headers: {
+        Authorization: `Bearer ${accessToken!}`
+      }
+    });
     return response.data;
   },
+
 
   // Get a cohort event by its ID.
   // Sends a GET request and returns the event details.
