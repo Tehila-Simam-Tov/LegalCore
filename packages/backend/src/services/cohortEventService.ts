@@ -88,6 +88,7 @@ export class CohortEventService {
             console.error('❌ Error adding cohort event:', error);
             throw error;
         }
+        console.log(data);
 
         return snakeToCamel(data) as CohortEvent;
     }

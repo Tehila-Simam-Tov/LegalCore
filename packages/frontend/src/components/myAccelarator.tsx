@@ -244,7 +244,7 @@ export const MyAccelarator = () => {
                             sideOffset={6}
                             className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
                         >
-                            back
+                            Back to accelerator
                         </TooltipContent>
                     </Tooltip>
                 </div>
