@@ -32,7 +32,6 @@ export async function getAllUserEvent(id: UUID) {
         .select('*')
         .in('id', eventIds)
         .gte('start_time', nowUtc) // from now UTC
-        .lt('start_time', endOfDayUtc) // until end of today UTC
         .order('start_time', { ascending: true });
 
     if (error) {

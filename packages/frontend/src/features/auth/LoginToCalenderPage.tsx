@@ -6,7 +6,10 @@ import GoogleCalendarAccessPage from '../../components/Button/GoogleCalendarAcce
  * This page allows the user to sign in to Google Calendar using OAuth.
  * After successful login, the user is redirected to the "Add Event" page.
  */
-function LoginToCalenderPage() {
+interface Props {
+  onLogin: (generalAccessToken: string | null) => void;
+}
+const LoginToCalenderPage: React.FC<Props> = ({ onLogin }) => {
   const [message, setMessage] = useState<string | null>(null); // Optional message to display
   const [error, setError] = useState<string | null>(null);     // Optional error to display
   const navigate = useNavigate();
@@ -17,11 +20,11 @@ function LoginToCalenderPage() {
    */
   const handleLoginSuccess = () => {
     console.log("Login successful! Navigating to home.");
-    navigate('/add-event'); // Redirect to the Add Event page after successful login
+    onLogin(localStorage.getItem('googleCalendarAccessToken'))
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-6">
+    <div className="h-[50vh] flex items-center justify-center bg-background px-6">
       <div className="max-w-md w-full space-y-8">
         {/* Page title */}
         <div className="text-center">

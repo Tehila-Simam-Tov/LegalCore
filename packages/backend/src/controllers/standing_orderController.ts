@@ -36,7 +36,7 @@ const isoDate = now.toISOString(); // המרת התאריך לפורמט ISO
             .single();
 
         if (error) return res.status(400).json({ error: error.message });
-        return res.status(200).json(data);
+        return res.status(200).json("standing order updated successfully");
     } catch (error) {
         return res.status(500).json({ error: 'Internal Server Error' });
     }
@@ -53,7 +53,7 @@ const isoDate = now.toISOString(); // המרת התאריך לפורמט ISO
         const { data, error } = await supabase
             .from('standing_order')
             .update({ is_active: false })
-            .lt('end_date', isoDate) // בודק שהתאריך סיום עבר
+            .lte('end_date', isoDate) // בודק שהתאריך סיום עבר
             .select('*');
 
         if (error) {

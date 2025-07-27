@@ -4,27 +4,39 @@ import axios from 'axios';
 const SendEmailButton: React.FC = () => {
   const [category, setCategory] = useState('');
   const [text, setText] = useState('');
-  const [message, setMessage] = useState('');
+  // const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [categoryError, setCategoryError] = useState(false);
+  const [textError, setTextError] = useState(false);
   const [sentSuccessfully, setSentSuccessfully] = useState(false);
 
   const handleSendEmail = async () => {
-    setMessage('');
+    // setMessage('');
     setError('');
     setCategoryError(false);
+    setTextError(false);
+
+    let hasError = false;
 
     if (!category) {
       setCategoryError(true);
-      return;
+      hasError = true;
     }
+
+    if (!text.trim()) {
+      setTextError(true);
+      hasError = true;
+    }
+
+    if (hasError) return;
 
     try {
       const response = await axios.post('http://localhost:3001/api/send-report', {
         category,
         text,
       });
-      setMessage(response.data.message);
+      console.log(response)
+      // setMessage(response.data.message);
       setText('');
       setCategory('');
       setSentSuccessfully(true);
@@ -56,7 +68,6 @@ const SendEmailButton: React.FC = () => {
       fontFamily: 'Oswald, Arial, sans-serif',
     }}>
 
-      {/* כותרת מוסתרת כשיש הודעת הצלחה */}
       {!sentSuccessfully && (
         <h2 style={{
           color: 'hsl(333, 100%, 60%)',
@@ -113,12 +124,15 @@ const SendEmailButton: React.FC = () => {
             <textarea
               placeholder="Write your report here..."
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => {
+                setText(e.target.value);
+                setTextError(false);
+              }}
               rows={5}
               style={{
                 width: '100%',
                 padding: '0.75rem',
-                margin: '0.5rem 0 1.5rem 0',
+                margin: '0.5rem 0 0.25rem 0',
                 borderRadius: '0.75rem',
                 border: '1px solid hsl(333, 100%, 60%)',
                 background: 'hsl(211.4, 67.8%, 24%)',
@@ -130,6 +144,11 @@ const SendEmailButton: React.FC = () => {
                 transition: 'border 0.2s',
               }}
             />
+            {textError && (
+              <span style={{ color: '#ff6b81', fontSize: '0.9rem' }}>
+                * Report message cannot be empty
+              </span>
+            )}
           </label>
         </>
       ) : (
@@ -154,6 +173,7 @@ const SendEmailButton: React.FC = () => {
       {!sentSuccessfully && (
         <button
           onClick={handleSendEmail}
+          title="Send a report about inappropriate content"
           style={{
             width: '100%',
             background: 'hsl(333, 100%, 60%)',
@@ -167,6 +187,7 @@ const SendEmailButton: React.FC = () => {
             boxShadow: '0 2px 8px #0001',
             letterSpacing: '0.5px',
             transition: 'background 0.2s',
+            marginTop: '1rem',
           }}
         >
           Submit
@@ -191,5 +212,3 @@ const SendEmailButton: React.FC = () => {
 };
 
 export default SendEmailButton;
-
-

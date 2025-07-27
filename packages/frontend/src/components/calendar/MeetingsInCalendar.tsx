@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import './Calendar.css';
 import { CohortEvent } from '@base-project/shared/src/models/CohortEvent';
 
@@ -14,123 +14,141 @@ interface CalendarProps {
 const Calendar: React.FC<CalendarProps> = ({ onDateSelect, events }) => {
     const [currentDate, setCurrentDate] = useState(new Date());
     const [eventsByDate, setEventsByDate] = useState<EventMap>({});
-    const [selectionMode, setSelectionMode] = useState("single");
-    const [rangeStart, setRangeStart] = useState<Date | null>(null);
     const [selectedDate, setSelectedDate] = useState<Date | null>(null);
     const calendarRef = useRef<HTMLDivElement | null>(null);
 
     const monthName = currentDate.toLocaleString("en-US", { month: "long", year: "numeric" });
 
-    useEffect(() => {
-        // debugger
-        if (events != null && events.length > 0) {
-            fetchEventsForMonth1();
-        }
-    }, [events]);
 
-    const fetchEventsForMonth = async () => {
-        // alert("s " + JSON.stringify(events));
-        try {
-            // debugger
-            const startDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
-            const endDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
-
-            const mockEvents: any[] = [];//= events; // ['🐏', '🐏', '🐏', '🐏']// generateMockEvents(startDate, endDate);
-            const eventsMap: EventMap = {};
+    // const fetchEventsForMonth = async () => {
+    //     // alert("s " + JSON.stringify(events));
+    //     try {
+    //         const mockEvents: any[] = [];//= events; // ['🐏', '🐏', '🐏', '🐏']// generateMockEvents(startDate, endDate);
+    //         const eventsMap: EventMap = {};
 
 
-            events?.forEach((e) => {
-                const startTIme = new Date(e.startTime);
-                if (!isNaN(startTIme.getTime())) {
-                    const date = e.startTime.toISOString().split("T")[0];
-                    mockEvents.push({
-                        id: Math.floor(Math.random() * 1000),
-                        date_start: date
-                    })
-                }
+    //         events?.forEach((e) => {
+    //             const startTIme = new Date(e.startTime);
+    //             if (!isNaN(startTIme.getTime())) {
+    //                 const date = e.startTime.toISOString().split("T")[0];
+    //                 mockEvents.push({
+    //                     id: Math.floor(Math.random() * 1000),
+    //                     date_start: date
+    //                 })
+    //             }
 
-            })
+    //         })
 
 
-            mockEvents.forEach((event) => {
-                const date = event.date_start.split("T")[0];
-                eventsMap[date] = (eventsMap[date] || 0) + 1;
+    //         mockEvents.forEach((event) => {
+    //             const date = event.date_start.split("T")[0];
+    //             eventsMap[date] = (eventsMap[date] || 0) + 1;
+    //         });
+
+    //         setEventsByDate(eventsMap);
+    //     } catch (error) {
+    //         console.error("Error fetching events:", error);
+    //     }
+    // };
+
+    // const fetchEventsForMonth1 = async () => {
+    //     try {
+    //         // debugger
+    //         const myEvents: { id: number, date_start: string }[] = [];
+    //         const eventsMap: EventMap = {};
+    //         events?.forEach((event) => {
+    //             // debugger
+    //             const startTime = new Date(event.startTime);
+    //             const date = startTime.toISOString();//.split("T")[0];
+    //             myEvents.push({
+    //                 id: Math.floor(Math.random() * 1000),
+    //                 date_start: date
+    //             })
+    //         });
+
+    //         myEvents.forEach((m) => {
+    //             const date = m.date_start.split("T")[0];
+    //             eventsMap[date] = (eventsMap[date] || 0) + 1;
+    //         });
+    //         setEventsByDate(eventsMap);
+    //     } catch (error) {
+    //         console.error("Error fetching events:", error);
+    //     }
+    // }
+
+    const fetchEventsForMonth1 = useCallback(async () => {
+    try {
+        const myEvents: { id: number, date_start: string }[] = [];
+        const eventsMap: EventMap = {};
+        events?.forEach((event) => {
+            const startTime = new Date(event.startTime);
+            const date = startTime.toISOString();
+            myEvents.push({
+                id: Math.floor(Math.random() * 1000),
+                date_start: date
             });
+        });
 
-            setEventsByDate(eventsMap);
-        } catch (error) {
-            console.error("Error fetching events:", error);
-        }
-    };
-
-    const fetchEventsForMonth1 = async () => {
-        try {
-            // debugger
-            const myEvents: { id: number, date_start: string }[] = [];
-            const eventsMap: EventMap = {};
-            events?.forEach((event) => {
-                // debugger
-                const startTime = new Date(event.startTime);
-                const date = startTime.toISOString();//.split("T")[0];
-                myEvents.push({
-                    id: Math.floor(Math.random() * 1000),
-                    date_start: date
-                })
-            });
-
-            myEvents.forEach((m) => {
-                const date = m.date_start.split("T")[0];
-                eventsMap[date] = (eventsMap[date] || 0) + 1;
-            });
-            setEventsByDate(eventsMap);
-        } catch (error) {
-            console.error("Error fetching events:", error);
-        }
+        myEvents.forEach((m) => {
+            const date = m.date_start.split("T")[0];
+            eventsMap[date] = (eventsMap[date] || 0) + 1;
+        });
+        setEventsByDate(eventsMap);
+    } catch (error) {
+        console.error("Error fetching events:", error);
     }
+}, [events]);
 
-    const generateMockEvents = (startDate: Date, endDate: Date) => {
-        const events: { id: number; date_start: string }[] = [];
-        const days = (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24);
-
-        for (let i = 0; i <= days; i++) {
-            const date = new Date(startDate);
-            date.setDate(date.getDate() + i);
-
-            if (Math.random() > 0.7) {
-                const count = Math.floor(Math.random() * 3) + 1;
-                for (let j = 0; j < count; j++) {
-                    events.push({
-                        id: Math.floor(Math.random() * 1000),
-                        date_start: date.toISOString()
-                    });
-                }
-            }
-        }
-
-        return events;
-    };
-
-    const handleMousehMove = (day: number, isOtherMonth: boolean, monthOffset: number) => {
-        if (isOtherMonth) {
-            // setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + monthOffset, 1));
-            return;
-        }
-
-        const movedDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
-
-        if (selectedDate instanceof Date && movedDate.getTime() === selectedDate.getTime()) {
-            return;
-        }
-
-        setSelectedDate(movedDate);
-        if (selectedDate != null && onDateSelect) {
-            onDateSelect(selectedDate);
-        }
+useEffect(() => {
+    if (events != null && events.length > 0) {
+        fetchEventsForMonth1();
     }
+}, [events, fetchEventsForMonth1]);
 
-    const handleMouseLeave = (day: number, isOtherMonth: boolean, monthOffset: number) => {
 
-    }
+    // const generateMockEvents = (startDate: Date, endDate: Date) => {
+    //     const events: { id: number; date_start: string }[] = [];
+    //     const days = (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24);
+
+    //     for (let i = 0; i <= days; i++) {
+    //         const date = new Date(startDate);
+    //         date.setDate(date.getDate() + i);
+
+    //         if (Math.random() > 0.7) {
+    //             const count = Math.floor(Math.random() * 3) + 1;
+    //             for (let j = 0; j < count; j++) {
+    //                 events.push({
+    //                     id: Math.floor(Math.random() * 1000),
+    //                     date_start: date.toISOString()
+    //                 });
+    //             }
+    //         }
+    //     }
+
+    //     return events;
+    // };
+
+    // const handleMousehMove = (day: number, isOtherMonth: boolean, monthOffset: number) => {
+    //     if (isOtherMonth) {
+    //         // setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + monthOffset, 1));
+    //         return;
+    //     }
+
+    //     const movedDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
+
+    //     if (selectedDate instanceof Date && movedDate.getTime() === selectedDate.getTime()) {
+    //         return;
+    //     }
+
+    //     setSelectedDate(movedDate);
+    //     if (selectedDate != null && onDateSelect) {
+    //         onDateSelect(selectedDate);
+    //     }
+    // }
+
+    // const handleMouseLeave = (day: number, isOtherMonth: boolean, monthOffset: number) => {
+
+    // }
 
     const handleDateClick = (day: number, isOtherMonth: boolean, monthOffset: number) => {
         // alert(JSON.stringify(events));
@@ -141,9 +159,6 @@ const Calendar: React.FC<CalendarProps> = ({ onDateSelect, events }) => {
 
         const clickedDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
 
-        if (selectedDate instanceof Date && clickedDate.getTime() === selectedDate.getTime()) {
-            return;
-        }
 
         // if (selectionMode === "single") {
         setSelectedDate(clickedDate);
@@ -173,7 +188,7 @@ const Calendar: React.FC<CalendarProps> = ({ onDateSelect, events }) => {
         // }
 
         // Call onDateSelect only if selectedDate is not null
-        if (selectedDate !== null && onDateSelect) {
+        if (clickedDate !== null && onDateSelect) {
             onDateSelect(clickedDate);
         }
     };
@@ -206,7 +221,6 @@ const Calendar: React.FC<CalendarProps> = ({ onDateSelect, events }) => {
     const renderDays = () => {
         const daysOfWeek = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
         const grid = [];
-        const monthName = currentDate.toLocaleString("en-US", { month: "long", year: "numeric" }); // Define monthName here
         const firstDayOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1).getDay();
         const adjustedFirstDay = firstDayOfMonth; // No adjustment needed to start week on Sunday
         const daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();

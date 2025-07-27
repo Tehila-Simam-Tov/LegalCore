@@ -17,9 +17,9 @@ export interface AddDonation {
     metadata?:string,
     is_anonymous:boolean,
     created_at?: Date;
-    status?: statusDonation;
+    status: statusDonation;
     times?: number;
-    payment_provider_id?: string;
+    payment_provider_id: string;
     day_in_month?: number;
 }
 export interface Donation {
@@ -28,7 +28,7 @@ export interface Donation {
     amount: number;
     currency: string;
     type: typeDonation;
-    payment_provider_id?: string;
+    payment_provider_id: string;
     status: statusDonation;
     metadata?: string;
     created_at: Date;

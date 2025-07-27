@@ -36,7 +36,7 @@ export async function fetchRegisteredByEvent(eventId:string): Promise<EventRegis
 export async function addRegisteredToEvent(eventId: string, userIds: string[]): Promise<void> {
   const res = await apiClient.post<AddResponse>(`/eventsregistration/add`, { userIds,eventId });
   debugger
-  if (res.status!=200) {
+  if (res.status!==200) {
     throw new Error(res.data.error || 'Failed to add participants to event');
   }
 }

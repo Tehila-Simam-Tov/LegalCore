@@ -3,8 +3,12 @@ import { countriesData } from "./UI/countriesData";
 import WorldMapDisplay from "./WorldMapDisplay";
 import CountryList from "./CountryList";
 import '../index.css';
+import { useEffect } from "react";
 
 const JusticeTechMapComponent = () => {
+  useEffect(() => {
+      window.scrollTo(0, 0);
+  }, []);
   return (
     <div className="w-full max-w-6xl mx-auto">
       <Card className="text-sm text-muted-foreground">

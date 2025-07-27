@@ -98,8 +98,7 @@
 //     return res.json();
 // }
 
-import { Await } from "react-router-dom";
-import { promise } from "zod";
+
 const API_BASE = "http://localhost:3001/api/draft";
 export interface Draft {
   id: number;

@@ -19,7 +19,7 @@ export const AddParticipantsForm : React.FC<Props> = ({ onClose })=>{
   const { data: users, loading, error } = useUsers();
   const { data: cohorts, loading: loadCohorts, error: errorCohorts } = useCohorts();
   const { addParticipants, isLoading, error: apiError, data: done } = useAddParticipants();
-  const { register, handleSubmit, watch, reset, setValue } = useForm<FormValues>({
+  const {  handleSubmit, watch, reset, setValue } = useForm<FormValues>({
     defaultValues: { userIds: [], cohortId: '' },
   });
 
@@ -146,7 +146,7 @@ export const AddParticipantsForm : React.FC<Props> = ({ onClose })=>{
         {isLoading || loadCohorts ? 'adding…' : 'Add Selected'}
       </Button>
 
-      {apiError && <p style={{ color: '#c00' }}>{apiError}</p>}
+      {(apiError||errorCohorts) && <p style={{ color: '#c00' }}>{apiError?apiError:errorCohorts}</p>}
       {done && <p style={{ color: '#080' }}>Participants added successfully to the cohort!</p>}
     </form>)}
     </div>

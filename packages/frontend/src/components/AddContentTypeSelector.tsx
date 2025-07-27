@@ -1,8 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../components/UI/Button/button";
-import Draft from '../features/content/Draft';
-
 
 export const AddContentTypeSelector: React.FC = () => {
   const navigate = useNavigate();

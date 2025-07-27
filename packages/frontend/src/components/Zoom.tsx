@@ -363,8 +363,7 @@
 
 // export default MeetingComponent;
 
-import axios from 'axios';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../tempSH/button';
 import { useEvents, Meeting } from '../contexts/EventContext';
 import { FaDoorOpen, FaRocket } from 'react-icons/fa';
@@ -393,8 +392,8 @@ function MeetingComponent() {
     });
   };
 
-  const checkEndMeetingTime = () => {
-    if (!currentMeeting || !allEvents || allEvents.length === 0 || currentIndex == allEvents.length) {
+ const checkEndMeetingTime = useCallback(() => {
+    if (!currentMeeting || !allEvents || allEvents.length === 0 || currentIndex === allEvents.length) {
       setCurrentMeeting(null); // No more meetings
       return; // No current meeting to check
     }
@@ -412,7 +411,7 @@ function MeetingComponent() {
 
       });
     };
-  }
+}, [allEvents, currentIndex,currentMeeting]);
 
   useEffect(() => {
       window.scrollTo(0, 0);
@@ -446,7 +445,7 @@ function MeetingComponent() {
     const interval = setInterval(checkMeetingState, 60000); // כל דקה
 
     return () => clearInterval(interval); // ניקוי
-  }, [currentMeeting]);
+  }, [currentMeeting,checkEndMeetingTime]);
 
   const hasMeeting = currentMeeting && Object.values(currentMeeting).some((value) => value !== null && value !== '');
 
