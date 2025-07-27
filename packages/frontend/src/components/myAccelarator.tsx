@@ -49,7 +49,11 @@ export const MyAccelarator = () => {
     const navigate = useNavigate();
 
     const openModal = () => setModalOpen(true);
-    const closeModal = () => setModalOpen(false);
+    const closeModal = (updatedEvents:CohortEvent[]) => {
+        setModalOpen(false); 
+        setEvent(null);
+        setEvents(updatedEvents)
+    };
 
     const fetchRegistrations = async () => {
         setLoading(true);
@@ -126,7 +130,8 @@ export const MyAccelarator = () => {
         }
         // alert('👍');
 
-        if (events?.length === 0 || events == null) {
+        // if (events?.length === 0 || events == null) {
+        if ( events == null) {
             fetchMeetings();
             setOpenCalendar(true);
         }
@@ -139,7 +144,7 @@ export const MyAccelarator = () => {
         //         setOpenCalendar(true);
         //     }
         // }
-    }, [events, events?.length,fetchMeetings])
+    }, [events, events?.length,fetchMeetings,isModalOpen])
 
     // const onDateSelect1 = (date: Date | { start: Date, end: Date }) => {
     //     alert(date instanceof Date ? "Selected date:" + date : "Selected date:" + date.start + ", " + date.end); // Handle the selected date here
@@ -166,6 +171,7 @@ export const MyAccelarator = () => {
         //     setDate(date);
         let c: number = 0;
         setEvent(null);
+        debugger
         if (events)
             for (let i = 0; i < events?.length; i++) {
                 // const eventStartTIme = events.at(i)?.startTime;
@@ -186,8 +192,7 @@ export const MyAccelarator = () => {
     }
     if (error) return <div>Error: {error}</div>
     if(loading) return <LoadingDots></LoadingDots>
-    // if(events)
-    // debugger
+
     return <>
         <div className="container mx-auto max-w-4xl">
             <Button onClick={() => goBack()} >

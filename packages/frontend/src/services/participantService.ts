@@ -58,3 +58,11 @@ export async function fetchApplicationsDetailsByCohort(cohortId:string): Promise
   }
   return res.data.data;
 }
+
+export async function fetchUserRoleByEmail(email:string):Promise<string|null>{
+  const res=await apiClient.get(`/users/getUserRole/${email}`);
+  if(!res.data){
+    throw new Error(res.data.error||'failed to fetch user role');
+  }
+  return res.data.role;
+}
