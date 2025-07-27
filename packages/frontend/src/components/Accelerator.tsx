@@ -7,6 +7,7 @@ import EventModal from '../features/event/EventModal';
 import AcceleratorOptions from '../pages/accelerator'
 import { logErrorToServer } from '../logFront/logger';
 import LoginToCalenderPage from '../features/auth/LoginToCalenderPage';
+import {useUserRoleByEmail} from '../hooks/useUsers'
 export function isEventUpcoming(startTime: string): boolean {
     const now = new Date(); // עכשיו, לפי הדפדפן
     const eventStart = new Date(startTime); // זמן התחלת האירוע
@@ -24,7 +25,44 @@ function formatDate(dateStr: string): string {
         minute: '2-digit',
     });
 }
+
+const LoadingDots: React.FC = () => {
+  return (
+    <div className="flex justify-center items-center gap-3 py-10">
+      {[0, 1, 2].map((i) => (
+        <span
+          key={i}
+          className="dot"
+          style={{ animationDelay: `${i * 0.3}s` }}
+        />
+      ))}
+      <style>{`
+        .dot {
+          width: 12px;
+          height: 12px;
+          background-color: white;
+          border-radius: 50%;
+          transform: scale(1);
+          animation: pulseScale 1.2s infinite ease-in-out;
+        }
+        @keyframes pulseScale {
+          0%, 100% {
+            transform: scale(0.8);
+            opacity: 0.3;
+          }
+          50% {
+            transform: scale(1.8);
+            opacity: 1;
+          }
+        }
+      `}</style>
+    </div>
+  );
+};
+
 const Accelerator = () => {
+    let userEmail=localStorage.getItem("userEmail");
+    const {role, loading,error}=useUserRoleByEmail(userEmail!);
     const [isModalOpen, setModalOpen] = useState(false);
     const { allEvents, setAllEvents } = useEvents();
     const [currentIndex, setCurrentIndex] = useState<number>(0);
@@ -35,27 +73,6 @@ const Accelerator = () => {
     const FaVideotIcon = FaVideo as unknown as React.FC<React.SVGProps<SVGSVGElement>>;
     
     const [generalAccessToken, setGeneralAccessToken] = useState(localStorage.getItem('googleCalendarAccessToken'));
-
-    // const getNextMeetings = () => {
-    //     axios.post('http://localhost:3001/api/zoom/All', {}, {
-    //         headers: { Authorization: `Bearer ${token}` }
-    //     })
-    //         .then((response) => {
-    //             const events: Meeting[] = response.data.data;
-
-    //             // סינון רק אירועים שעוד לא התחילו
-    //             const upcomingEvents = events.filter(e => isEventUpcoming(e.start_time));
-
-    //             setAllEvents(upcomingEvents);
-    //             if (upcomingEvents.length > 0) {
-    //                 setCurrentIndex(0);
-    //                 setCurrentMeeting(upcomingEvents[0]);
-    //             }
-    //         })
-    //         .catch((error) => {
-    //             logErrorToServer('trying connect to server', 'ERROR', error.message, 'error fetching the meeting');
-    //         });
-    // };
 
 const getNextMeetings = useCallback(() => {
     axios.post('http://localhost:3001/api/zoom/All', {}, {
@@ -78,28 +95,6 @@ const getNextMeetings = useCallback(() => {
     });
 }, [token,setAllEvents]);
 
-
-    // const checkEndMeetingTime = () => {
-    //     if (!currentMeeting || !allEvents || allEvents.length == 0) {
-    //         setCurrentMeeting(null);
-    //          // No more meetings
-    //         return; // No current meeting to check
-    //     }
-    //     const now = new Date();
-    //     const endTime = new Date(currentMeeting?.end_time);
-    //     if (endTime < now) {
-    //         setCurrentIndex((prevIndex) => {
-    //             const nextIndex = prevIndex + 1;
-    //             if (nextIndex < allEvents.length) {
-    //                 setCurrentMeeting(allEvents[nextIndex]);
-    //                 return nextIndex;
-    //             }
-    //             setCurrentMeeting(null); // No more meetings
-    //             return prevIndex; // לא מעדכן אם אין עוד פגישות
-
-    //         });
-    //     };
-    // }
 
     const checkEndMeetingTime = useCallback(() => {
     if (!currentMeeting || !allEvents || allEvents.length === 0) {
@@ -132,27 +127,40 @@ const getNextMeetings = useCallback(() => {
             , 60000);
         return () => clearInterval(interval);
     }, [currentMeeting,checkEndMeetingTime,getNextMeetings]); // ← הופך את הקוד לדינמי ומעודכן
-    
-    useEffect(() => {
-    const token = localStorage.getItem('googleCalendarAccessToken');
-    const expiry = localStorage.getItem('googleCalendarAccessTokenExpiry');
-    const now = Date.now();
 
-    if (!token || !expiry || now > parseInt(expiry)) {
-        // אין טוקן בכלל או שהוא פג תוקף
-        setGeneralAccessToken(null);
+useEffect(() => {
+    if (!loading && role === 'admin') {
+        const token = localStorage.getItem('googleCalendarAccessToken');
+        const expiry = localStorage.getItem('googleCalendarAccessTokenExpiry');
+        const now = Date.now();
+
+        if (!token || !expiry || now > parseInt(expiry)) {
+            // אין טוקן בכלל או שהוא פג תוקף
+            setGeneralAccessToken(null);
+        } else {
+            setGeneralAccessToken(token);
+        }
     } else {
-        setGeneralAccessToken(token);
+        setGeneralAccessToken(null); // אם לא מנהל, נוודא שהטוקן לא מוגדר
     }
-    }, [generalAccessToken]);
+}, [role, loading]); // הוספת loading כדי לוודא שהכל נטען לפני הבדיקה
+
+
+
+    useEffect(() => {
+        
+    }, [userEmail]);
+
     useEffect(() => {
         window.scrollTo(0, 0);
 
         getNextMeetings(); 
     }, [getNextMeetings]);
+
     return (
         <>
-        {generalAccessToken==null && 
+        {(loading||error)?(<LoadingDots />):
+        (<>{(role==='admin'&&generalAccessToken==null) && 
         (
                             <div
                     style={{
@@ -223,6 +231,7 @@ const getNextMeetings = useCallback(() => {
                 <EventModal isOpen={isModalOpen} onClose={() => setModalOpen(false)} />
             )}
         </div>
+        </>)}
         </>
     );
 };
