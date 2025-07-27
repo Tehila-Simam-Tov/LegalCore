@@ -37,7 +37,6 @@ const LoadingDots: React.FC = () => (
     `}</style>
     </div>
 );
-
 const NoEventsMessage: React.FC = () => (
     <div className="flex flex-col items-center justify-center gap-4 py-16 bg-white/5 rounded-lg shadow-inner border border-white/10">
         <CalendarX className="w-12 h-12 text-gray-400 mb-2" />
@@ -49,7 +48,6 @@ const NoEventsMessage: React.FC = () => (
         </span>
     </div>
 );
-
 export const MyAccelarator = () => {
     const [isModalOpen, setModalOpen] = useState<boolean>(false);
     // const [date, setDate] = useState<Date>(new Date());
@@ -61,14 +59,12 @@ export const MyAccelarator = () => {
     const [loading, setLoading] = useState<boolean>(false);
     const [noEvents, setNoEvents] = useState<boolean>(false);
     const navigate = useNavigate();
-
     const openModal = () => setModalOpen(true);
     const closeModal = (updatedEvents: CohortEvent[]) => {
         setModalOpen(false);
         setEvent(null);
         setEvents(updatedEvents)
     };
-
     const fetchRegistrations = async () => {
         setLoading(true);
         try {
@@ -84,7 +80,6 @@ export const MyAccelarator = () => {
             setLoading(false);
         }
     }
-
     // const fetchMeetings = async () => {
     //     try {
     //         const registrations = await fetchRegistrations();
@@ -106,9 +101,7 @@ export const MyAccelarator = () => {
     //         console.log("Error:" + error);
     //     }
     // }
-
     const fetchMeetings = useCallback(async () => {
-        debugger
         try {
             const registrations = await fetchRegistrations();
             if (registrations) {
@@ -126,22 +119,13 @@ export const MyAccelarator = () => {
             setError('Failed to fetch the events. Please try again later.');
             console.log("Error:" + error);
         }
-        // } finally {
-        //     if (!events || events.length === 0)
-        //         setNoEvents(true);
-        //     else
-        //         setNoEvents(false);
-        // }
     }, []);
-
-
     useEffect(() => {
         // const userId = localStorage.getItem('userId');
         // if (!userId) {
         //     alert('You are in the site as a geust. Please log in');
         //     return;
         // }
-
         // if (events?.length === 0) {
         //     fetchMeetings();
         //     setOpenCalendar(true);
@@ -151,8 +135,7 @@ export const MyAccelarator = () => {
             // alert('You are in the site as a geust. Please log in');
             return;
         }
-        // alert('👍');
-
+        // alert(':+1:');
         // if (events?.length === 0 || events == null) {
         if (events == null) {
             fetchMeetings();
@@ -162,13 +145,12 @@ export const MyAccelarator = () => {
         //     if (localStorage.getItem('userId') == null || localStorage.getItem('userId') === '') {
         //         alert('You are in the site as a geust. Please log in');
         //     } else {
-        //         alert('👍');
+        //         alert(':+1:');
         //         fetchMeetings();
         //         setOpenCalendar(true);
         //     }
         // }
-    }, [fetchMeetings]);
-
+    }, [fetchMeetings, isModalOpen])
     // const onDateSelect1 = (date: Date | { start: Date, end: Date }) => {
     //     alert(date instanceof Date ? "Selected date:" + date : "Selected date:" + date.start + ", " + date.end); // Handle the selected date here
     //     if (date instanceof Date || date == null)
@@ -183,11 +165,9 @@ export const MyAccelarator = () => {
     //         }
     //     openModal();
     // }
-
     const goBack = () => {
         navigate('/accelerator');
     }
-
     const onDateSelect = (date: Date | { start: Date, end: Date }) => {
         // alert("Selected date:" + date); // Handle the selected date here
         // if (date instanceof Date || date == null)
@@ -225,18 +205,8 @@ export const MyAccelarator = () => {
         </div>
     ) //<div>Error: {error}</div>
     if (loading) return <LoadingDots></LoadingDots>
-    // if (noEvents) return <NoEventsMessage></NoEventsMessage> //<div>You don't have any events for the next month</div>
-    // if(events)
-    // debugger
     return <>
         <div className="container mx-auto max-w-4xl">
-            {/* <Button onClick={() => goBack()} > */}
-            {/* <span style="color: white; font-size: 24px;">&larr;</span> */}
-            {/* <span style={{ color: "white", fontSize: "24px" }}>&larr;</span> */}
-            {/* <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M15 18L9 12L15 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-            </Button> */}
             <TooltipProvider>
                 <div>
                     <Tooltip>
@@ -259,33 +229,6 @@ export const MyAccelarator = () => {
                     </Tooltip>
                 </div>
             </TooltipProvider>
-            {/* <TooltipProvider>
-                <div className='close-button' >
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={onClose}
-                            >
-                                <X className="w-5 h-5 text-white" />
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent
-                            side="bottom"
-                            sideOffset={6}
-                            className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
-                        >
-                            close
-                        </TooltipContent>
-                    </Tooltip>
-                </div>
-            </TooltipProvider> */}
-
-            {/* {noEvents &&
-                <NoEventsMessage></NoEventsMessage>
-            } */}
-
             {isOpenCalendar && !noEvents ? (
                 <div>
                     <div className="text-center mb-16">
@@ -294,7 +237,6 @@ export const MyAccelarator = () => {
                         </p>
                     </div>
                     <Calendar onDateSelect={onDateSelect} events={events} />
-
                 </div>) : (
                 <div>
                     <NoEventsMessage />
@@ -306,5 +248,6 @@ export const MyAccelarator = () => {
         </div>
     </>
 }
+
 
 // export default MyAccelarator;
