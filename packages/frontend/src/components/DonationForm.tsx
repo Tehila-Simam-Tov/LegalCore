@@ -14,6 +14,8 @@ interface DonationFormProps {
     setDonationType: (type: typeDonation) => void;
     billingDay: number | '';
     setBillingDay: (value: number | '') => void;
+    numberOfMonths: number | '';
+    setNumberOfMonths: (value: number | 0) => void;
     fullName: string;
     setFullName: (value: string) => void;
     email: string;
@@ -28,12 +30,14 @@ interface DonationFormProps {
     nameError: string;
     amountError: string;
     billingDayError: string;
+    numberOfMonthsError: string;
     validateEmail: (emailValue: string) => Promise<string>;
     validateName: (nameValue: string) => string;
     amountRef: RefObject<HTMLInputElement | null>;
     nameRef: RefObject<HTMLInputElement | null>;
     emailRef: RefObject<HTMLInputElement | null>;
     billingDayRef: RefObject<HTMLInputElement | null>;
+    numberOfMonthsRef: RefObject<HTMLInputElement | null>;
 }
 
 const DonationForm: React.FC<DonationFormProps> = ({
@@ -48,7 +52,11 @@ const DonationForm: React.FC<DonationFormProps> = ({
     isAnonymous, setIsAnonymous,
     emailError, nameError, amountError, billingDayError,
     validateEmail, validateName,
-    amountRef, nameRef, emailRef, billingDayRef
+    amountRef, nameRef, emailRef, billingDayRef,
+    numberOfMonths, setNumberOfMonths,
+    numberOfMonthsError,
+    numberOfMonthsRef,
+
 }) => {
 
     const handleChangeCustomAmount = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -80,6 +88,14 @@ const DonationForm: React.FC<DonationFormProps> = ({
     };
     const handleBillingDayBlur = () => {
         // Validation handled by parent via useFormValidation
+    };
+
+    const handleChangeNumberOfMonths = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = parseInt(e.target.value);
+        setNumberOfMonths(value);
+    };
+    const handleNumberOfMonthsBlur = () => {
+        // Validation יכול להיות כאן או דרך hook חיצוני
     };
 
     const handleChangeIsAnonymous = (value: boolean) => {
@@ -174,6 +190,30 @@ const DonationForm: React.FC<DonationFormProps> = ({
                                 </p>
                             )}
                         </div>
+
+
+                    )}
+                    {!isAnonymous && donationType === typeDonation.recurring && (
+                        <div>
+                            <Label>Number of Months *</Label>
+                            <Input
+                                type="number"
+                                value={numberOfMonths}
+                                onChange={(e) => setNumberOfMonths(Number(e.target.value))}
+                                onBlur={handleNumberOfMonthsBlur}
+                                placeholder="e.g. 12"
+                                min="1"
+                                max="60"
+                                className={`bg-white text-black border p-3 w-full ${numberOfMonthsError ? "border-red-700" : "border-gray-300"}`}
+                                ref={numberOfMonthsRef}
+                            />
+                            {numberOfMonthsError && (
+                                <p className="text-red-700 font-semibold text-sm mt-1">
+                                    {numberOfMonthsError}
+                                </p>
+                            )}
+                        </div>
+
                     )}
                     <div>
                         <Label>Donate anonymously?</Label>

@@ -148,7 +148,7 @@ const Step2_TheValueYouBring: React.FC<Step2Props> = ({
           type="text"
           id="roleDescription"
           placeholder="Enter your role description"
-          className="bg-input border border-border focus:ring-ring focus:border-primary text-white text-left"
+          className="text-left text-white"
         />
         {errors.role_description && (
           <p className="text-red-500 text-sm mt-1">{errors.role_description.message}</p>
@@ -176,7 +176,7 @@ const Step2_TheValueYouBring: React.FC<Step2Props> = ({
           type="text"
           id="countryRegion"
           placeholder="Enter your country or region"
-          className="bg-input border border-border focus:ring-ring focus:border-primary text-white text-left"
+          className="text-left text-white"
         />
         {errors.countryRegion && (
           <p className="text-red-600 text-sm mt-1">{errors.countryRegion.message}</p>
@@ -193,7 +193,7 @@ const Step2_TheValueYouBring: React.FC<Step2Props> = ({
           type="text"
           id="valueSentence"
           placeholder="Enter your value sentence"
-          className="bg-input border border-border focus:ring-ring focus:border-primary text-white text-left"
+          className="text-left text-white"
         />
         {errors.valueSentence && (
           <p className="text-red-600 text-sm mt-1">{errors.valueSentence.message}</p>
@@ -210,7 +210,7 @@ const Step2_TheValueYouBring: React.FC<Step2Props> = ({
           type="text"
           id="currentChallenge"
           placeholder="Enter your current challenge"
-          className="bg-input border border-border focus:ring-ring focus:border-primary text-white text-left"
+          className="text-left text-white"
         />
         {errors.currentChallenge && (
           <p className="text-red-600 text-sm mt-1">{errors.currentChallenge.message}</p>
@@ -229,7 +229,7 @@ const Step2_TheValueYouBring: React.FC<Step2Props> = ({
               {...register(`keywords.${index}.value` as const)}
               type="text"
               placeholder="Enter a keyword"
-              className="bg-input border border-border focus:ring-ring focus:border-primary text-white text-left"
+           className="text-left text-white"
             />
             <Button
               type="button"
