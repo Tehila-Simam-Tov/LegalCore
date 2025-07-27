@@ -114,10 +114,11 @@ const DonationForm: React.FC<DonationFormProps> = ({
         <div className={`flex flex-col ${isAnonymous ? "" : "md:flex-row md:items-start md:gap-8"}`}>
             <div className={`flex flex-col items-start mb-6 ${isAnonymous ? "w-full" : "w-1/2"}`}>
                 <img src="/logoJLM.png" alt="Logo" className="w-20 mb-2" />
-                <p className="text-sm black mb-6">Made in Jerusalem R.A.</p>
+                <p className="text-sm black mb-6">Made in Jerusalem R.A.<br /><br /></p>
+                
                 <h1 className="text-2xl font-bold mb-4">
-                    Funding the Future of Justice ❤️ Your support<br />
-                    helps us accelerate technological solutions for justice<br />
+                    Funding the Future of Justice 🖤<br></br> Your support
+                    helps us accelerate <br />technological solutions for justice
                     worldwide.
                 </h1>
                 <div className="space-y-6 w-full">
@@ -150,25 +151,53 @@ const DonationForm: React.FC<DonationFormProps> = ({
                         )}
                     </div>
                     {!isAnonymous && (
+                        // <div>
+                        //     <Label>Donation Type</Label>
+                        //     <div className="flex gap-4 mt-2">
+                        //         <Button
+                        //             type="button"
+                        //             onClick={() => { setDonationType(typeDonation["one-time"]); setBillingDay(''); }}
+                        //             className={donationType === typeDonation["one-time"] ? "btn-toggle-active" : "btn-toggle-inactive"}
+                        //         >
+                        //             One-time
+                        //         </Button>
+                        //         <Button
+                        //             type="button"
+                        //             onClick={() => setDonationType(typeDonation.recurring)}
+                        //             className={donationType === typeDonation.recurring ? "btn-toggle-active" : "btn-toggle-inactive"}
+                        //         >
+                        //             Monthly
+                        //         </Button>
+                        //     </div>
+                        // </div>
                         <div>
-                            <Label>Donation Type</Label>
-                            <div className="flex gap-4 mt-2">
-                                <Button
-                                    type="button"
-                                    onClick={() => { setDonationType(typeDonation["one-time"]); setBillingDay(''); }}
-                                    className={donationType === typeDonation["one-time"] ? "btn-toggle-active" : "btn-toggle-inactive"}
-                                >
-                                    One-time
-                                </Button>
-                                <Button
-                                    type="button"
-                                    onClick={() => setDonationType(typeDonation.recurring)}
-                                    className={donationType === typeDonation.recurring ? "btn-toggle-active" : "btn-toggle-inactive"}
-                                >
-                                    Monthly
-                                </Button>
-                            </div>
-                        </div>
+  <Label>Donation Type</Label>
+  <div className="flex gap-4 mt-2">
+    <button
+      type="button"
+      onClick={() => { setDonationType(typeDonation["one-time"]); setBillingDay(''); }}
+      className={`w-32 py-2 rounded-md border ${
+        donationType === typeDonation["one-time"]
+          ? "bg-gray-200 text-black border-black"
+          : "bg-white text-black border-gray-300"
+      }`}
+    >
+      One-time
+    </button>
+    <button
+      type="button"
+      onClick={() => setDonationType(typeDonation.recurring)}
+      className={`w-32 py-2 rounded-md border ${
+        donationType === typeDonation.recurring
+          ? "bg-gray-200 text-black border-black"
+          : "bg-white text-black border-gray-300"
+      }`}
+    >
+      Monthly
+    </button>
+  </div>
+</div>
+
                     )}
                     {!isAnonymous && donationType === typeDonation.recurring && (
                         <div>
@@ -215,7 +244,7 @@ const DonationForm: React.FC<DonationFormProps> = ({
                         </div>
 
                     )}
-                    <div>
+                    {/* <div>
                         <Label>Donate anonymously?</Label>
                         <div className="flex gap-4 mt-2">
                             <Button
@@ -233,16 +262,52 @@ const DonationForm: React.FC<DonationFormProps> = ({
                                 No
                             </Button>
                         </div>
-                    </div>
+                    </div> */}
+<div>
+  <Label>Donate anonymously?</Label>
+  <div className="flex gap-4 mt-2">
+    <Button
+      type="button"
+      onClick={() => handleChangeIsAnonymous(true)}
+      className={`w-32 py-2 rounded-md border ${
+        isAnonymous ? "bg-gray-200 text-black border-black" : "bg-white text-black border-gray-300"
+      }`}
+    >
+      Yes
+    </Button>
+    <Button
+      type="button"
+      onClick={() => handleChangeIsAnonymous(false)}
+      className={`w-32 py-2 rounded-md border ${
+        !isAnonymous ? "bg-gray-200 text-black border-black" : "bg-white text-black border-gray-300"
+      }`}
+    >
+      No
+    </Button>
+  </div>
+</div>
+
+
                 </div>
             </div>
-            {!isAnonymous && (
-                <div className="flex flex-col w-full md:w-1/2 space-y-6 p-6 bg-gray-50 rounded self-start">
+            {/* {!isAnonymous && (
+                <div className="flex flex-col w-full md:w-1/2 space-y-6 p-6 bg-gray-50 rounded self-start"> */}
+                    {!isAnonymous && (
+//  <div className="flex flex-col w-full md:w-1/2 space-y-6 p-6 bg-white  border-l   border-black shadow-sm self-start">
+<div 
+
+className="flex flex-col w-full md:w-1/2 space-y-6 p-6 bg-white border-l  border-black shadow-none self-start pl-6">
+  {/* תוכן הטופס */}
+
+
+    <h2 className="text-xl font-semibold mb-4">A few more details and you're set</h2>
+
                     <div>
                         <Label>Full Name *</Label>
                         <Input
                             type="text"
                             value={fullName}
+                            placeholder='Full Name'
                             onBlur={handleNameBlur}
                             onChange={handleChangeFullName}
                             className={`bg-white text-black border p-3 w-full ${nameError ? "border-red-700" : "border-gray-300"}`}
@@ -259,6 +324,7 @@ const DonationForm: React.FC<DonationFormProps> = ({
                         <Input
                             type="email"
                             value={email}
+                            placeholder='Email'
                             onBlur={handleEmailBlur}
                             onChange={handleChangeEmail}
                             className={`bg-white text-black border p-3 w-full ${emailError ? "border-red-700" : "border-gray-300"}`}
@@ -274,6 +340,7 @@ const DonationForm: React.FC<DonationFormProps> = ({
                         <Label>Phone</Label>
                         <Input
                             type="text"
+                            placeholder='Phone'
                             value={phone}
                             onChange={(e) => setPhone(e.target.value)}
                             className="bg-white text-black border border-gray-300 p-3 w-full"
@@ -285,6 +352,7 @@ const DonationForm: React.FC<DonationFormProps> = ({
                             className="w-full p-3 rounded border border-gray-300 bg-white text-black"
                             rows={4}
                             value={message}
+                            placeholder='Your message to us'
                             onChange={(e) => setMessage(e.target.value)}
                         />
                     </div>
