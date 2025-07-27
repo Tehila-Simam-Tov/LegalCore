@@ -89,6 +89,9 @@ const getNextMeetings = useCallback(() => {
             setCurrentIndex(0);
             setCurrentMeeting(upcomingEvents[0]);
         }
+        else{
+            setCurrentMeeting(null);
+        }
     })
     .catch((error) => {
         logErrorToServer('trying connect to server', 'ERROR', error.message, 'error fetching the meeting');
