@@ -7,7 +7,7 @@ import axios from "axios";
 import { Button } from "./UI/Button/button";
 import { useNavigate } from "react-router-dom";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./UI/tooltip";
-import { ArrowLeft, CalendarX } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CalendarX } from "lucide-react";
 
 
 const LoadingDots: React.FC = () => (
@@ -40,14 +40,14 @@ const LoadingDots: React.FC = () => (
 
 const NoEventsMessage: React.FC = () => (
     <div className="flex flex-col items-center justify-center gap-4 py-16 bg-white/5 rounded-lg shadow-inner border border-white/10">
-    <CalendarX className="w-12 h-12 text-gray-400 mb-2" />
-    <span className="text-lg text-gray-300 font-semibold">
-      You don't have any events for the next month
-    </span>
-    <span className="text-sm text-gray-400">
-      Check back soon or explore other opportunities!
-    </span>
-  </div>
+        <CalendarX className="w-12 h-12 text-gray-400 mb-2" />
+        <span className="text-lg text-gray-300 font-semibold">
+            You don't have any events for the next month
+        </span>
+        <span className="text-sm text-gray-400">
+            Check back soon or explore other opportunities!
+        </span>
+    </div>
 );
 
 export const MyAccelarator = () => {
@@ -63,8 +63,8 @@ export const MyAccelarator = () => {
     const navigate = useNavigate();
 
     const openModal = () => setModalOpen(true);
-    const closeModal = (updatedEvents:CohortEvent[]) => {
-        setModalOpen(false); 
+    const closeModal = (updatedEvents: CohortEvent[]) => {
+        setModalOpen(false);
         setEvent(null);
         setEvents(updatedEvents)
     };
@@ -154,7 +154,7 @@ export const MyAccelarator = () => {
         // alert('👍');
 
         // if (events?.length === 0 || events == null) {
-        if ( events == null) {
+        if (events == null) {
             fetchMeetings();
             setOpenCalendar(true);
         }
@@ -213,7 +213,17 @@ export const MyAccelarator = () => {
             }
         openModal();
     }
-    if (error) return <div>Error: {error}</div>
+    if (error) return (
+        <div className="flex flex-col items-center justify-center gap-4 py-16 bg-white/5 rounded-lg shadow-inner border border-white/10">
+            <AlertTriangle className="w-12 h-12 text-red-400 mb-2" />
+            <span className="text-lg text-red-400 font-semibold">
+                An error occurred
+            </span>
+            <span className="text-sm text-red-300">
+                {error}
+            </span>
+        </div>
+    ) //<div>Error: {error}</div>
     if (loading) return <LoadingDots></LoadingDots>
     // if (noEvents) return <NoEventsMessage></NoEventsMessage> //<div>You don't have any events for the next month</div>
     // if(events)
