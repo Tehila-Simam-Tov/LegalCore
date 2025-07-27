@@ -505,7 +505,7 @@ function MeetingComponent() {
               style={{ border: 'none', borderRadius: '20px', width: '50%', display: 'flex', justifyContent: 'center', fontFamily: 'class="text-3xl font-bold text-primary mb-4"' }}
             >
               <FaRocketIcon style={{ marginRight: '8px' }} /> {/* Icon */}
-              Apply to the Next Cohort
+              Apply to the Next Event
             </Button>
           </div>
         </div>
@@ -533,7 +533,7 @@ function MeetingComponent() {
           </div>
         ) : (
           <div style={styles.card}>
-            <h2 style={styles.meetingHeader}>You have no more meetings for today</h2>
+            <h2 style={styles.meetingHeader}>You have no more meetings</h2>
           </div>
         )}
       </div>
