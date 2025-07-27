@@ -216,7 +216,13 @@ export const restoreVersionAsNewDraft = async (versionId: number): Promise<any> 
   });
   if (!res.ok) throw await res.json();
   return res.json();
-}
-  ;
+};
 
-//for commit
+export const deleteDraftPermanently = async (versionId: number): Promise<boolean> => {
+  const res = await fetch(`http://localhost:3001/api/draft/recycle-bin/${versionId}`, {
+    method: "DELETE",
+    
+  });
+  if (!res.ok) throw await res.json();
+  return true;
+};
