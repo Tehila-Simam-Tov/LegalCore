@@ -90,10 +90,10 @@ const DonationForm: React.FC<DonationFormProps> = ({
         // Validation handled by parent via useFormValidation
     };
 
-    const handleChangeNumberOfMonths = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = parseInt(e.target.value);
-        setNumberOfMonths(value);
-    };
+    // const handleChangeNumberOfMonths = (e: React.ChangeEvent<HTMLInputElement>) => {
+    //     const value = parseInt(e.target.value);
+    //     setNumberOfMonths(value);
+    // };
     const handleNumberOfMonthsBlur = () => {
         // Validation יכול להיות כאן או דרך hook חיצוני
     };

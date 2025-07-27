@@ -3,7 +3,6 @@ import { useUpdateGoogleEvent } from '../hooks/useUpdateGoogleEvent';
 import {Tooltip,TooltipContent, TooltipProvider, TooltipTrigger,} from "../components/UI/tooltip";
 import { Button } from "../components/UI/Button/button";
 import {X } from "lucide-react"; 
-import { CohortEvent } from '@base-project/shared';
 interface UpdateEventFormProps {
   eventId: string;
   onClose:()=>void;

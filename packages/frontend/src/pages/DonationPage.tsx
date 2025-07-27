@@ -37,7 +37,7 @@ const DonationPage = () => {
     const [nameError, setNameError] = useState("");
     const [amountError, setAmountError] = useState("");
     const [billingDayError, setBillingDayError] = useState("");
-    const [numberOfMonthsError, setNumberOfMonthsError] = useState("");
+    const [numberOfMonthsError, ] = useState("");
 
     // --- Refs for Scrolling (Managed by DonationPage, passed to DonationForm) ---
     const amountRef = useRef<HTMLInputElement | null>(null);
@@ -158,32 +158,32 @@ const DonationPage = () => {
         });
     }, []);
 
-    function getRecurringStartDate(billingDay: number): string {
-        const today = new Date();
-        const currentYear = today.getFullYear();
-        const currentMonth = today.getMonth(); // 0-based
-        const currentDate = today.getDate();
+    // function getRecurringStartDate(billingDay: number): string {
+    //     const today = new Date();
+    //     const currentYear = today.getFullYear();
+    //     const currentMonth = today.getMonth(); // 0-based
+    //     const currentDate = today.getDate();
 
-        let year = currentYear;
-        let month = currentMonth;
+    //     let year = currentYear;
+    //     let month = currentMonth;
 
-        // אם היום כבר עבר החודש - נלך לחודש הבא
-        if (billingDay <= currentDate) {
-            month += 1;
-            if (month > 11) {
-                month = 0;
-                year += 1;
-            }
-        }
+    //     // אם היום כבר עבר החודש - נלך לחודש הבא
+    //     if (billingDay <= currentDate) {
+    //         month += 1;
+    //         if (month > 11) {
+    //             month = 0;
+    //             year += 1;
+    //         }
+    //     }
 
-        // נבנה תאריך תקין
-        const paddedMonth = String(month + 1).padStart(2, '0');
-        const paddedDay = String(billingDay).padStart(2, '0');
-        return `${year}-${paddedMonth}-${paddedDay}T00:00:00.000Z`;
-    }
-    const recurringStartDate = (
-        donationType === typeDonation.recurring && typeof billingDay === 'number'
-    ) ? getRecurringStartDate(billingDay) : undefined;
+    //     // נבנה תאריך תקין
+    //     const paddedMonth = String(month + 1).padStart(2, '0');
+    //     const paddedDay = String(billingDay).padStart(2, '0');
+    //     return `${year}-${paddedMonth}-${paddedDay}T00:00:00.000Z`;
+    // }
+    // const recurringStartDate = (
+    //     donationType === typeDonation.recurring && typeof billingDay === 'number'
+    // ) ? getRecurringStartDate(billingDay) : undefined;
 
 
     return (

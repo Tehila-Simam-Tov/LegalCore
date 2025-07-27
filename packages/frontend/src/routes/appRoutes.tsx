@@ -61,7 +61,7 @@ import { MyAccelarator } from '../components/myAccelarator';
 
 import CancelStandingOrderPage from '../pages/CancelStandingOrderPage';
 // כאן אמור להיות המשתמש מהקונטקסט/סטייט, כרגע דוגמה:
-const user = { role: 'admin' };
+// const user = { role: 'admin' };
 
 
 // import DonationPage from '../pages/';
