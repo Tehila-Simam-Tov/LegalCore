@@ -11,6 +11,7 @@ import {
   TooltipTrigger,
 } from "../../components/UI/tooltip";
 import DeleteProfileModal from "../../components/DeleteProfileModal";
+import { User } from "lucide-react";
 
 export type Profile = {
   id: string;
@@ -19,6 +20,7 @@ export type Profile = {
   role_description: string;
   country_region: string;
   value_sentence: string;
+   image?: string;
   keywords: string[];
   profile_image_url?: string;
   created_at?: string;
@@ -55,7 +57,7 @@ const LoadingDots: React.FC = () => (
 const ProfilesPage: React.FC = () => {
   const [deleteMessage, setDeleteMessage] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
+  const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(false);
   const [query, setQuery] = useState("");
@@ -68,8 +70,8 @@ const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
 
   const pageSize = 6;
   const navigate = useNavigate();
-  const currentUserId = localStorage.getItem("userId") ;
-console.log("Current User ID:", currentUserId);
+  const currentUserId = localStorage.getItem("userId");
+  console.log("Current User ID:", currentUserId);
   const observer = useRef<IntersectionObserver | null>(null);
   const lastProfileRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -88,93 +90,93 @@ console.log("Current User ID:", currentUserId);
   const fetchProfiles = useCallback(async (pageToLoad: number) => {
     setLoading(true);
     try {
-        const params = new URLSearchParams();
-        params.set("q", query);
-        if (country) params.set("country", country);
-        if (connectionTypes.length > 0) params.set("connection_types", connectionTypes.join(","));
-        if (engagementTypes.length > 0) params.set("engagement_types", engagementTypes.join(","));
-        if (sortBy) params.set("sort_by", sortBy);
-        params.set("page", pageToLoad.toString());
-        params.set("pageSize", pageSize.toString());
+      const params = new URLSearchParams();
+      params.set("q", query);
+      if (country) params.set("country", country);
+      if (connectionTypes.length > 0) params.set("connection_types", connectionTypes.join(","));
+      if (engagementTypes.length > 0) params.set("engagement_types", engagementTypes.join(","));
+      if (sortBy) params.set("sort_by", sortBy);
+      params.set("page", pageToLoad.toString());
+      params.set("pageSize", pageSize.toString());
 
-        const res = await fetch(`/api/profile-search/search?${params.toString()}`);
-        const json = await res.json();
+      const res = await fetch(`/api/profile-search/search?${params.toString()}`);
+      const json = await res.json();
 
-        if (pageToLoad === 1) {
-            setProfiles(json.data.profiles);
-        } else {
-            setProfiles((prev) => [...prev, ...json.data.profiles]);
-        }
+      if (pageToLoad === 1) {
+        setProfiles(json.data.profiles);
+      } else {
+        setProfiles((prev) => [...prev, ...json.data.profiles]);
+      }
 
-        if (json.data.profiles.length < pageSize) {
-            setHasMore(false);
-        }
+      if (json.data.profiles.length < pageSize) {
+        setHasMore(false);
+      }
 
-        let sortedProfiles = [...json.data.profiles];
+      let sortedProfiles = [...json.data.profiles];
 
-        if (sortBy === 'name') {
-            sortedProfiles.sort((a, b) => {
-                const nameA = a.full_name.toLowerCase();
-                const nameB = b.full_name.toLowerCase();
-                return nameA.localeCompare(nameB);
-            });
-        } else if (sortBy === 'country') {
-            sortedProfiles.sort((a, b) => {
-                const countryA = a.country_region.toLowerCase();
-                const countryB = b.country_region.toLowerCase();
-                return countryA.localeCompare(countryB);
-            });
-        } else if (sortBy === 'role') {
-            sortedProfiles.sort((a, b) => {
-                const roleA = a.role_description.toLowerCase();
-                const roleB = b.role_description.toLowerCase();
-                return roleA.localeCompare(roleB);
-            });
-        }
+      if (sortBy === 'name') {
+        sortedProfiles.sort((a, b) => {
+          const nameA = a.full_name.toLowerCase();
+          const nameB = b.full_name.toLowerCase();
+          return nameA.localeCompare(nameB);
+        });
+      } else if (sortBy === 'country') {
+        sortedProfiles.sort((a, b) => {
+          const countryA = a.country_region.toLowerCase();
+          const countryB = b.country_region.toLowerCase();
+          return countryA.localeCompare(countryB);
+        });
+      } else if (sortBy === 'role') {
+        sortedProfiles.sort((a, b) => {
+          const roleA = a.role_description.toLowerCase();
+          const roleB = b.role_description.toLowerCase();
+          return roleA.localeCompare(roleB);
+        });
+      }
 
-        if (pageToLoad === 1) {
-            setProfiles(sortedProfiles);
-        } else {
-            setProfiles((prev) => [...prev, ...sortedProfiles]);
-        }
+      if (pageToLoad === 1) {
+        setProfiles(sortedProfiles);
+      } else {
+        setProfiles((prev) => [...prev, ...sortedProfiles]);
+      }
     } catch (error) {
-        console.error("Error fetching profiles:", error);
-        if (pageToLoad === 1) setProfiles([]);
+      console.error("Error fetching profiles:", error);
+      if (pageToLoad === 1) setProfiles([]);
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
-}, [query, country, connectionTypes, engagementTypes, sortBy, pageSize]);
+  }, [query, country, connectionTypes, engagementTypes, sortBy, pageSize]);
 
-useEffect(() => {
+  useEffect(() => {
     fetchProfiles(page);
     window.scrollTo(0, 0);
-}, [page, fetchProfiles]);
+  }, [page, fetchProfiles]);
 
-const handleDelete = async () => {
-  if (!selectedProfileId) return;
+  const handleDelete = async () => {
+    if (!selectedProfileId) return;
 
-  try {
-    const res = await fetch(`/api/profile/${selectedProfileId}`, {
-      method: "DELETE",
-    });
+    try {
+      const res = await fetch(`/api/profile/${selectedProfileId}`, {
+        method: "DELETE",
+      });
 
-    if (res.ok) {
-      setProfiles((prev) =>
-        prev.filter((profile) => profile.user_id !== selectedProfileId)
-      );
-      setIsModalOpen(false);
-      setSelectedProfileId(null);
+      if (res.ok) {
+        setProfiles((prev) =>
+          prev.filter((profile) => profile.user_id !== selectedProfileId)
+        );
+        setIsModalOpen(false);
+        setSelectedProfileId(null);
 
-      // הודעה על מחיקה מוצלחת
-      setDeleteMessage("Profile deleted successfully");
-      setTimeout(() => setDeleteMessage(null), 3000);
-    } else {
-      console.error("Failed to delete profile.");
+        // הודעה על מחיקה מוצלחת
+        setDeleteMessage("Profile deleted successfully");
+        setTimeout(() => setDeleteMessage(null), 3000);
+      } else {
+        console.error("Failed to delete profile.");
+      }
+    } catch (error) {
+      console.error("Error deleting profile:", error);
     }
-  } catch (error) {
-    console.error("Error deleting profile:", error);
-  }
-};
+  };
 
 
   const handleSearch = () => {
@@ -185,12 +187,12 @@ const handleDelete = async () => {
 
   const handleSortChange = (newSortBy: string) => {
     setSortBy(newSortBy);
-    
+
     // Immediately sort existing profiles without fetching from server
     if (profiles.length > 0) {
       const sortedProfiles = [...profiles];
-      
-   switch (newSortBy) {
+
+      switch (newSortBy) {
         case 'name':
           // מיון לפי שם מלא עם תמיכה בעברית ואנגלית
           sortedProfiles.sort((a, b) => {
@@ -199,27 +201,27 @@ const handleDelete = async () => {
             return nameA.localeCompare(nameB, 'he', { sensitivity: 'base' });
           });
           break;
-          
+
         case 'country':
           // מיון לפי מדינה עם מיון מקונן (מדינה ואז עיר)
           sortedProfiles.sort((a, b) => {
             const countryA = (a.country_region || '').trim().toLowerCase();
             const countryB = (b.country_region || '').trim().toLowerCase();
-            
+
             // קודם מיון לפי מדינה
             const countryComparison = countryA.localeCompare(countryB, 'he', { sensitivity: 'base' });
-            
+
             // אם אותה מדינה - מיון לפי עיר
             if (countryComparison === 0) {
               const cityA = countryA.split(/[,-]/)[0].trim();
               const cityB = countryB.split(/[,-]/)[0].trim();
               return cityA.localeCompare(cityB, 'he', { sensitivity: 'base' });
             }
-            
+
             return countryComparison;
           });
           break;
-          
+
         case 'role':
           // מיון לפי תיאור תפקיד עם תמיכה בעברית ואנגלית
           sortedProfiles.sort((a, b) => {
@@ -228,7 +230,7 @@ const handleDelete = async () => {
             return roleA.localeCompare(roleB, 'he', { sensitivity: 'base' });
           });
           break;
-          
+
         case 'recent':
           // מיון לפי תאריך יצירה (החדש ביותר קודם)
           sortedProfiles.sort((a, b) => {
@@ -237,12 +239,12 @@ const handleDelete = async () => {
             return dateB - dateA; // יורד (החדש ביותר קודם)
           });
           break;
-          
+
         default:
           // ללא מיון - השארת הסדר המקורי
           break;
       }
-      
+
       // עדכון הפרופילים הממוינים
       setProfiles(sortedProfiles);
     }
@@ -310,13 +312,26 @@ const handleDelete = async () => {
       {/* Profile Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-4 lg:grid-cols-6 gap-6 w-full max-w-7xl">
         {profiles.map((p, i) => (
-          
+
           <div
             key={`${p.id}-${i}`}
             ref={i === profiles.length - 1 ? lastProfileRef : null}
             className="border border-primary/20 rounded-xl p-6 shadow-md hover:shadow-lg bg-card text-white flex flex-col sm:col-span-2 lg:col-span-2 h-80"
           >
-             <div className="w-20 aspect-square bg-muted/20 border border-dashed border-white/20 rounded-lg mb-3 flex items-center justify-center self-start">
+            <div className="w-20 aspect-square bg-muted/20 border border-dashed border-white/20 rounded-lg mb-3 flex items-center justify-center self-start overflow-hidden">
+              {(p.profile_image_url || p.image) ? (
+                <img
+                  src={p.profile_image_url || p.image}
+                  alt={p.full_name}
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.src =
+                      "https://placehold.co/80x80/334155/E2E8F0?text=No+Image";
+                  }}
+                />
+              ) : (
+                <User color="white" size={32} />
+              )}
             </div>
 
             <h2 className="text-xl font-semibold mb-3 text-primary">{p.full_name}</h2>
@@ -326,7 +341,7 @@ const handleDelete = async () => {
             <p className="text-sm text-gray-300 mb-3">
               <span className="text-white font-semibold"></span> {p.country_region}
             </p>
-           
+
             <div className="flex flex-wrap gap-1 mb-3 ">
               {p.keywords.map((k) => (
                 <span key={k} className="bg-primary/20 text-primary px-2 py-1 rounded-md text-xs">
@@ -336,90 +351,90 @@ const handleDelete = async () => {
             </div>
 
 
-<div className="flex justify-between items-center mt-auto">
-  <TooltipProvider>
-    {/* כפתור צפייה בפרופיל (משמאל) */}
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          // onClick={() => navigate(`/profile/${p.id}`)}
-         onClick={() => navigate(`/profile/${p.user_id}`, { state: {profile: p } })}
-          className="text-white px-2"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="w-5 h-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth={2}
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M18 13v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6m3-3h6m0 0v6m0-6L10 14"
-            />
-          </svg>
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent side="bottom" sideOffset={6}>
-        View Profile
-      </TooltipContent>
-    </Tooltip>
+            <div className="flex justify-between items-center mt-auto">
+              <TooltipProvider>
+                {/* כפתור צפייה בפרופיל (משמאל) */}
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      // onClick={() => navigate(`/profile/${p.id}`)}
+                      onClick={() => navigate(`/profile/${p.user_id}`, { state: { profile: p } })}
+                      className="text-white px-2"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="w-5 h-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        strokeWidth={2}
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M18 13v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6m3-3h6m0 0v6m0-6L10 14"
+                        />
+                      </svg>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" sideOffset={6}>
+                    View Profile
+                  </TooltipContent>
+                </Tooltip>
 
-    {/* כפתורי עריכה ומחיקה למשתמש הנוכחי */}
-    {p.user_id === currentUserId && (
-      <div className="flex gap-2 ml-auto">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => navigate(`/update-profile`)}
-              className="text-white px-2"
-            >
-              <PencilLine size={18} />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" sideOffset={6}>
-            Edit Profile
-          </TooltipContent>
-        </Tooltip>
+                {/* כפתורי עריכה ומחיקה למשתמש הנוכחי */}
+                {p.user_id === currentUserId && (
+                  <div className="flex gap-2 ml-auto">
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => navigate(`/update-profile`)}
+                          className="text-white px-2"
+                        >
+                          <PencilLine size={18} />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom" sideOffset={6}>
+                        Edit Profile
+                      </TooltipContent>
+                    </Tooltip>
 
-        <Tooltip>
-          <TooltipTrigger asChild>
-            {/* <Button
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        {/* <Button
               variant="ghost"
               size="sm"
               onClick={() => handleDelete(p.id)}
               className="text-white px-2"
             > */}
-{/*             
+                        {/*             
               <Trash2 size={18} />
             </Button> */}
-            <Button
-  variant="ghost"
-  size="sm"
-  onClick={() => {
-    setSelectedProfileId(p.user_id); // שים לב: p.id ולא user_id
-    setIsModalOpen(true);
-  }}
-  className="text-white px-2"
->
-  <Trash2 size={18} />
-</Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setSelectedProfileId(p.user_id); // שים לב: p.id ולא user_id
+                            setIsModalOpen(true);
+                          }}
+                          className="text-white px-2"
+                        >
+                          <Trash2 size={18} />
+                        </Button>
 
-          </TooltipTrigger>
-          <TooltipContent side="bottom" sideOffset={6}>
-            Delete Profile
-          </TooltipContent>
-        </Tooltip>
-      </div>
-    )}
-  </TooltipProvider>
-</div>
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom" sideOffset={6}>
+                        Delete Profile
+                      </TooltipContent>
+                    </Tooltip>
+                  </div>
+                )}
+              </TooltipProvider>
+            </div>
 
           </div>
         ))}
@@ -430,23 +445,23 @@ const handleDelete = async () => {
         <p className="text-white mt-10">No profiles found.</p>
       )}
       {/* Delete Profile Modal */}
-<DeleteProfileModal
-  isOpen={isModalOpen}
-  onClose={() => {
-    setIsModalOpen(false);
-    setSelectedProfileId(null);
-  }}
-  onConfirm={handleDelete} // ← ✅ נכון
-/>
-{deleteMessage && (
-  <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-pink-600 text-white px-6 py-2 rounded shadow-md transition-opacity duration-300 z-50">
-    {deleteMessage}
-  </div>
-)}
+      <DeleteProfileModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setSelectedProfileId(null);
+        }}
+        onConfirm={handleDelete} // ← ✅ נכון
+      />
+      {deleteMessage && (
+        <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-pink-600 text-white px-6 py-2 rounded shadow-md transition-opacity duration-300 z-50">
+          {deleteMessage}
+        </div>
+      )}
 
 
     </div>
-    
+
   );
 };
 
