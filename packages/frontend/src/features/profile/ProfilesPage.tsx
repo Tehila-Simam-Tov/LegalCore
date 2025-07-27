@@ -244,7 +244,7 @@ useEffect(() => {
     const confirmDelete = window.confirm("Are you sure you want to delete this profile?");
     if (!confirmDelete) return;
 
-    try {
+      try {
       const res = await fetch(`/api/profile/${currentUserId}`, {
         method: "DELETE",
       });
@@ -415,76 +415,78 @@ useEffect(() => {
               ))}
             </div>
 
-            <div className="flex justify-between items-center mt-auto">
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => navigate(`/profile/${p.id}`)}
-                      className="text-white px-2"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="w-5 h-5"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        strokeWidth={2}
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M18 13v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6m3-3h6m0 0v6m0-6L10 14"
-                        />
-                      </svg>
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom" sideOffset={6}>
-                    View Profile
-                  </TooltipContent>
-                </Tooltip>
+<div className="flex justify-between items-center mt-auto">
+  <TooltipProvider>
+    {/* כפתור צפייה בפרופיל (משמאל) */}
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="sm"
+          // onClick={() => navigate(`/profile/${p.id}`)}
+         onClick={() => navigate(`/profile/${p.user_id}`, { state: {profile: p } })}
+          className="text-white px-2"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="w-5 h-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth={2}
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M18 13v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6m3-3h6m0 0v6m0-6L10 14"
+            />
+          </svg>
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" sideOffset={6}>
+        View Profile
+      </TooltipContent>
+    </Tooltip>
 
-                {/* Show only if the current user owns the profile */}
-                {p.user_id === currentUserId && (
-                  <>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          
-                          onClick={() => navigate(`/update-profile`)}
-                          className="text-white px-2"
-                        >
-                          <PencilLine size={18} />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom" sideOffset={6}>
-                        Edit Profile
-                      </TooltipContent>
-                    </Tooltip>
+    {/* כפתורי עריכה ומחיקה למשתמש הנוכחי */}
+    {p.user_id === currentUserId && (
+      <div className="flex gap-2 ml-auto">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate(`/update-profile`)}
+              className="text-white px-2"
+            >
+              <PencilLine size={18} />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" sideOffset={6}>
+            Edit Profile
+          </TooltipContent>
+        </Tooltip>
 
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleDelete(p.id)}
-                          className="text-white px-2"
-                        >
-                          <Trash2 size={18} />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom" sideOffset={6}>
-                        Delete Profile
-                      </TooltipContent>
-                    </Tooltip>
-                  </>
-                )}
-              </TooltipProvider>
-            </div>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => handleDelete(p.id)}
+              className="text-white px-2"
+            >
+              <Trash2 size={18} />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" sideOffset={6}>
+            Delete Profile
+          </TooltipContent>
+        </Tooltip>
+      </div>
+    )}
+  </TooltipProvider>
+</div>
+
           </div>
         ))}
       </div>
