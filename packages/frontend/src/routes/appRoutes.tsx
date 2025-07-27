@@ -91,19 +91,19 @@ export default function AppRoutes() {
         <Route path="/signUp" element={<RegisterPage />} /> {/* :point_left: הוספה */}
         {/* <Route path="/contribute/ideas" element={<ContributeIdeas />} />
         <Route path="/contribute/time" element={<ContributeTime />} /> */}
-        <Route path="/contribute/funding" element={<ContributeFunding />} />
+        <Route path="/funding" element={<ContributeFunding />} />
         {/* <Route path="/contribute/problems" element={<ContributeProblems />} />
         <Route path="/contribute/connections" element={<ContributeConnections />} /> */}
         {/* <Route path="/contact" element={<EmailContactForm />} /> */}
-        <Route path="/contribute/:type" element={<DynamicFormPage />} />
-        <Route path="/Form/:type" element={<DynamicFormPage />} />
+        <Route path="/:type" element={<DynamicFormPage />} />
+   
         {/* <Route path='/stakeholders-directory' element={<MainFormCeateProfile />} /> */}
         <Route path='/coming-soon' element={<ComingSoon />} />
         { /* <Route path="/signup" element={<SignupForm />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/reset-password" element={<ResetPasswordForm />} />
         <Route path="/logout" element={<Logout />} /> {/* :point_left: הוספה */}
-        <Route path="/contribute/funding" element={<ContributeFunding />} />
+      
         <Route path="/signUp" element={<RegisterPage />} /> {/* :point_left: הוספה */}
         {/*} <Route path='/stakeholders-directory' element={<MainForm />} />
         <Route path='/coming-soon' element={<ComingSoon />} />
