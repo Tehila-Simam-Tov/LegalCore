@@ -9,6 +9,40 @@ import {Button} from '../../components/UI/Button/button'
 import {X } from "lucide-react"; 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../../components/UI/tooltip";
 
+const LoadingDots: React.FC = () => {
+  return (
+    <div className="flex justify-center items-center gap-3 py-10">
+      {[0, 1, 2].map((i) => (
+        <span
+          key={i}
+          className="dot"
+          style={{ animationDelay: `${i * 0.3}s` }}
+        />
+      ))}
+      <style>{`
+        .dot {
+          width: 12px;
+          height: 12px;
+          background-color: white;
+          border-radius: 50%;
+          transform: scale(1);
+          animation: pulseScale 1.2s infinite ease-in-out;
+        }
+        @keyframes pulseScale {
+          0%, 100% {
+            transform: scale(0.8);
+            opacity: 0.3;
+          }
+          50% {
+            transform: scale(1.8);
+            opacity: 1;
+          }
+        }
+      `}</style>
+    </div>
+  );
+};
+
 
 type FormValues = { userIds: string[], cohortId: string };
 type Props = {
@@ -64,7 +98,7 @@ export const AddParticipantsForm : React.FC<Props> = ({ onClose })=>{
 
   return (
     <div  className="modal-overlay" >
-    <div className="bg-card border border-border rounded-3xl p-8 mx-auto" style={{maxWidth: '50%', padding: '2rem'}}>
+    <div className="bg-card border border-border rounded-3xl p-8 mx-auto" style={{minHeight:'90%',maxWidth: '60%', padding: '2rem'}}>
     <TooltipProvider>
         <div  style={{alignSelf: 'flex-end'}} >
             <Tooltip>
@@ -87,7 +121,7 @@ export const AddParticipantsForm : React.FC<Props> = ({ onClose })=>{
             </Tooltip>
         </div>
     </TooltipProvider>
-    {loading?(<p>loading users...</p>):(
+    {loading?(<LoadingDots />):(
     <form onSubmit={handleSubmit(onSubmit)} style={{ maxWidth: 480, margin: '2rem auto' }}>
       <h2>Add participants to Cohort</h2>
       <label htmlFor="cohortId">*Select Cohort:</label>
@@ -153,3 +187,5 @@ export const AddParticipantsForm : React.FC<Props> = ({ onClose })=>{
     </div>
   );
 };
+
+
