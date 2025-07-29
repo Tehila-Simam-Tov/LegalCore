@@ -38,8 +38,10 @@ import { AddContentTypeSelector } from '../components/AddContentTypeSelector';
 import Draft  from '../features/content/Draft';
 import { Toaster } from '../components/UI/toaster'; // **ודא שהנתיב נכון לאצלך!**
 import AddGoogleEventForm from '../features/event/AddGoogleEventForm';
-
+import LoginToCalenderPage from '../features/auth/LoginToCalenderPage';
 import ProfileDetails from '../features/profile/ProfileDetails';
+import ImageUploader from '../components/ImageUploader/ImageUploader'; // ייבוא רכיב העלאת תמונה
+
 
 /*
 import ContributeFunding from "../pages/Contribute/ContributeFunding";
