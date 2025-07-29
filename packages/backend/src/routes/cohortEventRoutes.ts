@@ -1,11 +1,11 @@
-import { Router, Router as ExpressRouter } from "express";
+import { Router } from "express";
 import { cohortEventController } from "../controllers/cohortEventController";
 
-const cohortEventRoute: ExpressRouter = Router();
+const cohortEventRoute = Router();
 cohortEventRoute.get("/get", cohortEventController.getAll);
+cohortEventRoute.get("/getbyid/:id", cohortEventController.getById);
 cohortEventRoute.post("/add", cohortEventController.add);
 cohortEventRoute.delete("/delete/:id", cohortEventController.delete);
 cohortEventRoute.put("/update/:id", cohortEventController.update);
-cohortEventRoute.get("/get/:id", cohortEventController.getById);
 
 export default cohortEventRoute;

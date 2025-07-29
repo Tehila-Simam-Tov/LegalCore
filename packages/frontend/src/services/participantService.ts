@@ -1,5 +1,4 @@
-import { AcceleratorApplication,ApiResponse,ApplicationsResponse, PaginatedResponse, } from '@base-project/shared';
-import { apiClient as api } from './api';
+import { AcceleratorApplication,ApplicationsResponse } from '@base-project/shared';
 import apiClient  from './apiClient'
 import { User } from '@base-project/shared/src';
 
@@ -58,4 +57,12 @@ export async function fetchApplicationsDetailsByCohort(cohortId:string): Promise
     throw new Error(res.data.error || 'Failed to fetch users');
   }
   return res.data.data;
+}
+
+export async function fetchUserRoleByEmail(email:string):Promise<string|null>{
+  const res=await apiClient.get(`/users/getUserRole/${email}`);
+  if(!res.data){
+    throw new Error(res.data.error||'failed to fetch user role');
+  }
+  return res.data.role;
 }

@@ -1,11 +1,9 @@
 import React, { useRef, useState } from "react"
-import { Camera, X } from "lucide-react"
+import { Camera, X, Trash2, User } from "lucide-react"
 
 
 const avatarOptions = [
   '/avatars/1.jpg',
-   '/avatars/heppy.gif',
-   '/avatars/images.jpg',
   '/avatars/2.jpg',
   '/avatars/3.jpg',
   '/avatars/4.jpg',
@@ -15,12 +13,12 @@ const avatarOptions = [
   '/avatars/8.jpg',
   '/avatars/9.jpg',
 ]
-
 export const AvatarSelector: React.FC<{
   previewUrl: string | null
   onImageSelected: (file: File) => void
   onAvatarSelected: (url: string) => void
-}> = ({ previewUrl, onImageSelected, onAvatarSelected }) => {
+  onClearImage?: () => void
+}> = ({ previewUrl, onImageSelected, onAvatarSelected, onClearImage }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const [showMenu, setShowMenu] = useState(false)
 
@@ -39,7 +37,6 @@ export const AvatarSelector: React.FC<{
 
   return (
     <div className="relative space-y-4">
-      {/* Profile Image Circle */}
       <div className="relative w-32 h-32 mx-auto">
         <div className="w-32 h-32 rounded-full overflow-hidden border-2 border-sky-300 shadow-md bg-gray-100 flex items-center justify-center text-gray-400 text-6xl">
           {previewUrl ? (
@@ -49,7 +46,8 @@ export const AvatarSelector: React.FC<{
               className="w-full h-full object-cover"
             />
           ) : (
-            <span>👤</span>
+            <User color="black" size={64} />
+
           )}
         </div>
 
@@ -62,6 +60,18 @@ export const AvatarSelector: React.FC<{
         >
           <Camera className="w-5 h-5" />
         </button>
+
+        {/* Clear Button */}
+        {previewUrl && onClearImage && (
+          <button
+            type="button"
+            onClick={onClearImage}
+            className="absolute top-0 left-0 bg-red-500 hover:bg-red-600 text-white p-1 rounded-full shadow-md"
+            aria-label="Remove image"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        )}
       </div>
 
       {/* Floating Menu */}
@@ -108,7 +118,6 @@ export const AvatarSelector: React.FC<{
         </div>
       )}
 
-      {/* Hidden file input */}
       <input
         type="file"
         accept="image/*"

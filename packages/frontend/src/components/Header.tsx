@@ -443,14 +443,13 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "../components/UI/Button/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../components/UI/dropdown-menu";
-import { ChevronDown, Menu } from "lucide-react";
+import {  Menu } from "lucide-react";
 
 const Header = ({
   framed = true
 }: {
   framed?: boolean;
 }) => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [username, setUsername] = useState("Guest");
   const navigate = useNavigate();
@@ -507,7 +506,7 @@ const Header = ({
                   <DropdownMenuItem asChild><Link to="/">Home</Link></DropdownMenuItem>
                   <DropdownMenuItem asChild><Link to="/about">About</Link></DropdownMenuItem>
                   <DropdownMenuItem asChild><Link to="/justicetech-map">JusticeTech Global Map</Link></DropdownMenuItem>
-                  <DropdownMenuItem asChild><Link to="/Form/contactEmail">Contact</Link></DropdownMenuItem>
+                  <DropdownMenuItem asChild><Link to="/contactEmail">Contact</Link></DropdownMenuItem>
                   <DropdownMenuItem asChild><Link to="/treaty">ATJ Treaty</Link></DropdownMenuItem>
                   <DropdownMenuItem onClick={handleJoinMissionClick}>Join Our Mission</DropdownMenuItem>
                 </DropdownMenuContent>
@@ -536,8 +535,9 @@ const Header = ({
                 <Link to="/"><Button variant="ghost" className="text-foreground transition-colors">Home</Button></Link>
                 <Link to="/about"><Button variant="ghost" className="text-foreground transition-colors">About</Button></Link>
                 <Link to='/justicetech-map'><Button variant="ghost" className="text-foreground transition-colors">JusticeTech Global Map</Button></Link>
-                <Link to="/Form/contactEmail"><Button variant="ghost" className="text-foreground transition-colors">Contact</Button></Link>
+                <Link to="/contactEmail"><Button variant="ghost" className="text-foreground transition-colors">Contact</Button></Link>
                 <Link to="/treaty"><Button variant="ghost" className="text-foreground transition-colors">ATJ Treaty</Button></Link>
+                {/* <Link to="/admin/tags"><Button variant="ghost" className="text-foreground transition-colors">Tag Management</Button></Link> */}
                 <Button variant="ghost" className="text-foreground transition-colors" onClick={handleJoinMissionClick}>Join Our Mission</Button>
             </nav>
             {/* END: Desktop Center (Navigation) */}

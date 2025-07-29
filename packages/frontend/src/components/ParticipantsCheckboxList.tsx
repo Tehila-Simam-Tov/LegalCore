@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { AcceleratorApplication } from '@base-project/shared';
 import { useEventsRegisteredByEvent } from '../hooks/useEvents';
 import {Participant} from '../hooks/useUsers'
 
@@ -29,6 +28,8 @@ export const ParticipantsCheckboxList: React.FC<Props> = ({ participants, cohort
     <>
     <label>*Select Participants:</label>
     <div style={userCheckboxList}>
+        {loadingRegistered&&<p>loading...</p>}
+        {errorRegistered&&<p>error: {errorRegistered}</p>}
        {participants &&registered&& participants.map(participant => (
         <label key={participant.user_id} style={userCheckbox}>
           <input

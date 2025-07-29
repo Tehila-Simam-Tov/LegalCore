@@ -1,9 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, {  useState } from 'react';
 import { Cohort } from '@base-project/shared';
-import { apiService } from '../services/api';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import './CohortList.css';
+import {Button} from './UI/Button/button'
+import {X } from "lucide-react"; 
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./UI/tooltip";
+
 
 const formatDateForDisplay = (date: string | Date | undefined | null): string => {
   if (!date) return '';
@@ -36,18 +39,18 @@ const CohortUpdateForm = ({
 }) => {
   // Ensure startDate is a string in YYYY-MM-DD format
   // Format date as dd/MM/yyyy for backend and as YYYY-MM-DD for input
-  const formatDateDDMMYYYY = (date: string | Date) => {
-    if (!date) return '';
-    const d = typeof date === 'string' ? new Date(date) : date;
-    if (isNaN(d.getTime())) return '';
-    return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth()+1).padStart(2, '0')}/${d.getFullYear()}`;
-  };
-  const formatDateYYYYMMDD = (date: string | Date) => {
-    if (!date) return '';
-    const d = typeof date === 'string' ? new Date(date) : date;
-    if (isNaN(d.getTime())) return '';
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  };
+  // const formatDateDDMMYYYY = (date: string | Date) => {
+  //   if (!date) return '';
+  //   const d = typeof date === 'string' ? new Date(date) : date;
+  //   if (isNaN(d.getTime())) return '';
+  //   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth()+1).padStart(2, '0')}/${d.getFullYear()}`;
+  // };
+  // const formatDateYYYYMMDD = (date: string | Date) => {
+  //   if (!date) return '';
+  //   const d = typeof date === 'string' ? new Date(date) : date;
+  //   if (isNaN(d.getTime())) return '';
+  //   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  // };
 
   const [name, setName] = useState(cohort.name);
   const [startDate, setStartDate] = useState(cohort.startDate ? formatDDMMYYYY(cohort.startDate) : '');
@@ -224,25 +227,33 @@ const CohortList: React.FC<CohortListProps> = ({ cohorts, loading, error, onClos
   };
 
   return (
-    <div className='bg-background' style={{ maxWidth: 600, margin: '40px auto', borderRadius: 8, boxShadow: '0 2px 8px #eee', padding: 24, position: 'relative' }}>
+    // <div className='bg-background' style={{ maxWidth: 600, margin: '40px auto', borderRadius: 8, boxShadow: '0 2px 8px #eee', padding: 24, position: 'relative' }}>
+    <div className='modal-overlay'>
+      <div className="modal-content">
       {/* Close (X) Button */}
       {onClose && (
-        <button
-          onClick={onClose}
-          style={{
-            position: 'absolute',
-            top: 8,
-            right: 12,
-            background: 'none',
-            border: 'none',
-            fontSize: 22,
-            cursor: 'pointer',
-            zIndex: 10,
-          }}
-          aria-label="Close"
-        >
-          ×
-        </button>
+        <TooltipProvider>
+          <div className='close-button' >
+              <Tooltip>
+                  <TooltipTrigger asChild>
+                      <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={onClose}
+                      >
+                          <X className="w-5 h-5 text-white" />
+                      </Button>
+                  </TooltipTrigger>
+                  <TooltipContent
+                      side="bottom"
+                      sideOffset={6}
+                      className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
+                  >
+                      close
+                  </TooltipContent>
+              </Tooltip>
+          </div>
+      </TooltipProvider>
       )}
       <h2 style={{ marginBottom: 24 }}>Cohorts</h2>
       {loading && <div>Loading...</div>}
@@ -278,6 +289,7 @@ const CohortList: React.FC<CohortListProps> = ({ cohorts, loading, error, onClos
           onCancel={() => setEditingCohort(null)}
         />
       )}
+    </div>
     </div>
   );
 };

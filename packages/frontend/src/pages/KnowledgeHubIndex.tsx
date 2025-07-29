@@ -4,6 +4,29 @@ import { Link } from 'react-router-dom';
 const KnowledgeHubIndex: React.FC = () => {
   console.log('KnowledgeHubIndex component is rendering');
   
+  // בדיקת הרשאה לפי הטוקן או האובייקט user ב-localStorage
+  let isAdmin = false;
+  try {
+    // בדיקה לפי jwtToken
+    const token = localStorage.getItem('jwtToken');
+    if (token) {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      if (payload.role === 'admin' || payload.role === 'Admin') {
+        isAdmin = true;
+      }
+    }
+    // בדיקה לפי user
+    if (!isAdmin) {
+      const userStr = localStorage.getItem('user');
+      if (userStr) {
+        const userObj = JSON.parse(userStr);
+        if (userObj.role === 'admin' || userObj.role === 'Admin') {
+          isAdmin = true;
+        }
+      }
+    }
+  } catch {}
+
   return (
     <div style={{ 
       maxWidth: '800px', 
@@ -17,13 +40,43 @@ const KnowledgeHubIndex: React.FC = () => {
         Welcome to the Knowledge Hub. Here you can create, edit, and manage content with an advanced tagging system.
       </p>
 
+      {/* כפתור ניהול תגיות קטן ומשתלב - מוצג רק לאדמין */}
+      {isAdmin && (
+        <div style={{ textAlign: 'right', marginBottom: '18px', marginTop: '8px' }}>
+          <Link to="/admin/tags">
+            <button
+              style={{
+                padding: '7px 18px',
+                background: '#007cba',
+                color: '#fff',
+                fontWeight: 500,
+                fontSize: '15px',
+                borderRadius: '6px',
+                border: 'none',
+                boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
+                cursor: 'pointer',
+                transition: 'background 0.2s',
+                marginRight: '0',
+                marginTop: '0',
+                marginBottom: '0',
+                letterSpacing: '0.5px'
+              }}
+              onMouseOver={e => (e.currentTarget.style.background = '#005fa3')}
+              onMouseOut={e => (e.currentTarget.style.background = '#007cba')}
+            >
+             Tag management
+            </button>
+          </Link>
+        </div>
+      )}
+
       <div style={{ 
         display: 'grid', 
         gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', 
         gap: '20px', 
         marginTop: '30px' 
       }}>
-        
+        {/* ...existing code... */}
         {/* Create Content */}
         <div style={{ 
           border: '1px solid #ddd', 
@@ -75,36 +128,7 @@ const KnowledgeHubIndex: React.FC = () => {
             Open Editor
           </Link>
         </div>
-
-        {/* Tag Management (Admin) */}
-        <div style={{ 
-          border: '1px solid #ddd', 
-          borderRadius: '8px', 
-          padding: '20px', 
-          textAlign: 'center',
-          backgroundColor: '#fff3cd'
-        }}>
-          <h3>Tag Management (Admin)</h3>
-          <p>Admin panel for managing tags, merging and statistics</p>
-          <Link 
-            to="/admin/tags" 
-            style={{ 
-              display: 'inline-block',
-              padding: '10px 20px',
-              backgroundColor: '#dc3545',
-              color: 'white',
-              textDecoration: 'none',
-              borderRadius: '4px',
-              marginTop: '10px'
-            }}
-          >
-            Admin Panel
-          </Link>
-          <div style={{ fontSize: '12px', color: '#856404', marginTop: '5px' }}>
-            Requires admin permissions
-          </div>
-        </div>
-
+        {/* ...existing code... */}
       </div>
 
       {/* Additional Information */}

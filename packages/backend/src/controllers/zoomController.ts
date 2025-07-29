@@ -9,18 +9,25 @@
 // Logger(logEntry)
 
 // import ILogger, { Logger } from '../log/logger';
+import { string } from 'joi';
+import { logfrombackend } from '../services/loggerService';
 import * as zoomService from '../services/zoom.service';
 export const getAllUserEvent1 = async (req: any, res: any) => {
   try {
     const userId = req.user.id; // Assuming user ID is available in req.user
     const events = await zoomService.getAllUserEvent(userId);
+
     if (!events || events.length === 0) {
+      logfrombackend(req.user.id, 'ZoomController', 'ERROR', 'no upcoming event found for the user', 'error fetching the meeting');
 
       return res.status(404).json({ success: false, message: 'No upcoming event found for the user' });
+
     }
+    logfrombackend(req.user.id, 'ZoomController', 'INFO', 'successfully fetched all upcoming events for the user', 'success fetching the meeting');
     return res.status(200).json({ success: true, data: events });
-  } catch (error) {
-    console.error('Error in controller:', error);
+  } catch (error: any) {
+    logfrombackend(req.user.id, 'ZoomController', 'ERROR','dudrjsrj', 'error fetching the meeting');
+
     return res.status(500).json({ success: false, message: 'Server error' });
   }
 };

@@ -10,18 +10,31 @@ export async function fetchCohortDetails(id: string): Promise<CohortResponse> {
 }
 
 
+
 export interface NewCohort {
   name: string;
   description: string;
-  startDate: Date;
-  endDate: Date;
+  startDate: Date | string;
+  endDate: Date | string;
   maxParticipants: number;
 }
 
 //create a new cohort
+
+function formatDDMMYYYY(date: Date | string): string {
+  const d = typeof date === 'string' ? new Date(date) : date;
+  if (isNaN(d.getTime())) return '';
+  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+}
+
 export async function createCohort(data: NewCohort): Promise<CohortResponse> {
   try {
-    const res = await apiClient.post<CohortResponse>('/cohorts', data);
+    const payload = {
+      ...data,
+      startDate: formatDDMMYYYY(data.startDate),
+      endDate: formatDDMMYYYY(data.endDate),
+    };
+    const res = await apiClient.post<CohortResponse>('/cohorts', payload);
     return res.data;
   } catch (err: any) {
     if (err.response?.data?.error) {

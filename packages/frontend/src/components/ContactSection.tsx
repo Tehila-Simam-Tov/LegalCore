@@ -1,5 +1,3 @@
-
-import ContactForm from "./ContactForm";
 import ContactInfo from "./ContactInfo";
 import DynamicFormPage from "../pages/DynamicFormPage";
 import NewsletterSubscription from "./NewsletterSubscription";

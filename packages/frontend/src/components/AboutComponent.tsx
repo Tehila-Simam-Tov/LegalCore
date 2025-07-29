@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 // import Header from "@/components/Header";
 // import Footer from "@/components/Footer";
-import { CheckCircle } from "lucide-react";
 import { Button } from "../tempSH/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../tempSH/card";
 import TeamMemberCard from "../pages/TeamMemberCard";
@@ -19,21 +18,6 @@ const barriers = [
   { title: "Lack of Awareness", description: "Many don't recognize their problems as legal issues." },
   { title: "Lack of Social Capital", description: "Limited networks can hinder access to legal support systems." },
   { title: "Bureaucratic Intimidation", description: "Complex and daunting legal processes deter individuals." },
-];
-
-const partners = [
-  "Legal Innovators Inc.",
-  "Justice Forward",
-  "Tech for Good Foundation",
-  "Global Access to Justice Project",
-  "Civic Tech Hub",
-];
-
-const pastEvents = [
-  "Global Legal Tech Summit 2024",
-  "Access to Justice Hackathon 2023",
-  "Innovating Justice Forum 2023",
-  "JusticeTech Demo Day 2022",
 ];
 
 const About = () => {

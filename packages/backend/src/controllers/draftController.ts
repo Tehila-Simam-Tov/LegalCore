@@ -117,5 +117,13 @@ export const createDraftFromVersion = async (req: AuthRequest, res: Response) =>
   }
 };
 
-
-//for commit
+export const deleteDraftPermanently = async (req: Request, res: Response) => {
+  try {
+    const versionId = Number(req.params.versionId);
+    if (!versionId) return res.status(400).json({ error: "Missing versionId" });
+    const success = await draftService.DeleteDraftPermanently(versionId);
+    res.json({ success });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+};

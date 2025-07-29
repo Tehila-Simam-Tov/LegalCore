@@ -1,7 +1,7 @@
 // src/hooks/useUpdateGoogleEvent.ts
 
 import { useEffect, useState } from 'react';
-import { googleCalendarService, GoogleCalendarFormData } from '../services/googleCalendarService';
+import { googleCalendarService } from '../services/googleCalendarService';
 import { cohortEventApi } from '../services/cohortEventApi';
 import { CohortEvent } from '@base-project/shared/dist/models';
 
@@ -67,6 +67,7 @@ export const useUpdateGoogleEvent = (eventId: string) => {
     e.preventDefault();
     setMessage(null);
     setError(null);
+    let updatedEvent: Partial<CohortEvent> | null = null;
 
     try {
       setLoading(true);
@@ -81,7 +82,7 @@ export const useUpdateGoogleEvent = (eventId: string) => {
       await googleCalendarService.updateGoogleCalendarEvent(event?.googleEventId!, form, accessToken);
 
       // Prepare and send update to backend
-      const updatedEvent: Partial<CohortEvent> = {
+      updatedEvent = {
         id: eventId,
         cohortId: event?.cohortId,
         googleEventId: event?.googleEventId,
@@ -96,13 +97,17 @@ export const useUpdateGoogleEvent = (eventId: string) => {
       await cohortEventApi.updateEvent(eventId, updatedEvent);
 
       setMessage('Event updated successfully!');
+
     } catch (err) {
       console.error('Update error:', err);
       setError('An error occurred while updating the event.');
     } finally {
       setLoading(false);
     }
+    return updatedEvent;
   };
+
+
 
   // Validate form fields before submission
   const isFormValid = form.summary && form.start && form.end;

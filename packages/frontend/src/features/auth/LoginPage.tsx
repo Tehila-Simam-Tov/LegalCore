@@ -8,7 +8,7 @@ import { FaEye, FaEyeSlash } from 'react-icons/fa'; // וודאי שזו השו�
 
 
 function LoginPage() {
-  const [username, setUsername] = useState(''); // Not currently in use
+  // const [username, setUsername] = useState(''); // Not currently in use
   const [password, setPassword] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState<string | null>(null); // Success message
@@ -16,7 +16,7 @@ function LoginPage() {
   const [loading, setLoading] = useState(false); // Is loading
   const [blockedFor, setBlockedFor] = useState<number | null>(null); // Seconds until block ends
   const [blockedEmail, setBlockedEmail] = useState<string | null>(null); // Blocked email for timer display
-  const [attemptsLeft, setAttemptsLeft] = useState<number | null>(null); // Number of attempts left
+  // const [attemptsLeft, setAttemptsLeft] = useState<number | null>(null); // Number of attempts left
   const [showPassword, setShowPassword] = useState(false); // <--- הוספה זו: סטייט לשליטה בהצגת הסיסמה
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -27,7 +27,7 @@ function LoginPage() {
     setBlockedFor(null);
     setBlockedEmail(null);
     setError(null);
-    setAttemptsLeft(null);
+    // setAttemptsLeft(null);
   }, [email]);
 
   // Block timer updates only if blockedFor exists
@@ -44,7 +44,7 @@ function LoginPage() {
       setError(null);
       setBlockedFor(null);
       setBlockedEmail(null);
-      setAttemptsLeft(null);
+      // setAttemptsLeft(null);
     }
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
@@ -74,7 +74,7 @@ function LoginPage() {
     e.preventDefault();
     setMessage(null);
     setError(null);
-    setAttemptsLeft(null);
+    // setAttemptsLeft(null);
     // Don't reset blockedFor/blockedEmail here to show timer after a blocked attempt
 
     if (!email || !password) return;
@@ -99,22 +99,32 @@ function LoginPage() {
           );
         } else {
           // Handle specific server errors
-          if (response.status === 401) setError('Incorrect email or password.');
+          if (response.status === 401) {
+            // שרהלה
+            // Check if it's a user not found error or incorrect password
+            if (data.error && data.error.includes('does not exist')) {
+              setError('User not registered in the system.');
+            } else {
+              // שרהלה
+              // Show the exact error message from server instead of generic message
+              setError(data.error || 'Incorrect email or password.');
+            }
+          }
           else if (response.status === 403 && data?.error === 'AccountBlocked') setError('Your account is blocked. Please contact the administrator.');
           else if (response.status === 403 && data?.error === 'TokenExpired') setError('Your session has expired. Please log in again.');
           else if (response.status >= 500) setError('Server error. Please try again later.');
           else setError(data.error || 'An unknown error occurred during login.');
         }
-        setAttemptsLeft(data.attemptsLeft ?? null);
+        // setAttemptsLeft(data.attemptsLeft ?? null);
       } else {
         // Successful login
         setMessage('Successfully logged in!');
-        setUsername('');
+        // setUsername('');
         setEmail('');
         setPassword('');
         setBlockedFor(null);
         setBlockedEmail(null);
-        setAttemptsLeft(null);
+        // setAttemptsLeft(null);
 
         // Save user data to localStorage
         localStorage.setItem('jwtToken', data.token);
@@ -246,23 +256,24 @@ function LoginPage() {
             {message}
           </div>
         )}
-        {error && (
-          <div
-            className="text-center font-bold text-sm sm:text-base"
-            style={
-              error && (error.includes('Server connection error') || error.includes('Server error'))
-                ? { color: 'red', marginTop: '15px', whiteSpace: 'pre-line' }
-                : { color: 'white', marginTop: '15px', whiteSpace: 'pre-line' }
-            }
-          >
-            {error}
-            {blockedFor && blockedEmail === email && blockedFor > 0 && (
-              <p className="mt-2 text-sm sm:text-base">Account is blocked, please try again in {formatTime(blockedFor)}</p>
-            )}
-            {attemptsLeft !== null && attemptsLeft > 0 && (
-              <p className="mt-2 text-sm sm:text-base">You have {attemptsLeft} attempts left before your account is locked.</p>
-            )}
+        {(blockedFor && blockedEmail === email && blockedFor > 0) ? (
+          <div className="text-center font-bold text-sm sm:text-base" style={{ color: 'white', marginTop: '15px', whiteSpace: 'pre-line' }}>
+            Your account has been temporarily locked
+            <div className="mt-2">Please try again in {formatTime(blockedFor)} (mm:ss)</div>
           </div>
+        ) : (
+          error && (
+            <div
+              className="text-center font-bold text-sm sm:text-base"
+              style={
+                error && (error.includes('Server connection error') || error.includes('Server error'))
+                  ? { color: 'red', marginTop: '15px', whiteSpace: 'pre-line' }
+                  : { color: 'white', marginTop: '15px', whiteSpace: 'pre-line' }
+              }
+            >
+              {error}
+            </div>
+          )
         )}
 
         {/* Sign up link */}
