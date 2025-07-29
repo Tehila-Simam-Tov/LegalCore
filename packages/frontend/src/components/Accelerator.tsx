@@ -8,6 +8,8 @@ import AcceleratorOptions from '../pages/accelerator'
 import { logErrorToServer } from '../logFront/logger';
 import LoginToCalenderPage from '../features/auth/LoginToCalenderPage';
 import {useUserRoleByEmail} from '../hooks/useUsers'
+import { useCohorts } from '../hooks/useCohort';
+import { Cohort } from '@base-project/shared';
 export function isEventUpcoming(startTime: string): boolean {
     const now = new Date(); // עכשיו, לפי הדפדפן
     const eventStart = new Date(startTime); // זמן התחלת האירוע
@@ -60,7 +62,7 @@ const LoadingDots: React.FC = () => {
   );
 };
 
-const Accelerator = () => {
+export const Accelerator: React.FC<{}> = () => {
     let userEmail=localStorage.getItem("userEmail");
     const {role, loading,error}=useUserRoleByEmail(userEmail!);
     const [isModalOpen, setModalOpen] = useState(false);
@@ -71,7 +73,8 @@ const Accelerator = () => {
     const FaPlayCircleIcon = FaPlayCircle as unknown as React.FC<React.SVGProps<SVGSVGElement>>;
     const FaCalendarAltIcon = FaCalendarAlt as unknown as React.FC<React.SVGProps<SVGSVGElement>>;
     const FaVideotIcon = FaVideo as unknown as React.FC<React.SVGProps<SVGSVGElement>>;
-    
+    const [allcohort, setAllcohort ] = useState<Cohort[]>([]);
+    const { data: cohorts, loading: loadCohorts, error: errorCohorts } = useCohorts();
     const [generalAccessToken, setGeneralAccessToken] = useState(localStorage.getItem('googleCalendarAccessToken'));
 
 const getNextMeetings = useCallback(() => {
@@ -158,11 +161,12 @@ useEffect(() => {
         window.scrollTo(0, 0);
 
         getNextMeetings(); 
-    }, [getNextMeetings]);
+        cohorts ? setAllcohort(cohorts.slice(0, 5)) : setAllcohort([]);
+    }, [getNextMeetings,cohorts]);
 
     return (
         <>
-        {(loading||error)?(<LoadingDots />):
+        {(loading||error||loadCohorts||errorCohorts)?(<LoadingDots />):
         (<>{(role==='admin'&&generalAccessToken==null) && 
         (
                             <div
@@ -213,12 +217,21 @@ useEffect(() => {
                     <h3 style={{ color: 'white' }}>No upcoming meetings found.</h3>
                 )}
             </div>
-            <div style={cardStyle}>
+            <div style={cardStyle}>     
                 <h1 style={headerStyle}>Upcoming & Past Cohorts</h1>
-                <p style={paragraphStyle}>Explore future opportunities or catch up on previous sessions</p>
-                <p style={paragraphStyle}><strong>Fall 2025:</strong> Blockchain for Legal Transparency (Applications Open Soon)</p>
-                <p style={paragraphStyle}><strong>Winter 2024:</strong> Community Mediation Technologies (View Recordings)</p>
-                <p style={paragraphStyle}><strong>Spring 2024:</strong> Regulatory Sandboxes in Justicetech (View Recordings)</p>
+                {allcohort ? allcohort.map((cohort: any, index: number) => (
+                    <div key={index}>
+                        <p style={paragraphStyle}>
+                            <strong>{cohort.name}</strong>: {cohort.description}
+                            <strong>
+                                {cohort.isActive ? `(View Recordings)` : `(Inactive)`}
+                            </strong>
+                        </p>
+                    </div>
+                )) : (
+                    <p style={{ color: 'white' }}>No cohorts available.</p>
+                )
+                }
                 <Link to="/meetings-calendar">
                     <button style={buttonStyle}>
                         <FaCalendarAltIcon style={iconStyle} />
@@ -230,6 +243,7 @@ useEffect(() => {
                     Access Past Recordings
                 </button>
             </div>
+
             {isModalOpen && (
                 <EventModal isOpen={isModalOpen} onClose={() => setModalOpen(false)} />
             )}

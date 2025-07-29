@@ -6,7 +6,6 @@ import { useAddGoogleEvent } from '../../hooks/useAddGoogleEvent';
 import { AddParticipantsToEventForm } from '../event/AddParticipantsToEventForm';
 import { useCohorts } from '../../hooks/useCohort';
 import { useForm } from 'react-hook-form';
-import { no } from 'zod/dist/types/v4/locales';
 import { useNavigate } from 'react-router-dom';
 
 // Define the shape of the form data
@@ -47,7 +46,7 @@ console.log('now: ',now);
   if (startDate && endDate && new Date(endDate) < new Date(startDate)) {
     setValue('end', '');
   }
-}, [startDate]);  // State to store event details after creation
+}, [startDate,setValue,watch]);  // State to store event details after creation
 
   const [eventInfo, setEventInfo] = useState<{
     eventId: string;
