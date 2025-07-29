@@ -31,20 +31,20 @@ const SearchArticles: React.FC<SearchProps> = ({ onSearchResults, onClearSearch 
     };
 
     return (
-        <div className="mb-4 mt-4 w-3/4 mx-auto flex items-center justify-start">
+        <div className="flex items-center justify-start">
             <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search articles.."
-                className="border border-pink-500 p-2 rounded bg-background text-white w-[40%]  mr-2"
+                className="border border-pink-500 p-2 rounded bg-background text-white w-[400px]"
 
             />
-            <button onClick={handleSearch} className="ml-2 p-2 bg-primary text-white rounded">
+            <button onClick={handleSearch} className="ml-1 p-2 bg-primary text-white rounded">
                 Search
             </button>
 
-            <button onClick={onClearSearch} className="ml-2 p-2 bg-primary text-white rounded">
+            <button onClick={onClearSearch} className="ml-1 p-2 bg-primary text-white rounded">
                 Clear Search
             </button>
 

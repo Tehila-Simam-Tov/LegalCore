@@ -183,7 +183,7 @@ const MainFormCreateProfile: React.FC = () => {
   const nextStep = () => setCurrentStep((p) => Math.min(p + 1, 4));
   const prevStep = () => setCurrentStep((p) => Math.max(p - 1, 1));
   const goToStep = (s: number) => setCurrentStep(s);
-  const handleSkip = () => navigate("/");
+  const handleSkip = () => navigate("/stakeholders-directory");
 
   const handleDataChange = (data: any) => {
     setFormData((prev) => {

@@ -289,20 +289,20 @@ const PayPalTestPage: React.FC<PayPalButtonProps> = ({
             const donationDate = new Date().toISOString(); // Using current date for receipt, consistent with created_at
 
             // Metadata object to include all additional data from donationData and PayPal response
-            const metadata = {
-                amount: parseFloat(donationData.amount),
-                currency: donationData.currency,
-                isAnonymous: donationData.isAnonymous,
-                donorName: donationData.isAnonymous ? undefined : donationData.donorName,
-                donorEmail: donationData.isAnonymous ? payerEmailFromPayPal : donationData.donorEmail || payerEmailFromPayPal, // Use PayPal email if anonymous, otherwise preferred or PayPal
-                phone: donationData.phone,
-                message: donationData.message,
-                billingDay: (donationData.type === typeDonation.recurring && typeof donationData.billingDay === 'number') ? donationData.billingDay : undefined, // Ensure number or undefined
-                timeZone: donationData.timeZone,
-                payerId: details.payer?.payer_id || 'N/A',
-                paymentProcessor: "PayPal",
-                paypalResponse: details,
-            };
+            // const metadata = {
+            //     amount: parseFloat(donationData.amount),
+            //     currency: donationData.currency,
+            //     isAnonymous: donationData.isAnonymous,
+            //     donorName: donationData.isAnonymous ? undefined : donationData.donorName,
+            //     donorEmail: donationData.isAnonymous ? payerEmailFromPayPal : donationData.donorEmail || payerEmailFromPayPal, // Use PayPal email if anonymous, otherwise preferred or PayPal
+            //     phone: donationData.phone,
+            //     message: donationData.message,
+            //     billingDay: (donationData.type === typeDonation.recurring && typeof donationData.billingDay === 'number') ? donationData.billingDay : undefined, // Ensure number or undefined
+            //     timeZone: donationData.timeZone,
+            //     payerId: details.payer?.payer_id || 'N/A',
+            //     paymentProcessor: "PayPal",
+            //     paypalResponse: details,
+            // };
 
             // The payload sent to the backend
             const donationPayload: AddDonation = {

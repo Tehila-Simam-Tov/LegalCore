@@ -37,7 +37,7 @@ const DonationPage = () => {
     const [nameError, setNameError] = useState("");
     const [amountError, setAmountError] = useState("");
     const [billingDayError, setBillingDayError] = useState("");
-    const [numberOfMonthsError, setNumberOfMonthsError] = useState("");
+    const [numberOfMonthsError, ] = useState("");
 
     // --- Refs for Scrolling (Managed by DonationPage, passed to DonationForm) ---
     const amountRef = useRef<HTMLInputElement | null>(null);
@@ -158,32 +158,32 @@ const DonationPage = () => {
         });
     }, []);
 
-    function getRecurringStartDate(billingDay: number): string {
-        const today = new Date();
-        const currentYear = today.getFullYear();
-        const currentMonth = today.getMonth(); // 0-based
-        const currentDate = today.getDate();
+    // function getRecurringStartDate(billingDay: number): string {
+    //     const today = new Date();
+    //     const currentYear = today.getFullYear();
+    //     const currentMonth = today.getMonth(); // 0-based
+    //     const currentDate = today.getDate();
 
-        let year = currentYear;
-        let month = currentMonth;
+    //     let year = currentYear;
+    //     let month = currentMonth;
 
-        // אם היום כבר עבר החודש - נלך לחודש הבא
-        if (billingDay <= currentDate) {
-            month += 1;
-            if (month > 11) {
-                month = 0;
-                year += 1;
-            }
-        }
+    //     // אם היום כבר עבר החודש - נלך לחודש הבא
+    //     if (billingDay <= currentDate) {
+    //         month += 1;
+    //         if (month > 11) {
+    //             month = 0;
+    //             year += 1;
+    //         }
+    //     }
 
-        // נבנה תאריך תקין
-        const paddedMonth = String(month + 1).padStart(2, '0');
-        const paddedDay = String(billingDay).padStart(2, '0');
-        return `${year}-${paddedMonth}-${paddedDay}T00:00:00.000Z`;
-    }
-    const recurringStartDate = (
-        donationType === typeDonation.recurring && typeof billingDay === 'number'
-    ) ? getRecurringStartDate(billingDay) : undefined;
+    //     // נבנה תאריך תקין
+    //     const paddedMonth = String(month + 1).padStart(2, '0');
+    //     const paddedDay = String(billingDay).padStart(2, '0');
+    //     return `${year}-${paddedMonth}-${paddedDay}T00:00:00.000Z`;
+    // }
+    // const recurringStartDate = (
+    //     donationType === typeDonation.recurring && typeof billingDay === 'number'
+    // ) ? getRecurringStartDate(billingDay) : undefined;
 
 
     return (
@@ -286,13 +286,40 @@ const DonationPage = () => {
                             }}
                         />
                     ) : (
+                        // <Button
+                        //     type="submit"
+                        //     className="w-64 bg-primary text-white rounded-full flex items-center justify-center gap-2 border border-primary"
+                        //     style={{ minHeight: "45px", maxWidth: "256px", margin: "0 auto" }}
+                        // >
+                        //     Continue to Payment
+                        // </Button>
+                        // <Button
+                        //     type="submit"
+                        //     className="w-64 bg-white text-blue-600 rounded-full flex items-center justify-center gap-2 border border-blue-600 font-semibold"
+                        //     style={{ minHeight: "45px", maxWidth: "256px", margin: "0 auto" }}
+                        // >
+                        //     Pay With
+                        //     <img
+                        //         src="/logoPayPal.png"
+                        //         alt="PayPal"
+                        //         className="h-5"
+                        //     />
+                        // </Button>
                         <Button
                             type="submit"
-                            className="w-64 bg-primary text-white rounded-full flex items-center justify-center gap-2 border border-primary"
-                            style={{ minHeight: "45px", maxWidth: "256px", margin: "0 auto" }}
+                            className="w-64 bg-white text-blue-700 rounded-full flex items-center justify-center gap-2 border border-blue-700 font-semibold shadow-sm hover:shadow-md hover:scale-105 transition-all duration-300"
+                            style={{ minHeight: "48px", maxWidth: "256px", margin: "0 auto" }}
                         >
-                            Continue to Payment
+                            <span className="tracking-wide">Pay with</span>
+                            <img
+                                src="/logoPayPal.png"
+                                alt="PayPal"
+                                className="h-5"
+                            />
+
                         </Button>
+
+
                     )}
                 </div>
             </form>
