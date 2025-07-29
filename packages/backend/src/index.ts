@@ -74,7 +74,6 @@ import uploadImageRouter from './routes/uploadImages';
 app.use('/api', uploadImageRouter);
 app.use(cors({ origin: 'http://localhost:3000' }));
 app.use(express.json());
-app.listen(3001, () => console.log('Server running on port 3001'));
 // Static folders
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 app.use('/picture', express.static(path.join(__dirname, '../picture')));
@@ -86,6 +85,7 @@ app.use('/api', uploadImages);
 // Routes setup
 app.use('/api/send-report', routerEmail);
 app.use('/api/forms', formsRouter);
+app.use('/api/content-auth', contentAuthRouter);
 app.use('/api/health', healthRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/faqs', faqRouter);
