@@ -57,17 +57,9 @@ export function useAutoSave<T>(formData: T | undefined, options: UseAutoSaveOpti
       localStorage.setItem(key, JSON.stringify(dataToSave));
       localStorage.setItem(`${key}_last_saved`, Date.now().toString());
 
-      const backupKey = `${key}_backup_${Date.now()}`;
+      // יצירת גיבוי אחד בלבד במקום 5
+      const backupKey = `${key}_backup`;
       localStorage.setItem(backupKey, JSON.stringify(dataToSave));
-
-      // Keep only last 5 backups
-      const backups = Object.keys(localStorage)
-        .filter(k => k.startsWith(`${key}_backup_`))
-        .sort();
-
-      if (backups.length > 5) {
-        backups.slice(0, backups.length - 5).forEach(k => localStorage.removeItem(k));
-      }
 
       lastSavedRef.current = dataToSave;
       console.log(`💾 Auto-saved to localStorage (${key})`);
@@ -125,14 +117,8 @@ export function useAutoSave<T>(formData: T | undefined, options: UseAutoSaveOpti
 
   const restoreFromBackup = (): boolean => {
     try {
-      const backups = Object.keys(localStorage)
-        .filter(k => k.startsWith(`${key}_backup_`))
-        .sort();
-
-      if (backups.length === 0) return false;
-
-      const latest = backups[backups.length - 1];
-      const backup = localStorage.getItem(latest);
+      const backupKey = `${key}_backup`;
+      const backup = localStorage.getItem(backupKey);
 
       if (backup) {
         const parsed = JSON.parse(backup);
@@ -150,9 +136,7 @@ export function useAutoSave<T>(formData: T | undefined, options: UseAutoSaveOpti
   const clearSaved = () => {
     localStorage.removeItem(key);
     localStorage.removeItem(`${key}_last_saved`);
-    Object.keys(localStorage)
-      .filter(k => k.startsWith(`${key}_backup_`))
-      .forEach(k => localStorage.removeItem(k));
+    localStorage.removeItem(`${key}_backup`);
 
     console.log(`🗑️ Cleared saved data for key: ${key}`);
   };

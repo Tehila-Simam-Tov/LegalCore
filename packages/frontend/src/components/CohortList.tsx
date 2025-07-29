@@ -3,6 +3,10 @@ import { Cohort } from '@base-project/shared';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import './CohortList.css';
+import {Button} from './UI/Button/button'
+import {X } from "lucide-react"; 
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./UI/tooltip";
+
 
 const formatDateForDisplay = (date: string | Date | undefined | null): string => {
   if (!date) return '';
@@ -223,25 +227,33 @@ const CohortList: React.FC<CohortListProps> = ({ cohorts, loading, error, onClos
   };
 
   return (
-    <div className='bg-background' style={{ maxWidth: 600, margin: '40px auto', borderRadius: 8, boxShadow: '0 2px 8px #eee', padding: 24, position: 'relative' }}>
+    // <div className='bg-background' style={{ maxWidth: 600, margin: '40px auto', borderRadius: 8, boxShadow: '0 2px 8px #eee', padding: 24, position: 'relative' }}>
+    <div className='modal-overlay'>
+      <div className="modal-content">
       {/* Close (X) Button */}
       {onClose && (
-        <button
-          onClick={onClose}
-          style={{
-            position: 'absolute',
-            top: 8,
-            right: 12,
-            background: 'none',
-            border: 'none',
-            fontSize: 22,
-            cursor: 'pointer',
-            zIndex: 10,
-          }}
-          aria-label="Close"
-        >
-          ×
-        </button>
+        <TooltipProvider>
+          <div className='close-button' >
+              <Tooltip>
+                  <TooltipTrigger asChild>
+                      <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={onClose}
+                      >
+                          <X className="w-5 h-5 text-white" />
+                      </Button>
+                  </TooltipTrigger>
+                  <TooltipContent
+                      side="bottom"
+                      sideOffset={6}
+                      className="px-3 py-1 rounded bg-white/10 text-white text-sm border border-white/20 backdrop-blur-sm shadow-md"
+                  >
+                      close
+                  </TooltipContent>
+              </Tooltip>
+          </div>
+      </TooltipProvider>
       )}
       <h2 style={{ marginBottom: 24 }}>Cohorts</h2>
       {loading && <div>Loading...</div>}
@@ -277,6 +289,7 @@ const CohortList: React.FC<CohortListProps> = ({ cohorts, loading, error, onClos
           onCancel={() => setEditingCohort(null)}
         />
       )}
+    </div>
     </div>
   );
 };

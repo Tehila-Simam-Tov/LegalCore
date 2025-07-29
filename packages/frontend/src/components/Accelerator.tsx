@@ -7,6 +7,9 @@ import EventModal from '../features/event/EventModal';
 import AcceleratorOptions from '../pages/accelerator'
 import { logErrorToServer } from '../logFront/logger';
 import LoginToCalenderPage from '../features/auth/LoginToCalenderPage';
+import {useUserRoleByEmail} from '../hooks/useUsers'
+import { useCohorts } from '../hooks/useCohort';
+import { Cohort } from '@base-project/shared';
 export function isEventUpcoming(startTime: string): boolean {
     const now = new Date(); // עכשיו, לפי הדפדפן
     const eventStart = new Date(startTime); // זמן התחלת האירוע
@@ -24,7 +27,44 @@ function formatDate(dateStr: string): string {
         minute: '2-digit',
     });
 }
-const Accelerator = () => {
+
+const LoadingDots: React.FC = () => {
+  return (
+    <div className="flex justify-center items-center gap-3 py-10">
+      {[0, 1, 2].map((i) => (
+        <span
+          key={i}
+          className="dot"
+          style={{ animationDelay: `${i * 0.3}s` }}
+        />
+      ))}
+      <style>{`
+        .dot {
+          width: 12px;
+          height: 12px;
+          background-color: white;
+          border-radius: 50%;
+          transform: scale(1);
+          animation: pulseScale 1.2s infinite ease-in-out;
+        }
+        @keyframes pulseScale {
+          0%, 100% {
+            transform: scale(0.8);
+            opacity: 0.3;
+          }
+          50% {
+            transform: scale(1.8);
+            opacity: 1;
+          }
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export const Accelerator: React.FC<{}> = () => {
+    let userEmail=localStorage.getItem("userEmail");
+    const {role, loading,error}=useUserRoleByEmail(userEmail!);
     const [isModalOpen, setModalOpen] = useState(false);
     const { allEvents, setAllEvents } = useEvents();
     const [currentIndex, setCurrentIndex] = useState<number>(0);
@@ -33,29 +73,9 @@ const Accelerator = () => {
     const FaPlayCircleIcon = FaPlayCircle as unknown as React.FC<React.SVGProps<SVGSVGElement>>;
     const FaCalendarAltIcon = FaCalendarAlt as unknown as React.FC<React.SVGProps<SVGSVGElement>>;
     const FaVideotIcon = FaVideo as unknown as React.FC<React.SVGProps<SVGSVGElement>>;
-    
+    const [allcohort, setAllcohort ] = useState<Cohort[]>([]);
+    const { data: cohorts, loading: loadCohorts, error: errorCohorts } = useCohorts();
     const [generalAccessToken, setGeneralAccessToken] = useState(localStorage.getItem('googleCalendarAccessToken'));
-
-    // const getNextMeetings = () => {
-    //     axios.post('http://localhost:3001/api/zoom/All', {}, {
-    //         headers: { Authorization: `Bearer ${token}` }
-    //     })
-    //         .then((response) => {
-    //             const events: Meeting[] = response.data.data;
-
-    //             // סינון רק אירועים שעוד לא התחילו
-    //             const upcomingEvents = events.filter(e => isEventUpcoming(e.start_time));
-
-    //             setAllEvents(upcomingEvents);
-    //             if (upcomingEvents.length > 0) {
-    //                 setCurrentIndex(0);
-    //                 setCurrentMeeting(upcomingEvents[0]);
-    //             }
-    //         })
-    //         .catch((error) => {
-    //             logErrorToServer('trying connect to server', 'ERROR', error.message, 'error fetching the meeting');
-    //         });
-    // };
 
 const getNextMeetings = useCallback(() => {
     axios.post('http://localhost:3001/api/zoom/All', {}, {
@@ -72,34 +92,15 @@ const getNextMeetings = useCallback(() => {
             setCurrentIndex(0);
             setCurrentMeeting(upcomingEvents[0]);
         }
+        else{
+            setCurrentMeeting(null);
+        }
     })
     .catch((error) => {
         logErrorToServer('trying connect to server', 'ERROR', error.message, 'error fetching the meeting');
     });
 }, [token,setAllEvents]);
 
-
-    // const checkEndMeetingTime = () => {
-    //     if (!currentMeeting || !allEvents || allEvents.length == 0) {
-    //         setCurrentMeeting(null);
-    //          // No more meetings
-    //         return; // No current meeting to check
-    //     }
-    //     const now = new Date();
-    //     const endTime = new Date(currentMeeting?.end_time);
-    //     if (endTime < now) {
-    //         setCurrentIndex((prevIndex) => {
-    //             const nextIndex = prevIndex + 1;
-    //             if (nextIndex < allEvents.length) {
-    //                 setCurrentMeeting(allEvents[nextIndex]);
-    //                 return nextIndex;
-    //             }
-    //             setCurrentMeeting(null); // No more meetings
-    //             return prevIndex; // לא מעדכן אם אין עוד פגישות
-
-    //         });
-    //     };
-    // }
 
     const checkEndMeetingTime = useCallback(() => {
     if (!currentMeeting || !allEvents || allEvents.length === 0) {
@@ -132,27 +133,41 @@ const getNextMeetings = useCallback(() => {
             , 60000);
         return () => clearInterval(interval);
     }, [currentMeeting,checkEndMeetingTime,getNextMeetings]); // ← הופך את הקוד לדינמי ומעודכן
-    
-    useEffect(() => {
-    const token = localStorage.getItem('googleCalendarAccessToken');
-    const expiry = localStorage.getItem('googleCalendarAccessTokenExpiry');
-    const now = Date.now();
 
-    if (!token || !expiry || now > parseInt(expiry)) {
-        // אין טוקן בכלל או שהוא פג תוקף
-        setGeneralAccessToken(null);
+useEffect(() => {
+    if (!loading && role === 'admin') {
+        const token = localStorage.getItem('googleCalendarAccessToken');
+        const expiry = localStorage.getItem('googleCalendarAccessTokenExpiry');
+        const now = Date.now();
+
+        if (!token || !expiry || now > parseInt(expiry)) {
+            // אין טוקן בכלל או שהוא פג תוקף
+            setGeneralAccessToken(null);
+        } else {
+            setGeneralAccessToken(token);
+        }
     } else {
-        setGeneralAccessToken(token);
+        setGeneralAccessToken(null); // אם לא מנהל, נוודא שהטוקן לא מוגדר
     }
-    }, [generalAccessToken]);
+}, [role, loading]); // הוספת loading כדי לוודא שהכל נטען לפני הבדיקה
+
+
+
+    useEffect(() => {
+        
+    }, [userEmail]);
+
     useEffect(() => {
         window.scrollTo(0, 0);
 
         getNextMeetings(); 
-    }, [getNextMeetings]);
+        cohorts ? setAllcohort(cohorts.slice(0, 5)) : setAllcohort([]);
+    }, [getNextMeetings,cohorts]);
+
     return (
         <>
-        {generalAccessToken==null && 
+        {(loading||error||loadCohorts||errorCohorts)?(<LoadingDots />):
+        (<>{(role==='admin'&&generalAccessToken==null) && 
         (
                             <div
                     style={{
@@ -202,12 +217,21 @@ const getNextMeetings = useCallback(() => {
                     <h3 style={{ color: 'white' }}>No upcoming meetings found.</h3>
                 )}
             </div>
-            <div style={cardStyle}>
+            <div style={cardStyle}>     
                 <h1 style={headerStyle}>Upcoming & Past Cohorts</h1>
-                <p style={paragraphStyle}>Explore future opportunities or catch up on previous sessions</p>
-                <p style={paragraphStyle}><strong>Fall 2025:</strong> Blockchain for Legal Transparency (Applications Open Soon)</p>
-                <p style={paragraphStyle}><strong>Winter 2024:</strong> Community Mediation Technologies (View Recordings)</p>
-                <p style={paragraphStyle}><strong>Spring 2024:</strong> Regulatory Sandboxes in Justicetech (View Recordings)</p>
+                {allcohort ? allcohort.map((cohort: any, index: number) => (
+                    <div key={index}>
+                        <p style={paragraphStyle}>
+                            <strong>{cohort.name}</strong>: {cohort.description}
+                            <strong>
+                                {cohort.isActive ? `(View Recordings)` : `(Inactive)`}
+                            </strong>
+                        </p>
+                    </div>
+                )) : (
+                    <p style={{ color: 'white' }}>No cohorts available.</p>
+                )
+                }
                 <Link to="/meetings-calendar">
                     <button style={buttonStyle}>
                         <FaCalendarAltIcon style={iconStyle} />
@@ -219,10 +243,12 @@ const getNextMeetings = useCallback(() => {
                     Access Past Recordings
                 </button>
             </div>
+
             {isModalOpen && (
                 <EventModal isOpen={isModalOpen} onClose={() => setModalOpen(false)} />
             )}
         </div>
+        </>)}
         </>
     );
 };

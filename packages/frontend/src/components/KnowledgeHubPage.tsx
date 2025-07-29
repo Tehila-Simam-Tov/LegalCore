@@ -197,10 +197,8 @@ export const KnowledgeHubPage: React.FC = () => {
                 </h1>
             </div>
 
-            <SearchArticles onSearchResults={handleSearchResults} onClearSearch={loadContent} />
-
-
-            <div className="w-full max-w-7xl mb-6">
+            <div className="w-full max-w-7xl mb-6 flex flex-row items-center justify-center gap-0">
+                <SearchArticles onSearchResults={handleSearchResults} onClearSearch={loadContent} />
                 <CategoryArticles
                     selectedCategories={selectedCategories}
                     setSelectedCategories={setSelectedCategories}

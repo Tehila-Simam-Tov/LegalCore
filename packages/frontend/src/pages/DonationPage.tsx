@@ -2,15 +2,19 @@
 // src/pages/DonationPage.tsx
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import PayPalTestPage from "./payPalButton"; // וודא שהנתיב נכון לקומפוננטת פייפאל
+import PayPalTestPage from "./payPalButton"; 
 import { toast } from "../components/UI/use-toast";
-// import DonationForm from "../components/donationForm"; // נייבא את קומפוננטת הטופס החדשה
-// import useFormValidation from "../hooks/useFormValidation"; // נייבא את ה-hook החדש לולידציה
-import { typeDonation } from "@base-project/shared/dist/models/donations"; // וודא שהנתיב נכון
+import { typeDonation } from "@base-project/shared/dist/models/donations"; 
 import { Button } from "../tempSH/button";
 import { ArrowLeft } from "lucide-react";
 import useFormValidation from "../hooks/useFormValidation";
 import DonationForm from "../components/DonationForm";
+import axios from "axios";
+import { AddDonation } from '../../../shared/src/models/donations';
+
+
+
+
 
 const DonationPage = () => {
     const navigate = useNavigate();
@@ -37,7 +41,7 @@ const DonationPage = () => {
     const [nameError, setNameError] = useState("");
     const [amountError, setAmountError] = useState("");
     const [billingDayError, setBillingDayError] = useState("");
-    const [numberOfMonthsError, setNumberOfMonthsError] = useState("");
+    const [numberOfMonthsError, ] = useState("");
 
     // --- Refs for Scrolling (Managed by DonationPage, passed to DonationForm) ---
     const amountRef = useRef<HTMLInputElement | null>(null);
@@ -59,18 +63,138 @@ const DonationPage = () => {
         isAnonymous,
         { setAmountError, setNameError, setEmailError, setBillingDayError }
     );
-
+    
     // --- Effects ---
     useEffect(() => {
         window.scrollTo(0, 0);
+        const params = new URLSearchParams(location.search);
+        const status = params.get("status");
+        const subscriptionId = params.get("subscription_id");
+        const storedData = localStorage.getItem("donationPayload");
+        const donationData = storedData ? JSON.parse(storedData) : null;
+
         try {
             setTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
         } catch (error) {
             console.error("Failed to determine time zone:", error);
             setTimeZone(null);
         }
+        if (status === "success" && subscriptionId && donationData) {
+            saveDetailsSubscription(subscriptionId, donationData)
+                .then(() => {
+                    toast({
+                        title: "Donation successful!",
+                        description: "Thank you for your support ❤️",
+                    });
+                    localStorage.removeItem("donationData");
+                })
+                .catch((err) => {
+                    console.error("Error saving subscription:", err);
+                    toast({
+                        title: "Donation saved failed",
+                        description: "Payment succeeded, but saving failed.",
+                        variant: "destructive",
+                    });
+                })
+                .finally(() => {
+                    navigate("/donation-page", { replace: true });
+                });
+        } else if (status === "cancel") {
+            toast({
+                title: "Donation canceled",
+                description: "You canceled the PayPal process.",
+                variant: "destructive",
+            });
+            localStorage.removeItem("donationData");
+            navigate("/donation-page", { replace: true });
+
+        }
     }, []);
 
+
+
+
+
+    // --- Function to save donation details ---
+
+
+    const saveDetailsSubscription = async (subscriptionId: string, donationPayload: AddDonation) => {
+        // setIsProcessing(true);
+        try {
+
+            const donationDate = new Date().toISOString(); // Using current date for receipt, consistent with created_at
+
+            console.log("PayPalTestPage: Saving donation to DB with payload:", donationPayload);
+
+            // 2. Save the donation to the DB
+            try {
+                donationPayload.payment_provider_id = subscriptionId;  // Add subscription ID to payload
+                const saveDonationResponse = await axios.post("http://localhost:3001/api/donations/add", donationPayload);
+                console.log("Donation saved to DB:", saveDonationResponse.data);
+
+                // 3. Send receipt email (if not anonymous and email exists)
+                // Use the donorEmail from donationData, falling back to PayPal's if anonymous
+                const finalDonorEmailForReceipt = donationPayload.donor_email;
+
+                if (finalDonorEmailForReceipt) { // Only send if an email is available
+                    const receiptPayload = {
+                        donorEmail: finalDonorEmailForReceipt,
+                        donorName: donationPayload.donor_name, // Provide a name for anonymous receipts
+                        amount: donationPayload.amount,
+                        currency: donationPayload.currency,
+                        date: donationDate, // Use the date from PayPal capture or current date
+                        receiptNumber: Math.floor(Math.random() * 1000000).toString(),
+                        transactionId: subscriptionId, // Use a placeholder or actual transaction ID if available
+                        isAnonymous: donationPayload.is_anonymous,
+                        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
+                    };
+                    console.log("PayPalTestPage: Sending receipt email with payload:", receiptPayload);
+
+                    try {
+                        const receiptResponse = await axios.post('http://localhost:3001/api/donations/receipt', receiptPayload);
+                        console.log('PayPalTestPage: Receipt email sent response:', receiptResponse.data);
+
+                        if (receiptResponse.data.success) {
+                            // toast({
+                            //     title: "✉️ A receipt has been sent to your email!",
+                            //     description: "",
+                            // });
+                        } else {
+                            // toast({
+                            //     title: "⚠️ Payment received, but there was an issue sending the receipt email.",
+                            //     description: "Please contact support.",
+                            //     variant: "destructive"
+                            // });
+                            console.error('PayPalTestPage: Error sending receipt email:', receiptResponse.data.message);
+                        }
+                    } catch (receiptError: any) {
+                        console.error('PayPalTestPage: Error sending receipt email:', receiptError);
+                        toast({
+                            title: "⚠️ Payment received, but a technical error occurred while sending the receipt email.",
+                            description: "Please contact support.",
+                            variant: "destructive"
+                        });
+                    }
+                }
+
+            } catch (dbError: any) {
+                console.error("PayPalTestPage: Error saving donation to DB:", dbError);
+                toast({
+                    title: "Payment went through, but an error occurred saving donation details to the database.",
+                    description: "Please contact support.",
+                    variant: "destructive"
+                });
+            }
+        } catch (err: any) {
+            console.error('❌ PayPalTestPage: Critical error during payment approval process (capture/PayPal):', err);
+            const errorMessage = err.response?.data?.message || err.message || 'An unexpected error occurred.';
+            toast({
+                title: "❌ Payment failed",
+                description: errorMessage,
+                variant: "destructive"
+            });
+        }
+    };
     // --- Event Handlers ---
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -158,33 +282,32 @@ const DonationPage = () => {
         });
     }, []);
 
-    function getRecurringStartDate(billingDay: number): string {
-        const today = new Date();
-        const currentYear = today.getFullYear();
-        const currentMonth = today.getMonth(); // 0-based
-        const currentDate = today.getDate();
+    // function getRecurringStartDate(billingDay: number): string {
+    //     const today = new Date();
+    //     const currentYear = today.getFullYear();
+    //     const currentMonth = today.getMonth(); // 0-based
+    //     const currentDate = today.getDate();
 
-        let year = currentYear;
-        let month = currentMonth;
+    //     let year = currentYear;
+    //     let month = currentMonth;
 
-        // אם היום כבר עבר החודש - נלך לחודש הבא
-        if (billingDay <= currentDate) {
-            month += 1;
-            if (month > 11) {
-                month = 0;
-                year += 1;
-            }
-        }
+    //     // אם היום כבר עבר החודש - נלך לחודש הבא
+    //     if (billingDay <= currentDate) {
+    //         month += 1;
+    //         if (month > 11) {
+    //             month = 0;
+    //             year += 1;
+    //         }
+    //     }
 
-        // נבנה תאריך תקין
-        const paddedMonth = String(month + 1).padStart(2, '0');
-        const paddedDay = String(billingDay).padStart(2, '0');
-        return `${year}-${paddedMonth}-${paddedDay}T00:00:00.000Z`;
-    }
-    const recurringStartDate = (
-        donationType === typeDonation.recurring && typeof billingDay === 'number'
-    ) ? getRecurringStartDate(billingDay) : undefined;
-
+    //     // נבנה תאריך תקין
+    //     const paddedMonth = String(month + 1).padStart(2, '0');
+    //     const paddedDay = String(billingDay).padStart(2, '0');
+    //     return `${year}-${paddedMonth}-${paddedDay}T00:00:00.000Z`;
+    // }
+    // const recurringStartDate = (
+    //     donationType === typeDonation.recurring && typeof billingDay === 'number'
+    // ) ? getRecurringStartDate(billingDay) : undefined;
 
     return (
         <div className="donation-page min-h-screen bg-white text-black flex flex-col items-center p-6">

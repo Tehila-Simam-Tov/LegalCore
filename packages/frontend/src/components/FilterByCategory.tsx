@@ -33,8 +33,8 @@ export default function CategoryArticles({ selectedCategories, setSelectedCatego
   };
 
   return (
-    <div className="w-full max-w-7xl mb-6 flex">
-      <div className="w-1/4 ml-auto mr-48">
+    <div className="ml-2">
+      <div className="w-[300px]">
         <Select
         isMulti
         options={categoryOptions}
