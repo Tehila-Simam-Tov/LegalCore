@@ -73,7 +73,7 @@ export async function cancelSubscription(subscriptionId: string, accessToken?: s
 
 
 export async function createSubscription(planId: string, accessToken: string, startTime: string)
-:Promise<{ subscriptionId: string, approvalUrl: string }> {
+  : Promise<{ subscriptionId: string, approvalUrl: string }> {
   console.log(`Creating subscription with plan ${planId}, start_time: ${startTime}`);
 
   const response = await axios.post(
@@ -90,8 +90,9 @@ export async function createSubscription(planId: string, accessToken: string, st
         locale: "en-US",
         shipping_preference: "NO_SHIPPING",
         user_action: "SUBSCRIBE_NOW",
-        return_url: `http://localhost:3000/donation-page`,
-        cancel_url: "http://localhost:3000/donation-page",
+        return_url: `http://localhost:3000/donation-page?status=success`,
+        cancel_url: `http://localhost:3000/donation-page?status=cancel`,
+
       },
     },
     {
