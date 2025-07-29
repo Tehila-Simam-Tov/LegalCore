@@ -7,6 +7,9 @@ import express from 'express';
 import cors from 'cors';
 import path from 'path';
 
+import uploadRouter from './routes/uploadImages';
+
+
 // כל הייבוא של הראוטים והשירותים שלך:
 import formsRouter from './routes/Forms.routes';
 import EmailContactFrmRouter from './routes/EmailContactFormRouter';
@@ -42,6 +45,7 @@ import  routerEmail  from './routes/emailRout';
 import { cleanupOldDrafts, cleanupOldVersions } from './services/draftService'; // שירות לניקוי טיוטות ישנות
 import usersCommentsRoutes from './routes/usersComments'; // Import the users comments routes
 import calendarEventsRouter from './routes/calendarEventsRouter';
+import uploadImages from './routes/uploadImages';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -54,6 +58,19 @@ app.use(cors({
 }));
 app.use(express.json());
 
+
+import uploadImageRouter from './routes/uploadImages';
+app.use('/api', uploadImageRouter);
+
+
+app.use(cors({ origin: 'http://localhost:3000' }));
+app.use(express.json());
+
+app.use('/api', uploadRouter);
+
+app.listen(3001, () => console.log('Server running on port 3001'));
+
+
 // Static folders
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 app.use('/picture', express.static(path.join(__dirname, '../picture')));
@@ -63,10 +80,12 @@ import uploadFileRouter from './routes/uploadFile';
 app.use('/api/access-calendar-events', calendarEventsRouter);
 
 app.use('/api/upload', uploadFileRouter);
+app.use('/api', uploadImages);
+
 /**************************** */
 // Routes setup
 app.use('/api/send-report', routerEmail);
-app.use('/api/forms', formsRouter);
+// app.use('/api/forms', formsRouter);
 app.use('/api/health', healthRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/faqs', faqRouter);
@@ -82,7 +101,6 @@ app.use('/api/pillars', pillarsRoutes);
 app.use('/api/our-team', OurTeamRoutes);
 app.use('/api/cohorts', cohortRoutes);
 app.use('/api/applications', applicationRoutes);
-app.use('/api/forms', FormsRouter);
 app.use('/api/contribution-forms', contributionFormsRouter);
 app.use('/api/reset', resetRoutes);
 app.use('/api/zoom', zoomRoutes);

@@ -11,6 +11,7 @@ import { FileUpload } from '@mui/icons-material';
 import FileUploadButton from './components/UploadFailes';
 import UploadFailes from './components/UploadFailes';
 import SendEmailButton from './components/sendEmailButton';
+import ImageUploader from './components/ImageUploader/ImageUploader';
 // import { createClient } from '@supabase/supabase-js'; // הוסיפי שורה זו
 
 // const supabase = createClient(

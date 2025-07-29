@@ -46,6 +46,8 @@ import Draft  from '../features/content/Draft';
 import { Toaster } from '../components/UI/toaster'; // **ודא שהנתיב נכון לאצלך!**
 import AddGoogleEventForm from '../features/event/AddGoogleEventForm';
 import LoginToCalenderPage from '../features/auth/LoginToCalenderPage';
+// import TestImageUpload from '../components/TestImageUpload'; // ייבוא רכיב בדיקת העלאת תמונה
+import ImageUploader from '../components/ImageUploader/ImageUploader'; // ייבוא רכיב העלאת תמונה
 
 /*
 import ContributeFunding from "../pages/Contribute/ContributeFunding";
