@@ -159,6 +159,17 @@ const handleDelete = async () => {
     });
 
     if (res.ok) {
+      // ניקוי localStorage אחרי מחיקת פרופיל
+      const userId = selectedProfileId;
+      const draftKey = `profile_form_draft_${userId}`;
+      localStorage.removeItem(draftKey);
+      localStorage.removeItem(`${draftKey}_last_saved`);
+      localStorage.removeItem(`${draftKey}_backup`);
+      localStorage.removeItem(`${draftKey}_deleted`);
+      // הוספת flag שמציינת שהפרופיל נמחק
+      localStorage.setItem(`${draftKey}_deleted`, Date.now().toString());
+      console.log(`🗑️ נוקה localStorage אחרי מחיקת פרופיל עבור ${draftKey}`);
+
       setProfiles((prev) =>
         prev.filter((profile) => profile.user_id !== selectedProfileId)
       );

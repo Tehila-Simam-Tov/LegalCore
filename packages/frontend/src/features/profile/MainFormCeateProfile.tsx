@@ -138,17 +138,31 @@ const MainFormCreateProfile: React.FC = () => {
           setIsLoading(false);
         }
       } else {
-        // הוספה חדשה: בדיקה ב-localStorage
+        // הוספה חדשה: טעינה מ-localStorage עבור פרופיל חדש
         const userId = localStorage.getItem("userId") || "anonymous";
-        const savedDraft = localStorage.getItem(`profile_form_draft_${userId}`);
-        if (savedDraft) {
-          try {
-            setFormData(JSON.parse(savedDraft));
-          } catch {
+        const draftKey = `profile_form_draft_${userId}`;
+        
+        // בדיקה אם הפרופיל נמחק לאחרונה
+        const deletedFlag = localStorage.getItem(`${draftKey}_deleted`);
+        if (deletedFlag) {
+          console.log("🗑️ הפרופיל נמחק לאחרונה - לא נטען מ-localStorage");
+          setFormData(initialFormData);
+          // מחיקת ה-flag
+          localStorage.removeItem(`${draftKey}_deleted`);
+        } else {
+          const savedDraft = localStorage.getItem(draftKey);
+          if (savedDraft) {
+            try {
+              console.log("📋 טוען טיוטה מ-localStorage עבור פרופיל חדש");
+              setFormData(JSON.parse(savedDraft));
+            } catch {
+              console.log("⚠️ שגיאה בטעינת טיוטה - משתמש בנתונים ריקים");
+              setFormData(initialFormData);
+            }
+          } else {
+            console.log("📋 אין טיוטה - משתמש בנתונים ריקים");
             setFormData(initialFormData);
           }
-        } else {
-          setFormData(initialFormData);
         }
         setIsLoading(false);
       }
