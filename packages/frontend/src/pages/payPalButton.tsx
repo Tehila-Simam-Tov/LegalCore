@@ -5,6 +5,9 @@ import axios from 'axios';
 import { toast } from "../components/UI/use-toast"; // Correct toast import
 import { Button } from "../components/UI/Button/button"; // Correct Button import
 import { typeDonation, statusDonation, AddDonation } from '@base-project/shared/dist/models/donations';
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+
 
 
 interface PayPalButtonProps {
@@ -44,6 +47,9 @@ const PayPalTestPage: React.FC<PayPalButtonProps> = ({
 }) => {
     const [isProcessing, setIsProcessing] = useState(false);
 
+
+
+
     function getNextAvailableDate(dayNumber: number): string {
         const now = new Date();
         const currentYear = now.getFullYear();
@@ -74,7 +80,7 @@ const PayPalTestPage: React.FC<PayPalButtonProps> = ({
     }
 
 
-    const createSubscription = async (): Promise<string> => {
+    const createSubscription = async () => {
         setIsProcessing(true);
 
         // Validate the parent form before creating the subscription
@@ -103,8 +109,25 @@ const PayPalTestPage: React.FC<PayPalButtonProps> = ({
                 console.error("Error from server:", data);
                 throw new Error(data.message || "Failed to create subscription");
             }
+            const donationPayload: AddDonation = {
+                donor_email: donationData.donorEmail,
+                donor_name: donationData.isAnonymous ? undefined : donationData.donorName,
+                amount: parseFloat(donationData.amount),
+                currency: donationData.currency,
+                type: donationData.type,
+                metadata: donationData.message,
+                is_anonymous: donationData.isAnonymous,
+                created_at: new Date(donationData.created_at),
+                status: statusDonation.success,
+                times: donationData.type === typeDonation.recurring ? 1 : undefined, // Set times if recurring;
+                payment_provider_id: data.subscriptionId, // Use the subscription ID from the response
+                day_in_month: donationData.timeZone ? donationData.billingDay : undefined, // Use billingDay if applicable
+
+
+            };
+            console.log("PayPalTestPage: Saving donation to DB with payload:", donationPayload);
+            localStorage.setItem("donationPayload", JSON.stringify(donationPayload)); // Store donation data in session storage
             window.location.href = data.approvalUrl; // Redirect to PayPal for approval
-            return data.subscriptionId; // Return the subscription ID for further processing
         } catch (err) {
             console.error("createSubscription error:", err);
             toast({
@@ -166,115 +189,7 @@ const PayPalTestPage: React.FC<PayPalButtonProps> = ({
             throw error; // Re-throw to ensure PayPalButtons handles it as an error
         }
     };
-    const saveDetailsSubscription = async (subscriptionId: string) => {
-        setIsProcessing(true);
-        try {
 
-            const donationDate = new Date().toISOString(); // Using current date for receipt, consistent with created_at
-
-
-            // The payload sent to the backend
-            const donationPayload: AddDonation = {
-                donor_email: donationData.donorEmail,
-                donor_name: donationData.donorName,
-                amount: parseFloat(donationData.amount),
-                currency: donationData.currency,
-                type: donationData.type,
-                metadata: donationData.message,
-                is_anonymous: donationData.isAnonymous,
-                created_at: new Date(donationData.created_at),
-                status: statusDonation.success,
-                times: donationData.numberOfMonths, // Set times if recurring;
-                payment_provider_id: subscriptionId,
-                day_in_month: donationData.timeZone ? donationData.billingDay : undefined, // Use billingDay if applicable
-
-            };
-
-            console.log("PayPalTestPage: Saving donation to DB with payload:", donationPayload);
-
-            // 2. Save the donation to the DB
-            try {
-                const saveDonationResponse = await axios.post("http://localhost:3001/api/donations/add", donationPayload);
-                console.log("Donation saved to DB:", saveDonationResponse.data);
-
-                // 3. Send receipt email (if not anonymous and email exists)
-                // Use the donorEmail from donationData, falling back to PayPal's if anonymous
-                const finalDonorEmailForReceipt = donationData.donorEmail;
-
-                if (finalDonorEmailForReceipt) { // Only send if an email is available
-                    const receiptPayload = {
-                        donorEmail: finalDonorEmailForReceipt,
-                        donorName: donationData.isAnonymous ? "Anonymous Donor" : donationData.donorName, // Provide a name for anonymous receipts
-                        amount: donationData.amount,
-                        currency: donationData.currency,
-                        date: donationDate, // Use the date from PayPal capture or current date
-                        receiptNumber: Math.floor(Math.random() * 1000000).toString(),
-                        transactionId: subscriptionId, // Use a placeholder or actual transaction ID if available
-                        isAnonymous: donationData.isAnonymous,
-                        timeZone: donationData.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone
-                    };
-                    console.log("PayPalTestPage: Sending receipt email with payload:", receiptPayload);
-
-                    try {
-                        const receiptResponse = await axios.post('http://localhost:3001/api/donations/receipt', receiptPayload);
-                        console.log('PayPalTestPage: Receipt email sent response:', receiptResponse.data);
-
-                        if (receiptResponse.data.success) {
-                            toast({
-                                title: "✉️ A receipt has been sent to your email!",
-                                description: "",
-                            });
-                        } else {
-                            toast({
-                                title: "⚠️ Payment received, but there was an issue sending the receipt email.",
-                                description: "Please contact support.",
-                                variant: "destructive"
-                            });
-                        }
-                    } catch (receiptError: any) {
-                        console.error('PayPalTestPage: Error sending receipt email:', receiptError);
-                        toast({
-                            title: "⚠️ Payment received, but a technical error occurred while sending the receipt email.",
-                            description: "Please contact support.",
-                            variant: "destructive"
-                        });
-                    }
-                }
-
-                // Call the parent component's success function
-                onSuccess();
-
-            } catch (dbError: any) {
-                console.error("PayPalTestPage: Error saving donation to DB:", dbError);
-                toast({
-                    title: "Payment went through, but an error occurred saving donation details to the database.",
-                    description: "Please contact support.",
-                    variant: "destructive"
-                });
-                onError(); // Call onError for the parent to handle
-            }
-        } catch (err: any) {
-            console.error('❌ PayPalTestPage: Critical error during payment approval process (capture/PayPal):', err);
-            const errorMessage = err.response?.data?.message || err.message || 'An unexpected error occurred.';
-            toast({
-                title: "❌ Payment failed",
-                description: errorMessage,
-                variant: "destructive"
-            });
-            onError(); // Call onError for the parent to handle
-        } finally {
-            setIsProcessing(false);
-        }
-    };
-    const createAndSaveSubscription = async () => {
-        const subscriptionId: string = await createSubscription();
-
-        await saveDetailsSubscription(subscriptionId.toString()); // Use a placeholder or actual subscription ID if available
-        toast({
-            title: "Subscription created successfully!",
-            description: "You will be redirected to PayPal to complete the payment.",
-        });
-    };
 
 
     const onApprove = async (data: any, actions: any) => {
@@ -418,9 +333,10 @@ const PayPalTestPage: React.FC<PayPalButtonProps> = ({
         setIsProcessing(false);
     };
 
+
     return (
         <>
-            <PayPalScriptProvider options={{ clientId: 'sb', currency: currency }}>
+            {donationData.type === typeDonation['one-time'] && <PayPalScriptProvider options={{ clientId: 'sb', currency: currency }}>
                 <PayPalButtons
                     style={{ layout: 'vertical', color: 'blue', shape: 'rect', label: 'paypal' }}
                     createOrder={createOrder}
@@ -429,18 +345,21 @@ const PayPalTestPage: React.FC<PayPalButtonProps> = ({
                     onError={onErrorCallback}
                     disabled={isProcessing || parseFloat(amount) <= 0}
                 />
-
                 {isProcessing && (
                     <div className="text-center mt-2 text-gray-600">
                         Processing payment...
                     </div>
                 )}
-            </PayPalScriptProvider>
-            <Button onClick={createAndSaveSubscription} disabled={isProcessing}>
+            </PayPalScriptProvider>}
+            {donationData.type === typeDonation.recurring && <Button
+                onClick={createSubscription}
+                disabled={isProcessing}
+                className="bg-[#0070BA] hover:bg-[#0063AD] !important text-white font-semibold rounded-sm px-8 py-6 w-[320px]"
+            >
                 Monthly donation with PayPal
-            </Button>
-
+            </Button>}
         </>
+
 
     );
 };

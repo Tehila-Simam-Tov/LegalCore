@@ -32,7 +32,16 @@ const DeleteProfileForm: React.FC = () => {
     setLoading(true);
     try {
        await axios.delete(`/api/profiles/${user.id}`);
-      // await axios.delete(`/api/profiles/550e8400-e29b-41d4-a716-446655440000`);
+      // ניקוי localStorage אחרי מחיקת פרופיל
+      const userId = user.id;
+      const draftKey = `profile_form_draft_${userId}`;
+      localStorage.removeItem(draftKey);
+      localStorage.removeItem(`${draftKey}_last_saved`);
+      localStorage.removeItem(`${draftKey}_backup`);
+      localStorage.removeItem(`${draftKey}_deleted`);
+      // הוספת flag שמציינת שהפרופיל נמחק
+      localStorage.setItem(`${draftKey}_deleted`, Date.now().toString());
+      console.log(`🗑️ נוקה localStorage אחרי מחיקת פרופיל עבור ${draftKey}`);
       setSuccess("Profile deleted successfully ✅");
       setUser(null); // או לנווט החוצה
       setError("");

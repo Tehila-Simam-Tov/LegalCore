@@ -10,10 +10,7 @@ process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0'; // 🚨 רק לפיתוח
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
-
-
-// Routers & Services
-
+import uploadRouter from './routes/uploadImages';
 import formsRouter from './routes/Forms.routes';
 import EmailContactFrmRouter from './routes/EmailContactFormRouter';
 import faqRouter from './routes/faqRouter';
@@ -61,8 +58,7 @@ import searchArticleRoutes from './routes/indexContentRoutes';
 import loggerRoute from './routes/logger.route';
 import cancelRoute from './routes/cancelDonationRoutes';
 import uploadFileRouter from './routes/uploadFile';
-
-
+import uploadImages from './routes/uploadImages';
 const app = express();
 const PORT = process.env.PORT || 3001;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
@@ -72,21 +68,21 @@ app.use(cors({
   origin: CORS_ORIGIN,
   credentials: true,
 }));
-
 app.use(bodyParser.json());
-
-
 app.use(express.json());
-
+import uploadImageRouter from './routes/uploadImages';
+app.use('/api', uploadImageRouter);
+app.use(cors({ origin: 'http://localhost:3000' }));
+app.use(express.json());
 // Static folders
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 app.use('/picture', express.static(path.join(__dirname, '../picture')));
-
 // Extra routes (from both branches)
 app.use('/api/access-calendar-events', calendarEventsRouter);
 app.use('/api/upload', uploadFileRouter);
-
-// Main routes setup
+app.use('/api', uploadImages);
+/**************************** */
+// Routes setup
 app.use('/api/send-report', routerEmail);
 app.use('/api/forms', formsRouter);
 app.use('/api/content-auth', contentAuthRouter);
@@ -105,9 +101,8 @@ app.use('/api/pillars', pillarsRoutes);
 app.use('/api/our-team', OurTeamRoutes);
 app.use('/api/cohorts', cohortRoutes);
 app.use('/api/applications', applicationRoutes);
-
-
-
+app.use('/api/forms', formsRouter);
+app.use('/api/contribution-forms', contributionFormsRouter);
 app.use('/api/reset', resetRoutes);
 app.use('/api/zoom', zoomRoutes);
 app.use('/api/cohort', cohortRoute);
@@ -121,8 +116,6 @@ app.use('/api/donations/receipt', receiptRouter);
  const paypalClientInstance = getPaypalClient();
     app.use('/api/donations', createDonationRouter(paypalClientInstance));
 // אתחול PayPal ושימוש בנתיב ה-donations עם האינסטנס שלו
-
-
 app.use('/api/contribution-forms', contributionFormsRouter);
 app.use('/api/reset', resetRoutes);
 app.use('/api/zoom', zoomRoutes);

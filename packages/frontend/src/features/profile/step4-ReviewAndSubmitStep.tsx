@@ -152,11 +152,13 @@ const ReviewAndSubmitStep: React.FC<Props> = ({ formData, setStep, isUpdate }) =
         setSuccessMessage(response.data.message || "Profile submitted successfully!");
       }
 
-      // ניקוי טיוטה מה-localStorage
+      // ניקוי טיוטה וגיבוי מה-localStorage
       const draftKey = `profile_form_draft_${userId}`;
       localStorage.removeItem(draftKey);
       localStorage.removeItem(`${draftKey}_last_saved`);
-      console.log(`🗑️ נוקה localStorage עבור ${draftKey} אחרי שמירה מוצלחת`);
+      localStorage.removeItem(`${draftKey}_backup`);
+      localStorage.removeItem(`${draftKey}_deleted`);
+      console.log(`🗑️ נוקה localStorage וגיבוי עבור ${draftKey} אחרי שמירה מוצלחת`);
 
      } catch (err: any) {
     if (err.response?.data?.errors && Array.isArray(err.response.data.errors)) {
