@@ -10,41 +10,41 @@ import {
   TooltipTrigger,
 } from '../components/UI/tooltip';
 
-const LoadingDots: React.FC = () => {
-  return (
-    <div className="flex justify-center items-center gap-3 py-10">
-      {[0, 1, 2].map((i) => (
-        <span key={i} className="dot" style={{ animationDelay: `${i * 0.3}s` }} />
-      ))}
-      <style>{`
-        .dot {
-          width: 12px;
-          height: 12px;
-          background-color: white;
-          border-radius: 50%;
-          transform: scale(1);
-          animation: pulseScale 1.2s infinite ease-in-out;
+const LoadingDots: React.FC = () => (
+  <div className="flex justify-center items-center gap-3 py-10">
+    {[0, 1, 2].map((i) => (
+      <span key={i} className="dot" style={{ animationDelay: `${i * 0.3}s` }} />
+    ))}
+    <style>{`
+      .dot {
+        width: 12px;
+        height: 12px;
+        background-color: white;
+        border-radius: 50%;
+        transform: scale(1);
+        animation: pulseScale 1.2s infinite ease-in-out;
+      }
+      @keyframes pulseScale {
+        0%, 100% {
+          transform: scale(0.8);
+          opacity: 0.3;
         }
-        @keyframes pulseScale {
-          0%, 100% {
-            transform: scale(0.8);
-            opacity: 0.3;
-          }
-          50% {
-            transform: scale(1.8);
-            opacity: 1;
-          }
+        50% {
+          transform: scale(1.8);
+          opacity: 1;
         }
-      `}</style>
-    </div>
-  );
-};
+      }
+    `}</style>
+  </div>
+);
 
 const EditArticlePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [formData, setFormData] = useState<ContentItem | null>(null);
   const [error, setError] = useState('');
+  const [confirmSave, setConfirmSave] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     const fetchArticle = async () => {
@@ -56,7 +56,7 @@ const EditArticlePage: React.FC = () => {
             ...found,
             tags: Array.isArray(found.tags) ? found.tags : [],
             attachmenturls: Array.isArray(found.attachmenturls) ? found.attachmenturls : [],
-            metadata: found.metadata || {}, // הגנה למטאדאטה
+            metadata: found.metadata || {},
           });
         } else {
           setError('Article not found');
@@ -79,25 +79,36 @@ const EditArticlePage: React.FC = () => {
 
   const handleSubmit = async () => {
     if (!formData) return;
+    setSaving(true);
     const result = await updateContent(formData.id, formData);
+    setSaving(false);
     if (result) {
-      alert('Updated successfully!');
       navigate(`/article/${formData.id}`);
     } else {
       alert('Update failed');
     }
   };
 
-  if (error) {
-    return <div className="text-center text-destructive py-10">{error}</div>;
-  }
-
-  if (!formData) {
-    return <LoadingDots />;
-  }
+  if (error) return <div className="text-center text-destructive py-10">{error}</div>;
+  if (!formData) return <LoadingDots />;
 
   return (
     <div className="min-h-screen bg-card/80 text-white px-6 py-10">
+      {confirmSave && (
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+          <div className="bg-card border border-white/20 rounded-lg p-6 shadow-lg max-w-md w-full text-white space-y-4">
+            <h2 className="text-xl font-bold">Save Changes</h2>
+            <p>Are you sure you want to save the changes to this article?</p>
+            <div className="flex justify-end gap-3 mt-4">
+              <Button variant="outline" onClick={() => setConfirmSave(false)}>Cancel</Button>
+              <Button variant="default" onClick={handleSubmit} disabled={saving}>
+                {saving ? 'Saving...' : 'Save'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="max-w-4xl mx-auto space-y-4">
         <TooltipProvider>
           <Tooltip>
@@ -117,7 +128,6 @@ const EditArticlePage: React.FC = () => {
 
         <h1 className="text-3xl font-bold text-primary mb-4">Edit Content</h1>
 
-        {/* טופס שדות */}
         {[
           { label: 'Title', name: 'title', placeholder: 'Enter title', type: 'input' },
           { label: 'Description', name: 'description', placeholder: 'Enter description', type: 'textarea' },
@@ -168,7 +178,6 @@ const EditArticlePage: React.FC = () => {
           </label>
         ))}
 
-        {/* Published At */}
         <label className="block font-medium text-white">
           Published At:
           <input
@@ -180,7 +189,6 @@ const EditArticlePage: React.FC = () => {
           />
         </label>
 
-        {/* Tags */}
         <label className="block font-medium text-white">
           Tags (comma-separated):
           <input
@@ -197,7 +205,7 @@ const EditArticlePage: React.FC = () => {
           />
         </label>
 
-        <Button onClick={handleSubmit} className="mt-6">
+        <Button onClick={() => setConfirmSave(true)} className="mt-6">
           Save Changes
         </Button>
       </div>
