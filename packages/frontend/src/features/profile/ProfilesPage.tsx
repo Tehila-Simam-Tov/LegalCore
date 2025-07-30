@@ -20,7 +20,7 @@ export type Profile = {
   role_description: string;
   country_region: string;
   value_sentence: string;
-   image?: string;
+  image?: string;
   keywords: string[];
   profile_image_url?: string;
   created_at?: string;
@@ -65,52 +65,72 @@ const ProfilesPage: React.FC = () => {
   const [connectionTypes, setConnectionTypes] = useState<string[]>([]);
   const [engagementTypes, setEngagementTypes] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState("");
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(true);
+  // const [page, setPage] = useState(1);
+  // const [hasMore, setHasMore] = useState(true);
 
-  const pageSize = 6;
+  // const pageSize = 6;
+
   const navigate = useNavigate();
   const currentUserId = localStorage.getItem("userId");
   console.log("Current User ID:", currentUserId);
-  const observer = useRef<IntersectionObserver | null>(null);
-  const lastProfileRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      if (loading) return;
-      if (observer.current) observer.current.disconnect();
-      observer.current = new IntersectionObserver((entries) => {
-        if (entries[0].isIntersecting && hasMore) {
-          setPage((prev) => prev + 1);
-        }
-      });
-      if (node) observer.current.observe(node);
-    },
-    [loading, hasMore]
-  );
+ 
+  //פונקציה שקשורה לעמודים -פגימנציה
+  // const observer = useRef<IntersectionObserver | null>(null);
+  // const lastProfileRef = useCallback(
+  //   (node: HTMLDivElement | null) => {
+  //     if (loading) return;
+  //     if (observer.current) observer.current.disconnect();
+  //     observer.current = new IntersectionObserver((entries) => {
+  //       if (entries[0].isIntersecting && hasMore) {
+  //         setPage((prev) => prev + 1);
+  //       }
+  //     });
+  //     if (node) observer.current.observe(node);
+  //   },
+  //   [loading, hasMore]
+  // );
 
   const fetchProfiles = useCallback(async (pageToLoad: number) => {
     setLoading(true);
     try {
+      
       const params = new URLSearchParams();
-      params.set("q", query);
-      if (country) params.set("country", country);
-      if (connectionTypes.length > 0) params.set("connection_types", connectionTypes.join(","));
-      if (engagementTypes.length > 0) params.set("engagement_types", engagementTypes.join(","));
-      if (sortBy) params.set("sort_by", sortBy);
-      params.set("page", pageToLoad.toString());
-      params.set("pageSize", pageSize.toString());
+
+      const nameQuery = query.trim();
+      const roleQuery = connectionTypes.join(",");
+      const countryQuery = country.trim();
+      const keywordArray = engagementTypes.map((s) => s.trim()).filter(Boolean);
+
+      params.set("q", nameQuery); // full_name
+      params.set("role_description", roleQuery);
+      params.set("country", countryQuery);
+      params.set("keywords", keywordArray.join(","));
+
+      params.set("sort_by", sortBy);
+
+      // params.set("page", pageToLoad.toString());
+      // params.set("pageSize", pageSize.toString());
+
 
       const res = await fetch(`/api/profile-search/search?${params.toString()}`);
       const json = await res.json();
 
+
+      //א שאין בזה צורך
       if (pageToLoad === 1) {
         setProfiles(json.data.profiles);
       } else {
         setProfiles((prev) => [...prev, ...json.data.profiles]);
       }
 
-      if (json.data.profiles.length < pageSize) {
-        setHasMore(false);
-      }
+
+       //קשור לעמודים
+      // if (json.data.profiles.length < pageSize) {
+      //   setHasMore(false);
+      // }
+
+
+
 
       let sortedProfiles = [...json.data.profiles];
 
@@ -134,23 +154,46 @@ const ProfilesPage: React.FC = () => {
         });
       }
 
+
+
       if (pageToLoad === 1) {
         setProfiles(sortedProfiles);
       } else {
-        setProfiles((prev) => [...prev, ...sortedProfiles]);
+        setProfiles((prev) => {
+          // const existingIds = new Set(prev.map((p) => p.user_id));
+          // const newProfiles = sortedProfiles.filter((p) => !existingIds.has(p.user_id));
+          const existingIds = new Set(prev.map((p: Profile) => p.user_id));
+          const newProfiles = json.data.profiles.filter((p: Profile) => !existingIds.has(p.user_id));
+
+          return [...prev, ...newProfiles];
+        });
       }
+
+
+
+    
+
+
+
+
     } catch (error) {
       console.error("Error fetching profiles:", error);
       if (pageToLoad === 1) setProfiles([]);
     } finally {
       setLoading(false);
     }
-  }, [query, country, connectionTypes, engagementTypes, sortBy, pageSize]);
+  }, [query, country, connectionTypes, engagementTypes, sortBy,]); //pageSize]);
+
+
+
 
   useEffect(() => {
-    fetchProfiles(page);
-    window.scrollTo(0, 0);
-  }, [page, fetchProfiles]);
+  fetchProfiles(1);
+  window.scrollTo(0, 0);
+}, []);
+
+
+
 
   const handleDelete = async () => {
     if (!selectedProfileId) return;
@@ -190,11 +233,21 @@ const ProfilesPage: React.FC = () => {
   };
 
 
+  // const handleSearch = () => {
+  //   setPage(1);
+  //   setHasMore(true);
+  //   fetchProfiles(1);
+  // };
+
+  
+
   const handleSearch = () => {
-    setPage(1);
-    setHasMore(true);
-    fetchProfiles(1);
-  };
+  setProfiles([]);     // תאפסי את הרשימה
+  fetchProfiles(1);    // תבצעי קריאה לטעינת כל הפרופילים מחדש בעמוד הראשון (או בלי עמודים)
+};
+
+
+
 
   const handleSortChange = (newSortBy: string) => {
     setSortBy(newSortBy);
@@ -261,6 +314,21 @@ const ProfilesPage: React.FC = () => {
     }
   };
 
+
+// debounce חיפוש אוטומטי אחרי 500ms של דומייה
+useEffect(() => {
+  const handler = setTimeout(() => {
+    handleSearch();
+  }, 500);
+
+  return () => {
+    clearTimeout(handler);
+  };
+}, [query, country, connectionTypes, engagementTypes, sortBy]);
+
+
+
+
   return (
     <div className="flex flex-col items-center px-4 bg-card/80 mb-20">
       <h1 className="text-5xl font-oswald font-bold text-white text-center my-8">Profiles Directory</h1>
@@ -283,6 +351,7 @@ const ProfilesPage: React.FC = () => {
           onKeyDown={(e) => e.key === "Enter" && handleSearch()}
           className="flex-1 rounded-md px-4 py-2 border border-primary bg-background text-white"
         />
+
         <input
           type="text"
           placeholder="Role"
@@ -292,6 +361,7 @@ const ProfilesPage: React.FC = () => {
               e.target.value.split(",").map((s) => s.trim()).filter(Boolean)
             )
           }
+            onKeyDown={(e) => e.key === "Enter" && handleSearch()}  // הוספת האירוע כאן!
           className="flex-1 rounded-md px-4 py-2 border border-primary bg-background text-white"
         />
         <input
@@ -303,8 +373,12 @@ const ProfilesPage: React.FC = () => {
               e.target.value.split(",").map((s) => s.trim()).filter(Boolean)
             )
           }
+            onKeyDown={(e) => e.key === "Enter" && handleSearch()}  // הוספת האירוע כאן!
           className="flex-1 rounded-md px-4 py-2 border border-primary bg-background text-white"
         />
+
+
+
         <select
           value={sortBy}
           onChange={(e) => handleSortChange(e.target.value)}
@@ -326,7 +400,8 @@ const ProfilesPage: React.FC = () => {
 
           <div
             key={`${p.id}-${i}`}
-            ref={i === profiles.length - 1 ? lastProfileRef : null}
+            // ref={i === profiles.length - 1 ? lastProfileRef : null}
+           ref={null}
             className="border border-primary/20 rounded-xl p-6 shadow-md hover:shadow-lg bg-card text-white flex flex-col sm:col-span-2 lg:col-span-2 h-80"
           >
             <div className="w-20 aspect-square bg-muted/20 border border-dashed border-white/20 rounded-lg mb-3 flex items-center justify-center self-start overflow-hidden">
@@ -452,6 +527,7 @@ const ProfilesPage: React.FC = () => {
       </div>
 
       {loading && <LoadingDots />}
+      {/* {loading && hasMore && <LoadingDots />} */}
       {!loading && profiles.length === 0 && (
         <p className="text-white mt-10">No profiles found.</p>
       )}

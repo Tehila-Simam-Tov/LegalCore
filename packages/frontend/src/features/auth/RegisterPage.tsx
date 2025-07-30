@@ -91,7 +91,7 @@ function RegisterPage() {
         setPassword('');
 
         setTimeout(() => {
-          navigate('/');
+          navigate('/login');
         }, 2000); // 2000 milliseconds = 2 seconds
 
       }

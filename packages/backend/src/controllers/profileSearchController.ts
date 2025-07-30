@@ -11,17 +11,25 @@ export const profileSearchHandler = async (req: Request, res: Response) => {
     const connection_types = req.query.connection_types as string[] | undefined;
     const engagement_types = req.query.engagement_types as string[] | undefined;
     const keywords = req.query.keywords as string[] | undefined;
-     
-    const page = parseInt(req.query.page as string) || 1; // ✅ תמיכה בפרמטר page
-    const pageSize = parseInt(req.query.pageSize as string) || 20; // ✅ תמיכה בפרמטר pageSize
+    
+    
+
+
+    const role_description = (req.query.role_description as string) || undefined;
+
+    // const page = parseInt(req.query.page as string) || 1; // ✅ תמיכה בפרמטר page
+    // const pageSize = parseInt(req.query.pageSize as string) || 20; // ✅ תמיכה בפרמטר pageSize
+
 
     const filters = {
       keyword: q,
       country_region: country,
+      role_description,
       connection_types,
       engagement_types,
       keywords,
-      
+      // page,
+      // pageSize
     };
 
     const isAuthenticated = !!req.user;
@@ -35,3 +43,4 @@ export const profileSearchHandler = async (req: Request, res: Response) => {
     return res.status(500).json({ success: false, message: "Search failed" });
   }
 };
+
